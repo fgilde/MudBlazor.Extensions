@@ -283,14 +283,16 @@ public static class MudLeptonTheme
         PaletteDark = BuildDarkPalette(),
         LayoutProperties = new LayoutProperties
         {
-            DefaultBorderRadius = "0.5rem",    // --lpx-radius
+            DrawerWidthLeft = "300px",
+            DrawerWidthRight = "300px",
+            DefaultBorderRadius = "0.5rem",   
         },
         Typography = new Typography
         {
             Default = new DefaultTypography
             {
-                FontFamily = ["Inter", "sans-serif"],  // --bs-body-font-family
-                FontSize = "0.875rem",                 // --bs-body-font-size
+                FontFamily = ["Inter", "sans-serif"],  
+                FontSize = "0.875rem",                
             },
         },
     };
