@@ -735,7 +735,13 @@ public partial class MudExSelect<T> : IMudExSelect, IMudExShadowSelect, IMudExCo
                 }
                 _ = UpdateTextPropertyAsync(false);
                 _selectedValuesSetterStarted = false;
-                Task.Delay(30).ContinueWith(_ => BeginValidateAsync());
+                // on the renderer: validation on a thread pool thread changed the EditContext while a render read it (NullReferenceException in
+                // EditContext.GetValidationMessages under Blazor Server and bUnit)
+                _ = InvokeAsync(async () =>
+                {
+                    await Task.Delay(30);
+                    await BeginValidateAsync();
+                });
             }
         }
     }

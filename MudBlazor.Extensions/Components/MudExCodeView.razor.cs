@@ -234,12 +234,14 @@ public partial class MudExCodeView
                 StateHasChanged();
             }
 
-            Task.Delay(10).ContinueWith(_ =>
+            // on the renderer, like every other change of the component's state
+            _ = InvokeAsync(async () =>
             {
+                await Task.Delay(10);
                 _markdownCode = CodeAsMarkup(value, Language.GetDescription());
                 if (IsRendered)
                 {
-                    InvokeAsync(StateHasChanged);
+                    StateHasChanged();
                 }
             });
             _code = value;
