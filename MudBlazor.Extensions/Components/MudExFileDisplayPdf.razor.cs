@@ -49,6 +49,13 @@ public partial class MudExFileDisplayPdf : IMudExFileDisplay
     public IMudExFileDisplayInfos FileDisplayInfos { get; set; }
 
     /// <summary>
+    /// Hides the page thumbnail sidebar of the viewer. Set it through
+    /// <see cref="MudExFileDisplay.ParametersForSubControls"/> when the viewer is picked by a MudExFileDisplay.
+    /// </summary>
+    [Parameter]
+    public bool HideThumbnails { get; set; }
+
+    /// <summary>
     /// Reference to the parent MudExFileDisplay if the component is used inside a MudExFileDisplay
     /// </summary>
     [CascadingParameter] public MudExFileDisplay MudExFileDisplay { get; set; }
