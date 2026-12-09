@@ -4,8 +4,8 @@ MudBlazor.Extensions provides powerful extension methods that enhance the functi
 
 ## Available Extensions
 
-- **[Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/64988274d418ac3c7ce6e98fc0ee53e2a82fea9c/docs/extensions/dialog-extensions.md)** - Resizable, draggable dialogs with animations
-- **[Browser Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/64988274d418ac3c7ce6e98fc0ee53e2a82fea9c/docs/extensions/browser-extensions.md)** - Browser and file utilities
+- **[Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/fe7675642d93db580050dd592a1b520f70d6a2c0/docs/extensions/dialog-extensions.md)** - Resizable, draggable dialogs with animations
+- **[Browser Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/fe7675642d93db580050dd592a1b520f70d6a2c0/docs/extensions/browser-extensions.md)** - Browser and file utilities
 
 ## Quick Example
 

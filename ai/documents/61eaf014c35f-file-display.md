@@ -78,6 +78,18 @@ syntaxes; compressed clinical images show an explicit compatibility message inst
 incorrectly. XPS and OpenDocument rendering focuses on safe preview content and does not execute embedded scripts
 or macros.
 
+### PDF
+
+PDFs are shown by `MudExFileDisplayPdf` (Gotho.BlazorPdf). Pass its parameters through `ParametersForSubControls`;
+entries that are no parameter of the chosen viewer are ignored, so one dictionary can serve every viewer:
+
+```razor
+<MudExFileDisplay Url="@url" FileName="manual.pdf" ContentType="application/pdf"
+                  ParametersForSubControls="@(new Dictionary<string, object> { { nameof(MudExFileDisplayPdf.HideThumbnails), true } })" />
+```
+
+`HideThumbnails` hides the page thumbnail sidebar, which helps in narrow previews.
+
 ### Adobe Illustrator and PostScript
 
 `MudExFileDisplayAdobe` uses the browser's native PDF preview for AI and AIT files saved with Illustrator's
@@ -240,6 +252,6 @@ Experience the component: [File Display Demo](https://www.mudex.org/file-display
 
 ## See Also
 
-- [Upload Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/64988274d418ac3c7ce6e98fc0ee53e2a82fea9c/docs/components/upload-edit.md) - File upload component
-- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/64988274d418ac3c7ce6e98fc0ee53e2a82fea9c/docs/components/object-edit.md) - Form generation
-- [Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/64988274d418ac3c7ce6e98fc0ee53e2a82fea9c/docs/extensions/dialog-extensions.md) - Enhanced dialogs
+- [Upload Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/fe7675642d93db580050dd592a1b520f70d6a2c0/docs/components/upload-edit.md) - File upload component
+- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/fe7675642d93db580050dd592a1b520f70d6a2c0/docs/components/object-edit.md) - Form generation
+- [Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/fe7675642d93db580050dd592a1b520f70d6a2c0/docs/extensions/dialog-extensions.md) - Enhanced dialogs
