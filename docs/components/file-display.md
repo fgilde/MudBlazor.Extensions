@@ -78,6 +78,18 @@ syntaxes; compressed clinical images show an explicit compatibility message inst
 incorrectly. XPS and OpenDocument rendering focuses on safe preview content and does not execute embedded scripts
 or macros.
 
+### PDF
+
+PDFs are shown by `MudExFileDisplayPdf` (Gotho.BlazorPdf). Pass its parameters through `ParametersForSubControls`;
+entries that are no parameter of the chosen viewer are ignored, so one dictionary can serve every viewer:
+
+```razor
+<MudExFileDisplay Url="@url" FileName="manual.pdf" ContentType="application/pdf"
+                  ParametersForSubControls="@(new Dictionary<string, object> { { nameof(MudExFileDisplayPdf.HideThumbnails), true } })" />
+```
+
+`HideThumbnails` hides the page thumbnail sidebar, which helps in narrow previews.
+
 ### Adobe Illustrator and PostScript
 
 `MudExFileDisplayAdobe` uses the browser's native PDF preview for AI and AIT files saved with Illustrator's

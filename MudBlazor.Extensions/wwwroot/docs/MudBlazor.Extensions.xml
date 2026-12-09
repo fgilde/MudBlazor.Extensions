@@ -5698,6 +5698,12 @@
             The file display infos
             </summary>
         </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayPdf.HideThumbnails">
+            <summary>
+            Hides the page thumbnail sidebar of the viewer. Set it through
+            <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.ParametersForSubControls"/> when the viewer is picked by a MudExFileDisplay.
+            </summary>
+        </member>
         <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayPdf.MudExFileDisplay">
             <summary>
             Reference to the parent MudExFileDisplay if the component is used inside a MudExFileDisplay
