@@ -12,7 +12,7 @@ namespace MudBlazor.Extensions.Components.ObjectEdit;
 /// Powerful component to edit an object and its properties.
 /// </summary>
 /// <typeparam name="T">Type of object being edited</typeparam>
-public partial class MudExObjectEditForm<T>
+public partial class MudExObjectEditForm<T> : MudExObjectEdit<T>
 {
     /// <summary>
     /// Returns true if there are any errors in the edit form fields
