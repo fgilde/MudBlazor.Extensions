@@ -1,6 +1,6 @@
 # Playzor als Pakete
 
-Nachfolger von [2026-07-27-trymudex-codepen-redesign-status.md](https://github.com/fgilde/MudBlazor.Extensions/blob/fe7675642d93db580050dd592a1b520f70d6a2c0/docs/superpowers/specs/2026-07-27-trymudex-codepen-redesign-status.md).
+Nachfolger von [2026-07-27-trymudex-codepen-redesign-status.md](https://github.com/fgilde/MudBlazor.Extensions/blob/24ad17e8662c7d843349bead3489ecdf4f2d29c9/docs/superpowers/specs/2026-07-27-trymudex-codepen-redesign-status.md).
 Branch `feat/extract-source-edit-cmp`, **nicht gepusht**.
 
 ## Die Pakete liegen jetzt woanders
