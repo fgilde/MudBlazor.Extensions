@@ -17,7 +17,7 @@ namespace MudBlazor.Extensions.Components.Base;
 /// <summary>
 /// Base component for a picker
 /// </summary>
-public partial class MudExPickerBase<T>
+public partial class MudExPickerBase<T> : MudPicker<T>
 {
     private IStringLocalizer<MudExPickerBase<T>> _fallbackLocalizer => ServiceProvider.GetService<IStringLocalizer<MudExPickerBase<T>>>();
     private ElementReference _pickerInlineRef;

@@ -13,7 +13,6 @@ env:
   AZURE_WEBAPP_PACKAGE_PATH: SampleApplication/publish
   AZURE_WEBAPP_PUBLISH_PROFILE: ${{ secrets.MudEx_016e }}
   CONFIGURATION: Release
-  DOTNET_CORE_VERSION: 10.0.x
   WORKING_DIRECTORY: Samples/MainSample.WebAssembly
 
 jobs:
@@ -40,7 +39,9 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:        
-        dotnet-version: ${{ env.DOTNET_CORE_VERSION }}
+        dotnet-version: |
+          10.0.x
+          11.0.x
 
     - name: Restore dependencies
       run: dotnet restore ./MudBlazor.Extensions/MudBlazor.Extensions.csproj
@@ -83,7 +84,9 @@ jobs:
     - name: Setup .NET Core
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: ${{ env.DOTNET_CORE_VERSION }}
+        dotnet-version: |
+          10.0.x
+          11.0.x
     
     # Delay to ensure the Nuget package is indexed before Azure deployment
     - name: Delay

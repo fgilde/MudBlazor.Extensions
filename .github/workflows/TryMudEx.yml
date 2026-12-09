@@ -8,7 +8,6 @@ env:
   AZURE_WEBAPP_NAME: TryMudEx
   AZURE_WEBAPP_PACKAGE_PATH: .\published
   CONFIGURATION: Release
-  DOTNET_CORE_VERSION: 10.0.x
   WORKING_DIRECTORY: TryMudEx
 jobs:
   build:
@@ -18,7 +17,9 @@ jobs:
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@v3
       with:
-        dotnet-version: ${{ env.DOTNET_CORE_VERSION }}
+        dotnet-version: |
+          10.0.x
+          11.0.x
     - name: Restore
       run: dotnet restore "${{ env.WORKING_DIRECTORY }}"
     - name: Build

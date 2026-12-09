@@ -11,7 +11,7 @@ namespace MudBlazor.Extensions.Components;
 /// Rendered by the ribbon, not meant to be used directly.
 /// </summary>
 [EditorBrowsable(EditorBrowsableState.Never)]
-public abstract partial class MudExRibbonViewBase : IMudExRibbonView, IDisposable
+public abstract partial class MudExRibbonViewBase : ComponentBase, IMudExRibbonView, IDisposable
 {
     private static readonly (MudExRibbonMode Mode, string Text)[] Modes =
     [
