@@ -23236,12 +23236,16 @@
             <typeparam name="T">The node type. A node is a group when <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ChildrenSelector"/> returns a list for it.</typeparam>
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Items">
-            <summary>The root nodes, in order. Changed in place.</summary>
+            <summary>
+            The root nodes, in order. Changed in place. Every node is one reference that appears once in the whole tree:
+            a reference found twice is shown and edited only at its first place.
+            </summary>
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ChildrenSelector">
             <summary>
             The children of a node, in order, changed in place. <c>null</c> makes the node a leaf that can not have
             children; an empty list makes it an empty group. Without it the tree is a flat, reorderable list.
+            The same reference must not appear in two lists (see <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Items"/>).
             </summary>
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.TextFunc">
@@ -23786,7 +23790,7 @@
             <summary>Where the drag in progress would land relative to <see cref="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DragOverNode"/>.</summary>
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.IsDragging">
-            <summary>True while a drag started from any tree view of this node type is in progress.</summary>
+            <summary>True while a drag started from any tree view of this node type in this app (circuit) is in progress.</summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.CanDrag(`0)">
             <summary>Returns true when the given node may be dragged.</summary>
@@ -23830,6 +23834,12 @@
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DragDropKey(`0)">
             <summary>
             Stable per-node key for a data attribute, so a drop from JavaScript maps back to its node.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.Forget(`0)">
+            <summary>
+            Drops what the tree view remembers about a node that left the data for good (expanded state, drag and drop
+            key), so a long running editor does not hold on to removed nodes.
             </summary>
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.HasDragDrop">

@@ -73,7 +73,8 @@
                    @content
                    @if (ShowsDropZones)
                    {
-                       @* Laid over the node during a drag, so the zone under the pointer says before, inside or after. *@
+                       @* Laid over the node during a drag, so the zone under the pointer says before, inside or after. A pointer
+                          press on one means no drag is going on any more (its dragend got lost): it clears them. *@
                        foreach (var zone in DropZonesFor(context.Value))
                        {
                            <div class="@($"mud-ex-tree-view-drop-zone mud-ex-tree-view-drop-zone-{zone.Position.ToString().ToLowerInvariant()}")"
@@ -85,7 +86,8 @@
                                 @ondragleave:stopPropagation="true"
                                 @ondrop="@(() => OnNodeDrop(context.Value, zone.Position))"
                                 @ondrop:preventDefault="true"
-                                @ondrop:stopPropagation="true"></div>
+                                @ondrop:stopPropagation="true"
+                                @onpointerdown="@OnNodeDragEnd"></div>
                        }
                    }
                </div>;

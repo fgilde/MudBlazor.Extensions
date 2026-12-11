@@ -355,6 +355,80 @@ public class TreeEditTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task KeysTypedInTheNodeTemplateAreNotShortcuts()
+    {
+        var typed = 0;
+        var cut = Render(p => p.Add(c => c.NodeTemplate, item => builder =>
+        {
+            builder.OpenElement(0, "input");
+            builder.AddAttribute(1, "class", "tpl-input");
+            builder.AddAttribute(2, "data-name", item.Name);
+            builder.AddAttribute(3, "onkeydown", EventCallback.Factory.Create<KeyboardEventArgs>(this, () => typed++));
+            builder.CloseElement();
+        }));
+
+        var input = cut.Find(".tpl-input[data-name='c']");
+        await input.KeyDownAsync(new KeyboardEventArgs { Key = "Delete" });
+        await cut.Find(".tpl-input[data-name='c']").KeyDownAsync(new KeyboardEventArgs { Key = "F2" });
+        await cut.Find(".tpl-input[data-name='B']").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowUp", CtrlKey = true });
+
+        Assert.Equal(3, typed);
+        Assert.Equal("A,B,c,D", Names(_items));
+        Assert.Null(cut.Instance.RenamingNode);
+
+        // The node itself still takes them.
+        await NodeElement(cut, "B").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowUp", CtrlKey = true });
+        Assert.Equal("B,A,c,D", Names(_items));
+    }
+
+    [Fact]
+    public async Task ListsChangedFromOutsideWithoutRefreshAreNotTouched()
+    {
+        var cut = Render();
+        var c = Get("c");
+        _items.Remove(c);
+        _items.Insert(0, new Item("outside"));
+
+        // The cached positions no longer match the lists: nothing is removed or moved at a wrong place.
+        Assert.False(await Run(cut, t => t.RemoveAsync(c)));
+        Assert.False(await Run(cut, t => t.MoveUpAsync(Get("B"))));
+        Assert.Equal(-1, cut.Instance.IndexOf(Get("B")));
+        Assert.Equal("outside,A,B,D", Names(_items));
+        Assert.Empty(_events);
+
+        await cut.InvokeAsync(() => cut.Instance.Refresh());
+        Assert.True(await Run(cut, t => t.MoveUpAsync(Get("B"))));
+        Assert.Equal("outside,B,A,D", Names(_items));
+    }
+
+    [Fact]
+    public async Task RemovedNodesAreForgottenByTheTreeView()
+    {
+        var cut = Render();
+        var a = cut.Instance.NodeOf(Get("A"));
+        var view = cut.Instance.TreeView.RenderedTreeComponent;
+        var expanded = typeof(MudExTreeViewBase<MudExTreeEditNode<Item>>)
+            .GetField("_expanded", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        cut.WaitForAssertion(() => Assert.Contains(a, (HashSet<MudExTreeEditNode<Item>>)expanded.GetValue(view)!));
+
+        Assert.True(await Run(cut, t => t.RemoveAsync(Get("A"))));
+
+        Assert.DoesNotContain(a, (HashSet<MudExTreeEditNode<Item>>)expanded.GetValue(view)!);
+        Assert.DoesNotContain(a, (HashSet<MudExTreeEditNode<Item>>)expanded.GetValue(cut.Instance.TreeView)!);
+    }
+
+    [Fact]
+    public void AReferenceListedTwiceIsShownOnce()
+    {
+        _items.Add(_items[2]);
+
+        var cut = Render();
+
+        Assert.Single(RenderedNames(cut), n => n == "c");
+        Assert.Equal(2, cut.Instance.IndexOf(Get("c")));
+    }
+
+    [Fact]
     public async Task ReadOnlyOffersNoEditing()
     {
         var cut = Render(p => p.Add(c => c.ReadOnly, true));
@@ -488,6 +562,51 @@ public class TreeViewDropPositionTests : IAsyncLifetime
 
         Assert.Equal(expected, dropped!.Position);
         Assert.Equal("one", dropped.TargetNode.Name);
+        Assert.Empty(cut.FindAll(".mud-ex-tree-view-drop-zone"));
+    }
+
+    private IRenderedComponent<MudExTreeViewDefault<SampleNode>> RenderBetween(BunitContext context) =>
+        context.Render<MudExTreeViewDefault<SampleNode>>(p => p
+            .Add(c => c.Items, Nodes())
+            .Add(c => c.TextFunc, n => n.Name)
+            .Add(c => c.AllowDrag, true)
+            .Add(c => c.AllowDrop, true)
+            .Add(c => c.AllowDropBetweenNodes, true));
+
+    [Fact]
+    public async Task ADragInAnotherCircuitShowsNoZonesHere()
+    {
+        // Two contexts are two service scopes, like two circuits of one Blazor Server app sharing the statics.
+        await using var other = new BunitContext();
+        other.Services.AddMudServicesWithExtensions();
+        other.JSInterop.Mode = JSRuntimeMode.Loose;
+        var here = RenderBetween(_context);
+        var there = RenderBetween(other);
+
+        await Wrapper(there, "two").DragStartAsync(new());
+        Assert.True(there.Instance.IsDragging);
+        Assert.NotEmpty(there.FindAll(".mud-ex-tree-view-drop-zone"));
+
+        Assert.False(here.Instance.IsDragging);
+        await Wrapper(here, "one").DragOverAsync(new());
+        Assert.Empty(here.FindAll(".mud-ex-tree-view-drop-zone"));
+        Assert.Null(here.Instance.DragOverNode);
+
+        await Wrapper(there, "two").DragEndAsync(new());
+    }
+
+    [Fact]
+    public async Task APointerPressClearsADragWhoseEndGotLost()
+    {
+        var cut = RenderBetween(_context);
+
+        await Wrapper(cut, "two").DragStartAsync(new());
+        Assert.NotEmpty(cut.FindAll(".mud-ex-tree-view-drop-zone"));
+
+        // No dragend (the source element was gone): the zones would stay over the nodes and swallow clicks.
+        await cut.FindAll(".mud-ex-tree-view-drop-zone").First().PointerDownAsync(new());
+
+        Assert.False(cut.Instance.IsDragging);
         Assert.Empty(cut.FindAll(".mud-ex-tree-view-drop-zone"));
     }
 

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System.Runtime.CompilerServices;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.JSInterop;
 using MudBlazor.Extensions.Attribute;
@@ -12,9 +13,27 @@ namespace MudBlazor.Extensions.Components;
 // gets drag and drop without opting in.
 public abstract partial class MudExTreeViewBase<TItem>
 {
-    // One browser, one drag. Static per closed generic - the scope where dragging between two instances
-    // makes sense.
-    private static MudExTreeViewDragState<TItem> _activeDrag;
+    // One browser, one drag: one slot per closed generic, which is what lets two instances exchange nodes. The
+    // slot is per service scope, because on Blazor Server all circuits share the statics, and a drag in one
+    // browser must not show drop zones in another.
+    private static readonly ConditionalWeakTable<object, MudExTreeViewDragState<TItem>> ActiveDrags = new();
+    private static readonly object NoScope = new();
+
+    private object DragOwner => (object)ServiceProvider ?? NoScope;
+
+    private MudExTreeViewDragState<TItem> ActiveDrag
+    {
+        get => ActiveDrags.TryGetValue(DragOwner, out var drag) ? drag : null;
+        set
+        {
+            if (value == null)
+                ActiveDrags.Remove(DragOwner);
+            else
+                ActiveDrags.AddOrUpdate(DragOwner, value);
+        }
+    }
+
+    private int _dndKeyCounter;
 
     private readonly Dictionary<string, TItem> _dndNodesByKey = new();
     private readonly Dictionary<TItem, string> _dndKeysByNode = new();
@@ -91,8 +110,8 @@ public abstract partial class MudExTreeViewBase<TItem>
     /// <summary>Where the drag in progress would land relative to <see cref="DragOverNode"/>.</summary>
     public MudExTreeViewDropPosition DragOverPosition => _dragOverPosition;
 
-    /// <summary>True while a drag started from any tree view of this node type is in progress.</summary>
-    public bool IsDragging => _activeDrag != null;
+    /// <summary>True while a drag started from any tree view of this node type in this app (circuit) is in progress.</summary>
+    public bool IsDragging => ActiveDrag != null;
 
     /// <summary>Returns true when the given node may be dragged.</summary>
     public bool CanDrag(TItem node) =>
@@ -110,9 +129,9 @@ public abstract partial class MudExTreeViewBase<TItem>
     /// </summary>
     public bool CanDrop(TItem node, MudExTreeViewDropPosition position)
     {
-        if (!AllowDrop || _activeDrag == null)
+        if (!AllowDrop || ActiveDrag == null)
             return false;
-        if (!string.Equals(_activeDrag.Scope, DragScope, StringComparison.Ordinal))
+        if (!string.Equals(ActiveDrag.Scope, DragScope, StringComparison.Ordinal))
             return false;
 
         if (position != MudExTreeViewDropPosition.Inside && (!AllowDropBetweenNodes || node == null))
@@ -129,12 +148,12 @@ public abstract partial class MudExTreeViewBase<TItem>
 
     private MudExTreeViewDropInfo<TItem> BuildDropInfo(TItem target, MudExTreeViewDropPosition position) => new()
     {
-        DraggedNode = _activeDrag.Node,
+        DraggedNode = ActiveDrag.Node,
         TargetNode = target,
         Position = position,
-        SourceTreeView = _activeDrag.Source,
+        SourceTreeView = ActiveDrag.Source,
         TargetTreeView = this,
-        DragScope = _activeDrag.Scope
+        DragScope = ActiveDrag.Scope
     };
 
     /// <summary>Starts a drag for the given node.</summary>
@@ -142,7 +161,7 @@ public abstract partial class MudExTreeViewBase<TItem>
     {
         if (!CanDrag(node))
             return;
-        _activeDrag = new MudExTreeViewDragState<TItem> { Node = node, Source = this, Scope = DragScope };
+        ActiveDrag = new MudExTreeViewDragState<TItem> { Node = node, Source = this, Scope = DragScope };
         // The drop zones render only during a drag.
         if (AllowDropBetweenNodes)
             Update();
@@ -151,7 +170,7 @@ public abstract partial class MudExTreeViewBase<TItem>
     /// <summary>Ends the current drag, whether it was dropped or cancelled.</summary>
     protected virtual void OnNodeDragEnd()
     {
-        _activeDrag = null;
+        ActiveDrag = null;
         _dragOverNode = default;
         Update();
     }
@@ -200,13 +219,13 @@ public abstract partial class MudExTreeViewBase<TItem>
         // External file drops raise this too and have no active drag - the hidden file input handles those.
         if (!CanDrop(node, position))
         {
-            _activeDrag = null;
+            ActiveDrag = null;
             Update();
             return;
         }
 
         var info = BuildDropInfo(node, position);
-        _activeDrag = null;
+        ActiveDrag = null;
         await OnNodeDropped.InvokeAsync(info);
         Update();
     }
@@ -221,18 +240,31 @@ public abstract partial class MudExTreeViewBase<TItem>
         if (_dndKeysByNode.TryGetValue(node, out var existing))
             return existing;
 
-        var key = $"n{_dndKeysByNode.Count + 1}";
+        var key = $"n{++_dndKeyCounter}";
         _dndKeysByNode[node] = key;
         _dndNodesByKey[key] = node;
         return key;
+    }
+
+    /// <summary>
+    /// Drops what the tree view remembers about a node that left the data for good (expanded state, drag and drop
+    /// key), so a long running editor does not hold on to removed nodes.
+    /// </summary>
+    internal virtual void Forget(TItem node)
+    {
+        if (node == null)
+            return;
+        _expanded.Remove(node);
+        if (_dndKeysByNode.Remove(node, out var key))
+            _dndNodesByKey.Remove(key);
     }
 
     /// <summary>Whether the drag and drop wrapper is needed at all.</summary>
     protected bool HasDragDrop => AllowDrag || AllowDrop;
 
     /// <summary>Whether the before / inside / after drop zones are rendered over the nodes right now.</summary>
-    protected bool ShowsDropZones => AllowDrop && AllowDropBetweenNodes && _activeDrag != null
-        && string.Equals(_activeDrag.Scope, DragScope, StringComparison.Ordinal);
+    protected bool ShowsDropZones => AllowDrop && AllowDropBetweenNodes && ActiveDrag != null
+        && string.Equals(ActiveDrag.Scope, DragScope, StringComparison.Ordinal);
 
     /// <summary>
     /// The drop zones of a node, top to bottom. A node that does not accept the drag inside is split in two.

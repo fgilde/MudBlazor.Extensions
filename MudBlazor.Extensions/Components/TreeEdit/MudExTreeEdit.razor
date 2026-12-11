@@ -111,7 +111,8 @@
                        <div style="flex: 1; min-width: 0;" class="trimmer">
                            @if (NodeTemplate != null)
                            {
-                               @NodeTemplate(item)
+                               @* Keys typed in the template (an input, a button) are not node shortcuts. *@
+                               <div @onkeydown:stopPropagation="true">@NodeTemplate(item)</div>
                            }
                            else if (!string.IsNullOrEmpty(context.Highlight))
                            {

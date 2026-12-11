@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.Logging;
 using MudBlazor.Extensions.Attribute;
 using MudBlazor.Extensions.Components.ObjectEdit;
 using MudBlazor.Extensions.Core.Enums;
@@ -23,19 +24,26 @@ public partial class MudExTreeEdit<T> where T : class
     private readonly Dictionary<MudExTreeEditNode<T>, ElementReference> _nodeElements = new();
     private IReadOnlyCollection<MudExTreeEditNode<T>> _roots = [];
     private MudExTreeView<MudExTreeEditNode<T>> _tree;
+
+    internal MudExTreeView<MudExTreeEditNode<T>> TreeView => _tree;
     private T _renaming;
     private string _renameText;
     private T _focusAfterRender;
     private bool _selectRenameText;
+    private bool _warnedDuplicate;
     private MudTextField<string> _renameField;
 
-    /// <summary>The root nodes, in order. Changed in place.</summary>
+    /// <summary>
+    /// The root nodes, in order. Changed in place. Every node is one reference that appears once in the whole tree:
+    /// a reference found twice is shown and edited only at its first place.
+    /// </summary>
     [Parameter, EditorRequired, IgnoreOnObjectEdit]
     public IList<T> Items { get; set; }
 
     /// <summary>
     /// The children of a node, in order, changed in place. <c>null</c> makes the node a leaf that can not have
     /// children; an empty list makes it an empty group. Without it the tree is a flat, reorderable list.
+    /// The same reference must not appear in two lists (see <see cref="Items"/>).
     /// </summary>
     [Parameter, IgnoreOnObjectEdit]
     public Func<T, IList<T>> ChildrenSelector { get; set; }
@@ -160,7 +168,7 @@ public partial class MudExTreeEdit<T> where T : class
     public bool IsGroup(T node) => node != null && ChildrenSelector?.Invoke(node) != null;
 
     /// <summary>The position of a node among its siblings, -1 when it is not in the tree.</summary>
-    public int IndexOf(T node) => NodeOf(node) is { } n ? IndexIn(ChildrenOf(n.Parent?.Value), node) : -1;
+    public int IndexOf(T node) => NodeOf(node) is { } n ? CheckedIndex(n) : -1;
 
     /// <summary>True when the given change would be applied: it is possible and <see cref="CanChange"/> agrees.</summary>
     public bool IsAllowed(MudExTreeEditChange<T> change) => change != null && CanChange?.Invoke(change) != false;
@@ -310,7 +318,8 @@ public partial class MudExTreeEdit<T> where T : class
         if (NodeOf(node) is not { } n)
             return null;
         var parent = n.Parent?.Value;
-        return new() { Kind = MudExTreeEditChangeKind.Removed, Node = node, OldParent = parent, OldIndex = IndexIn(ChildrenOf(parent), node) };
+        var index = CheckedIndex(n);
+        return index < 0 ? null : new() { Kind = MudExTreeEditChangeKind.Removed, Node = node, OldParent = parent, OldIndex = index };
     }
 
     private MudExTreeEditChange<T> PlanRename(T node, string text)
@@ -321,7 +330,9 @@ public partial class MudExTreeEdit<T> where T : class
         if (old == text)
             return null;
         var parent = n.Parent?.Value;
-        var index = IndexIn(ChildrenOf(parent), node);
+        var index = CheckedIndex(n);
+        if (index < 0)
+            return null;
         return new()
         {
             Kind = MudExTreeEditChangeKind.Renamed, Node = node, OldParent = parent, OldIndex = index,
@@ -340,7 +351,9 @@ public partial class MudExTreeEdit<T> where T : class
 
         var oldParent = n.Parent?.Value;
         var source = ChildrenOf(oldParent);
-        var oldIndex = IndexIn(source, node);
+        var oldIndex = CheckedIndex(n);
+        if (oldIndex < 0)
+            return null;
         var sameList = ReferenceEquals(source, target);
         newIndex = Math.Clamp(newIndex, 0, target.Count - (sameList ? 1 : 0));
         if (sameList && newIndex == oldIndex)
@@ -376,14 +389,14 @@ public partial class MudExTreeEdit<T> where T : class
         if (target == null || info.Position == MudExTreeViewDropPosition.Inside)
             return PlanMove(node, target?.Value, End);
 
-        var parent = target.Parent?.Value;
-        var list = ChildrenOf(parent);
-        var index = IndexIn(list, target.Value) + (info.Position == MudExTreeViewDropPosition.After ? 1 : 0);
+        var targetIndex = CheckedIndex(target);
+        if (targetIndex < 0)
+            return null;
+        var index = targetIndex + (info.Position == MudExTreeViewDropPosition.After ? 1 : 0);
         // The node leaves its list first, so a slot below it moves up by one.
-        var oldIndex = IndexIn(list, node);
-        if (oldIndex >= 0 && oldIndex < index)
+        if (NodeOf(node) is { } dragged && dragged.Parent == target.Parent && dragged.Index < index)
             index--;
-        return PlanMove(node, parent, index);
+        return PlanMove(node, target.Parent?.Value, index);
     }
 
     #endregion
@@ -457,6 +470,7 @@ public partial class MudExTreeEdit<T> where T : class
         {
             _nodes.Remove(gone.Key);
             _nodeElements.Remove(gone.Value);
+            _tree?.Forget(gone.Value);
         }
     }
 
@@ -470,7 +484,11 @@ public partial class MudExTreeEdit<T> where T : class
             if (!_nodes.TryGetValue(item, out var node))
                 _nodes[item] = node = new MudExTreeEditNode<T>(item);
             if (!seen.Add(node))
-                continue; // the same item twice, or a cycle
+            {
+                // The same reference twice, or a cycle: shown once, at its first place.
+                WarnDuplicateOnce(item);
+                continue;
+            }
             node.Parent = parent;
             node.Index = result.Count;
             var children = ChildrenSelector?.Invoke(item);
@@ -482,19 +500,27 @@ public partial class MudExTreeEdit<T> where T : class
         return result;
     }
 
-    private MudExTreeEditNode<T> NodeOf(T item) => item != null && _nodes.TryGetValue(item, out var node) ? node : null;
+    internal MudExTreeEditNode<T> NodeOf(T item) => item != null && _nodes.TryGetValue(item, out var node) ? node : null;
 
-    private static int IndexIn(IList<T> list, T item)
+    // The index cached by the last Sync, if the list still agrees: O(1) per check, which matters because every
+    // drop zone asks during a drag. -1 when the lists were changed from outside without a Refresh.
+    private int CheckedIndex(MudExTreeEditNode<T> node)
     {
-        for (var i = 0; i < (list?.Count ?? 0); i++)
-        {
-            if (ReferenceEquals(list[i], item))
-                return i;
-        }
-        return -1;
+        var list = ChildrenOf(node.Parent?.Value);
+        return list != null && node.Index < list.Count && ReferenceEquals(list[node.Index], node.Value) ? node.Index : -1;
     }
 
     #endregion
+
+    private void WarnDuplicateOnce(T item)
+    {
+        if (_warnedDuplicate)
+            return;
+        _warnedDuplicate = true;
+        Get<ILogger<MudExTreeEdit<T>>>()?.LogWarning(
+            "MudExTreeEdit: \"{Item}\" is in the tree more than once. Every node needs its own reference; only its first place is shown and edited.",
+            TextFunc(item));
+    }
 
     #region UI handlers
 
