@@ -4,7 +4,7 @@ MudBlazor.Extensions provides additional services for enhanced functionality.
 
 ## Available Services
 
-- **[Speech Recognition](https://github.com/fgilde/MudBlazor.Extensions/blob/c813a3a9fbee319ba345c8cbc5470ac9dd74bccc/docs/services/speech-recognition.md)** - Browser speech recognition API
+- **[Speech Recognition](https://github.com/fgilde/MudBlazor.Extensions/blob/c8b136b7539dbccc236dd58637368f82e707bb5e/docs/services/speech-recognition.md)** - Browser speech recognition API
 
 ## Service Registration
 
