@@ -1,0 +1,89 @@
+<div class="html"><pre>
+@using MudBlazor.Extensions.Core.Enums
+@inherits ExampleBase
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudToolBar</span> <span class="htmlAttributeName">Dense</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;true&quot;</span> <span class="htmlAttributeName">WrapContent</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;true&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;gap-2&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudSwitch</span> <span class="htmlAttributeName">T</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;bool&quot; @bind-Value=&quot;_readOnly&quot;</span> <span class="htmlAttributeName">Color</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Color.Primary&quot;</span> <span class="htmlAttributeName">Label</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@L[&quot;Read only&quot;]&quot;</span> <span class="htmlTagDelimiter">/&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudSwitch</span> <span class="htmlAttributeName">T</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;bool&quot; @bind-Value=&quot;_dense&quot;</span> <span class="htmlAttributeName">Color</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Color.Primary&quot;</span> <span class="htmlAttributeName">Label</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@L[&quot;Dense&quot;]&quot;</span> <span class="htmlTagDelimiter">/&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudSwitch</span> <span class="htmlAttributeName">T</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;bool&quot; @bind-Value=&quot;_confirmDelete&quot;</span> <span class="htmlAttributeName">Color</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Color.Primary&quot;</span> <span class="htmlAttributeName">Label</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@L[&quot;Confirm delete&quot;]&quot;</span> <span class="htmlTagDelimiter">/&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudSpacer</span> <span class="htmlTagDelimiter">/&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudExEnumSelect</span> <span class="htmlAttributeName">Variant</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Variant.Outlined&quot;</span> <span class="htmlAttributeName">Margin</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Margin.Dense&quot;</span> <span class="htmlAttributeName">TEnum</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;TreeViewMode&quot; @bind-Value=&quot;@_viewMode&quot;</span> <span class="htmlAttributeName">Label</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;ViewMode&quot;</span> <span class="htmlAttributeName">Style</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;max-width: 220px&quot;</span> <span class="htmlTagDelimiter">/&gt;</span>
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudToolBar</span><span class="htmlTagDelimiter">&gt;</span>
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudGrid</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudItem</span> <span class="htmlAttributeName">xs</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;12&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudPaper</span> <span class="htmlAttributeName">Outlined</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;true&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;pa-2&quot;</span> <span class="htmlAttributeName">Style</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;min-height: 380px; max-height: 520px; overflow: auto;&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+            &lt;MudExTreeEdit @ref=&quot;ComponentRef&quot;
+                           T=&quot;Entry&quot;
+                           Items=&quot;@_items&quot;
+                           ChildrenSelector=&quot;@(e =&gt; e.Children)&quot;
+                           TextFunc=&quot;@(e =&gt; e.Name)&quot;
+                           SetText=&quot;@((e, name) =&gt; e.Name = name)&quot;
+                           CreateNode=&quot;@(_ =&gt; new Entry { Name = L[&quot;New page&quot;] })&quot;
+                           CreateGroup=&quot;@(_ =&gt; new Entry { Name = L[&quot;New folder&quot;], Children = new() })&quot;
+                           @bind-SelectedNode=&quot;_selected&quot;
+                           @bind-ViewMode=&quot;_viewMode&quot;
+                           TreeViewModeToggleComponent=&quot;TreeViewModeToggleComponent.ToggleButton&quot;
+                           ReadOnly=&quot;@_readOnly&quot;
+                           Dense=&quot;@_dense&quot;
+                           ConfirmDelete=&quot;@_confirmDelete&quot;
+                           InitiallyExpanded=&quot;true&quot;
+                           Changed=&quot;@OnChanged&quot; /&gt;
+        <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudPaper</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudItem</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudItem</span> <span class="htmlAttributeName">xs</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;12&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.subtitle2&quot;</span><span class="htmlTagDelimiter">&gt;</span>@L[&quot;Selected&quot;]: @(_selected?.Name ?? &quot;-&quot;)<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.caption&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;d-block mb-2&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+            @L[&quot;Keyboard: F2 rename, Del delete, Ctrl+Up/Down move, Ctrl+Right indent, Ctrl+Left outdent, Enter select.&quot;]
+        <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.subtitle2&quot;</span><span class="htmlTagDelimiter">&gt;</span>@L[&quot;Events&quot;]<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudPaper</span> <span class="htmlAttributeName">Outlined</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;true&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;pa-2&quot;</span> <span class="htmlAttributeName">Style</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;max-height: 200px; overflow: auto;&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+            @foreach (var line in _log)
+            {
+                <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.caption&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;d-block&quot;</span><span class="htmlTagDelimiter">&gt;</span>@line<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+            }
+        <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudPaper</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudItem</span><span class="htmlTagDelimiter">&gt;</span>
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudGrid</span><span class="htmlTagDelimiter">&gt;</span>
+
+@code {
+    // A node is a folder when Children is a list, a page when it is null.
+    public class Entry
+    {
+        public string Name { get; set; }
+        public List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">Entry</span><span class="htmlTagDelimiter">&gt;</span> Children { get; set; }
+    }
+
+    private TreeViewMode _viewMode = TreeViewMode.Default;
+    private bool _readOnly;
+    private bool _dense;
+    private bool _confirmDelete = true;
+    private Entry _selected;
+    private readonly List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">string</span><span class="htmlTagDelimiter">&gt;</span> _log = new();
+
+    private readonly List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">Entry</span><span class="htmlTagDelimiter">&gt;</span> _items =
+    [
+        new() { Name = &quot;Getting started&quot;, Children = [new() { Name = &quot;Installation&quot; }, new() { Name = &quot;Configuration&quot; }] },
+        new() { Name = &quot;Components&quot;, Children =
+        [
+            new() { Name = &quot;Inputs&quot;, Children = [new() { Name = &quot;Text field&quot; }, new() { Name = &quot;Select&quot; }] },
+            new() { Name = &quot;Tree edit&quot; },
+            new() { Name = &quot;Dialogs&quot; }
+        ] },
+        new() { Name = &quot;Changelog&quot; }
+    ];
+
+    private void OnChanged(MudExTreeEditChange<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">Entry</span><span class="htmlTagDelimiter">&gt;</span> change)
+    {
+        var line = change.Kind switch
+        {
+            MudExTreeEditChangeKind.Moved =&gt; $&quot;Moved {change.Node.Name}: {change.OldParent?.Name ?? &quot;root&quot;}[{change.OldIndex}] -&gt; {change.NewParent?.Name ?? &quot;root&quot;}[{change.NewIndex}]&quot;,
+            MudExTreeEditChangeKind.Renamed =&gt; $&quot;Renamed {change.OldText} -&gt; {change.NewText}&quot;,
+            MudExTreeEditChangeKind.Added =&gt; $&quot;Added {change.Node.Name} to {change.NewParent?.Name ?? &quot;root&quot;}&quot;,
+            _ =&gt; $&quot;Removed {change.Node.Name} from {change.OldParent?.Name ?? &quot;root&quot;}&quot;
+        };
+        _log.Insert(0, line);
+    }
+}
+
+</pre></div>

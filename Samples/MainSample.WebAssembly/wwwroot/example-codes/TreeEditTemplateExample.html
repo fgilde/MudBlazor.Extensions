@@ -1,0 +1,85 @@
+<div class="html"><pre>
+@inherits ExampleBase
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.body2&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;mb-3&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+    @L[&quot;A navigation editor: every node shows its link, the menu has a Duplicate action, the Home entry is pinned to the top and menus are at most two levels deep. CanChange enforces both rules, so drop targets and menu entries that would break them are disabled.&quot;]
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudPaper</span> <span class="htmlAttributeName">Outlined</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;true&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;pa-2&quot;</span> <span class="htmlAttributeName">Style</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;max-width: 640px; min-height: 300px;&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+    &lt;MudExTreeEdit @ref=&quot;_tree&quot;
+                   T=&quot;MenuEntry&quot;
+                   Items=&quot;@_menu&quot;
+                   ChildrenSelector=&quot;@(e =&gt; e.Children)&quot;
+                   TextFunc=&quot;@(e =&gt; e.Title)&quot;
+                   SetText=&quot;@((e, title) =&gt; e.Title = title)&quot;
+                   CreateNode=&quot;@(parent =&gt; new MenuEntry { Title = L[&quot;New link&quot;], Url = &quot;/&quot; })&quot;
+                   CreateGroup=&quot;@(parent =&gt; new MenuEntry { Title = L[&quot;New menu&quot;], Children = new() })&quot;
+                   IconFunc=&quot;@(e =&gt; e.Children != null ? Icons.Material.Outlined.Menu : Icons.Material.Outlined.Link)&quot;
+                   CanChange=&quot;@CanChange&quot;
+                   FilterMode=&quot;MudBlazor.Extensions.Components.ObjectEdit.PropertyFilterMode.Disabled&quot;
+                   InitiallyExpanded=&quot;true&quot;
+                   Dense=&quot;true&quot;&gt;
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">NodeTemplate</span><span class="htmlTagDelimiter">&gt;</span>
+            <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">div</span> <span class="htmlAttributeName">class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;d-flex align-center gap-2&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+                <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.body2&quot;</span><span class="htmlTagDelimiter">&gt;</span>@context.Title<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+                @if (context.Url != null)
+                {
+                    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudChip</span> <span class="htmlAttributeName">T</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;string&quot;</span> <span class="htmlAttributeName">Size</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Size.Small&quot;</span> <span class="htmlAttributeName">Variant</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Variant.Text&quot;</span> <span class="htmlAttributeName">Color</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Color.Info&quot;</span><span class="htmlTagDelimiter">&gt;</span>@context.Url<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudChip</span><span class="htmlTagDelimiter">&gt;</span>
+                }
+                @if (context.Pinned)
+                {
+                    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudIcon</span> <span class="htmlAttributeName">Icon</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@Icons.Material.Filled.PushPin&quot;</span> <span class="htmlAttributeName">Size</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Size.Small&quot;</span> <span class="htmlAttributeName">Color</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Color.Warning&quot;</span> <span class="htmlTagDelimiter">/&gt;</span>
+                }
+            <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">div</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">NodeTemplate</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">NodeActions</span><span class="htmlTagDelimiter">&gt;</span>
+            <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudMenuItem</span> <span class="htmlAttributeName">Icon</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@Icons.Material.Outlined.ContentCopy&quot;</span> <span class="htmlAttributeName">OnClick</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@(() =&gt; DuplicateAsync(context))&quot;</span><span class="htmlTagDelimiter">&gt;</span>@L[&quot;Duplicate&quot;]<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudMenuItem</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">NodeActions</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudExTreeEdit</span><span class="htmlTagDelimiter">&gt;</span>
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudPaper</span><span class="htmlTagDelimiter">&gt;</span>
+
+@code {
+    public class MenuEntry
+    {
+        public string Title { get; set; }
+        public string Url { get; set; }
+        public bool Pinned { get; set; }
+        public List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MenuEntry</span><span class="htmlTagDelimiter">&gt;</span> Children { get; set; }
+    }
+
+    private MudExTreeEdit<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MenuEntry</span><span class="htmlTagDelimiter">&gt;</span> _tree;
+
+    private readonly List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MenuEntry</span><span class="htmlTagDelimiter">&gt;</span> _menu =
+    [
+        new() { Title = &quot;Home&quot;, Url = &quot;/&quot;, Pinned = true },
+        new() { Title = &quot;Products&quot;, Children = [new() { Title = &quot;Tree edit&quot;, Url = &quot;/tree-edit&quot; }, new() { Title = &quot;Org chart&quot;, Url = &quot;/org-chart&quot; }] },
+        new() { Title = &quot;About&quot;, Children = [new() { Title = &quot;Team&quot;, Url = &quot;/team&quot; }] },
+        new() { Title = &quot;Contact&quot;, Url = &quot;/contact&quot; }
+    ];
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) ComponentRef = _tree;
+    }
+
+    private bool CanChange(MudExTreeEditChange<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MenuEntry</span><span class="htmlTagDelimiter">&gt;</span> change)
+    {
+        // Home stays where it is, and nothing gets in front of it.
+        if (change.Node.Pinned &amp;&amp; change.Kind is MudExTreeEditChangeKind.Moved or MudExTreeEditChangeKind.Removed)
+            return false;
+        if (change.NewParent == null &amp;&amp; change.NewIndex == 0 &amp;&amp; change.Kind is MudExTreeEditChangeKind.Moved or MudExTreeEditChangeKind.Added)
+            return false;
+        // Two levels: a menu only goes to the root, a link at most into a root menu.
+        if (change.NewParent != null &amp;&amp; (change.Node.Children != null || _tree.ParentOf(change.NewParent) != null))
+            return false;
+        return true;
+    }
+
+    private Task DuplicateAsync(MenuEntry entry)
+    {
+        var copy = new MenuEntry { Title = $&quot;{entry.Title} (copy)&quot;, Url = entry.Url, Children = entry.Children == null ? null : new() };
+        return _tree.InsertAsync(copy, _tree.ParentOf(entry), _tree.IndexOf(entry) + 1);
+    }
+}
+
+</pre></div>

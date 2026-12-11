@@ -23225,6 +23225,263 @@
             <param name="cell">A cell inside the table.</param>
             <returns>The look, or null for cells outside the table or a table without style.</returns>
         </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExTreeEdit`1">
+            <summary>
+            An editable tree: add nodes and groups, rename, delete, reorder and move nodes by drag and drop
+            (before, inside or after a node) or with the node menu and keyboard (move up and down, indent and outdent).
+            The order lives in the consumer's lists: <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Items"/> for the root and <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ChildrenSelector"/>
+            for every group. The editor changes those lists in place and reports every change.
+            It renders with <see cref="T:MudBlazor.Extensions.Components.MudExTreeView`1"/>, so its view modes work here too.
+            </summary>
+            <typeparam name="T">The node type. A node is a group when <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ChildrenSelector"/> returns a list for it.</typeparam>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Items">
+            <summary>
+            The root nodes, in order. Changed in place. Every node is one reference that appears once in the whole tree:
+            a reference found twice is shown and edited only at its first place.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ChildrenSelector">
+            <summary>
+            The children of a node, in order, changed in place. <c>null</c> makes the node a leaf that can not have
+            children; an empty list makes it an empty group. Without it the tree is a flat, reorderable list.
+            The same reference must not appear in two lists (see <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Items"/>).
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.TextFunc">
+            <summary>The text of a node, shown and searched.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.SetText">
+            <summary>Writes a new text to a node. Renaming is offered only when this is set.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.CreateNode">
+            <summary>Creates a new leaf for the given parent (<c>null</c> for the root). Adding nodes is offered only when this is set.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.CreateGroup">
+            <summary>
+            Creates a new group for the given parent (<c>null</c> for the root). Adding groups is offered only when this
+            is set. <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ChildrenSelector"/> must return a list for what it creates.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.CanChange">
+            <summary>
+            Asked before every change, from the UI and from code. Return false to refuse it. Also decides which drop
+            targets light up and which menu entries are enabled.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.NodeAdded">
+            <summary>Raised after a node was added.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.NodeRemoved">
+            <summary>Raised after a node was removed.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.NodeRenamed">
+            <summary>Raised after a node was renamed.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.NodeMoved">
+            <summary>Raised after a node was moved.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Changed">
+            <summary>Raised after every change, after the specific event.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.SelectedNode">
+            <summary>The selected node.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.SelectedNodeChanged">
+            <summary>Raised when the selection changes.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ReadOnly">
+            <summary>Shows the tree without any way to change it. Selection still works.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.AllowDragDrop">
+            <summary>Lets the user move nodes by drag and drop.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ConfirmDelete">
+            <summary>Asks before a node is deleted from the UI. <see cref="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.RemoveAsync(`0)"/> never asks.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.RenameAfterAdd">
+            <summary>Starts renaming a node right after it was added from the UI.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Dense">
+            <summary>Dense rows and toolbar.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.InitiallyExpanded">
+            <summary>Expands every group on the first render.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.NodeTemplate">
+            <summary>Content of a node instead of its text. The editor still adds the icon, the rename field and the menu.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.NodeActions">
+            <summary>Additional entries of a node's menu, e.g. <c>MudMenuItem</c>s.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ToolBarContent">
+            <summary>Additional toolbar content.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.IconFunc">
+            <summary>
+            The icon of a node, <c>null</c> for none. Defaults to a folder for groups and a document for leaves.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ViewMode">
+            <summary>How the tree is rendered.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ViewModeChanged">
+            <summary>Raised when the user switches the view mode.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ToggleableViewModes">
+            <summary>
+            The view modes the user can switch between. Left out by default: Breadcrumb, which shows nodes in menus, and
+            FlatList, which does not list the nodes in tree order.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.TreeViewModeToggleComponent">
+            <summary>Whether and how the user can switch the view mode.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.FilterMode">
+            <summary>The search box of the tree.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.AriaLabel">
+            <summary>Accessible name of the tree.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.TreeViewParameters">
+            <summary>
+            Further parameters for the rendered <see cref="T:MudBlazor.Extensions.Components.MudExTreeView`1"/> view, e.g. <c>ItemWidth</c> or colors.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.ParentOf(`0)">
+            <summary>The parent of a node, <c>null</c> for a root node or a node that is not in the tree.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.ChildrenOf(`0)">
+            <summary>The children of a node, <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Items"/> for <c>null</c>, <c>null</c> for a leaf.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.IsGroup(`0)">
+            <summary>True when the node can have children.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.IndexOf(`0)">
+            <summary>The position of a node among its siblings, -1 when it is not in the tree.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.IsAllowed(MudBlazor.Extensions.Components.MudExTreeEditChange{`0})">
+            <summary>True when the given change would be applied: it is possible and <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.CanChange"/> agrees.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.RenamingNode">
+            <summary>The node being renamed, if any.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.InsertAsync(`0,`0,System.Nullable{System.Int32})">
+            <summary>Inserts a node into the given parent (<c>null</c> for the root), at the end unless an index is given.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.AddNodeAsync(`0)">
+            <summary>Creates a leaf with <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.CreateNode"/> and adds it to the parent. Returns it, or <c>null</c>.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.AddGroupAsync(`0)">
+            <summary>Creates a group with <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.CreateGroup"/> and adds it to the parent. Returns it, or <c>null</c>.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.RemoveAsync(`0)">
+            <summary>Removes a node and everything below it. Does not ask, see <see cref="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.DeleteAsync(`0)"/>.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.DeleteAsync(`0)">
+            <summary>Removes a node after asking, if <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.ConfirmDelete"/> is set.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.RenameAsync(`0,System.String)">
+            <summary>Gives a node a new text through <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.SetText"/>.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.MoveAsync(`0,`0,System.Int32)">
+            <summary>Moves a node to the given parent (<c>null</c> for the root) and index. The index is the one it has afterwards.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.MoveUpAsync(`0)">
+            <summary>Moves a node one up among its siblings.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.MoveDownAsync(`0)">
+            <summary>Moves a node one down among its siblings.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.IndentAsync(`0)">
+            <summary>Makes a node the last child of the group above it.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.OutdentAsync(`0)">
+            <summary>Moves a node out of its group, right after the group.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.BeginRename(`0)">
+            <summary>Shows the rename field for a node.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.CancelRename">
+            <summary>Closes the rename field without renaming.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.CommitRenameAsync">
+            <summary>Renames the node in the rename field to the text in it and closes the field.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.SelectAsync(`0)">
+            <summary>Selects a node, <c>null</c> clears the selection.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.ExpandAll">
+            <summary>Expands every group.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.CollapseAll">
+            <summary>Collapses every group.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.Refresh">
+            <summary>Rereads <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Items"/> and the children after the lists were changed from outside.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.OnParametersSet">
+            <inheritdoc />
+        </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExTreeEditChangeKind">
+            <summary>
+            What a <see cref="T:MudBlazor.Extensions.Components.MudExTreeEditChange`1"/> does.
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Added">
+            <summary>A node was added.</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Removed">
+            <summary>A node was removed, together with its children.</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Renamed">
+            <summary>A node got a new text.</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Moved">
+            <summary>A node moved to another position or parent.</summary>
+        </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExTreeEditChange`1">
+            <summary>
+            One change of a <see cref="T:MudBlazor.Extensions.Components.MudExTreeEdit`1"/>. <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.CanChange"/> sees it before it is
+            applied, the change events after.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEditChange`1.Kind">
+            <summary>What the change does.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEditChange`1.Node">
+            <summary>The node that is added, removed, renamed or moved.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEditChange`1.OldParent">
+            <summary>The parent before the change, <c>null</c> for the root. Not set for <see cref="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Added"/>.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEditChange`1.OldIndex">
+            <summary>The index in the parent's children before the change, -1 for <see cref="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Added"/>.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEditChange`1.NewParent">
+            <summary>The parent after the change, <c>null</c> for the root. Not set for <see cref="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Removed"/>.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEditChange`1.NewIndex">
+            <summary>The index in the new parent's children after the change, -1 for <see cref="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Removed"/>.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEditChange`1.OldText">
+            <summary>The text before a <see cref="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Renamed"/> change.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEditChange`1.NewText">
+            <summary>The text after a <see cref="F:MudBlazor.Extensions.Components.MudExTreeEditChangeKind.Renamed"/> change.</summary>
+        </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExTreeEditNode`1">
+            <summary>
+            The node <see cref="T:MudBlazor.Extensions.Components.MudExTreeEdit`1"/> hands to the <see cref="T:MudBlazor.Extensions.Components.MudExTreeView`1"/> it renders with. The tree view
+            needs <see cref="T:Nextended.Core.Types.IHierarchical`1"/>, the editor works on the consumer's ordered lists, this connects the two.
+            </summary>
+        </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExTreeEditAfterRender">
+            <summary>
+            Runs an action after it rendered. Placed inside a node's content, it runs after that content reached the DOM,
+            which the editor's own after render does not guarantee: the tree view may render the node in a later batch.
+            </summary>
+        </member>
         <member name="T:MudBlazor.Extensions.Components.FilterHighlighting">
             <summary>
             Controls how the highlighting of the filter is displayed
@@ -23364,6 +23621,9 @@
         <member name="M:MudBlazor.Extensions.Components.MudExTreeView`1.ExpandAllNotLoaded">
             <inheritdoc />
         </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeView`1.CollapseAll">
+            <inheritdoc />
+        </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeView`1.ToggleExpand(`0)">
             <inheritdoc />
         </member>
@@ -23387,6 +23647,12 @@
             meant to move to the root.
             </summary>
         </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeViewDropInfo`1.Position">
+            <summary>
+            Where the node was dropped relative to <see cref="P:MudBlazor.Extensions.Components.MudExTreeViewDropInfo`1.TargetNode"/>. Always <see cref="F:MudBlazor.Extensions.Components.MudExTreeViewDropPosition.Inside"/>
+            unless <see cref="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.AllowDropBetweenNodes"/> is set.
+            </summary>
+        </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeViewDropInfo`1.SourceTreeView">
             <summary>The tree view the drag started in.</summary>
         </member>
@@ -23398,6 +23664,20 @@
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeViewDropInfo`1.IsSameTreeView">
             <summary>True when the drag started and ended in the same tree view instance.</summary>
+        </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExTreeViewDropPosition">
+            <summary>
+            Where a dragged node was dropped relative to the node under the pointer.
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeViewDropPosition.Inside">
+            <summary>Onto the node: the dragged node becomes one of its children.</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeViewDropPosition.Before">
+            <summary>Above the node: the dragged node becomes its previous sibling.</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeViewDropPosition.After">
+            <summary>Below the node: the dragged node becomes its next sibling.</summary>
         </member>
         <member name="T:MudBlazor.Extensions.Components.MudExTreeViewExternalDropInfo`1">
             <summary>
@@ -23473,6 +23753,13 @@
             on the dragged node itself and a drop into the dragged node's own subtree.
             </summary>
         </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.AllowDropBetweenNodes">
+            <summary>
+            Lets the user drop a node above or below another node, not only onto it. While a drag is in progress
+            each node splits into drop zones, and <see cref="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.OnNodeDropped"/> reports the zone in
+            <see cref="P:MudBlazor.Extensions.Components.MudExTreeViewDropInfo`1.Position"/>. Use it when the order of the nodes matters.
+            </summary>
+        </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DragScope">
             <summary>
             Two tree views accept each other's nodes only when their scope matches. Change it to keep unrelated
@@ -23499,8 +23786,11 @@
         <member name="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DragOverNode">
             <summary>The node the pointer currently hovers during a drag, if any.</summary>
         </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DragOverPosition">
+            <summary>Where the drag in progress would land relative to <see cref="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DragOverNode"/>.</summary>
+        </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.IsDragging">
-            <summary>True while a drag started from any tree view of this node type is in progress.</summary>
+            <summary>True while a drag started from any tree view of this node type in this app (circuit) is in progress.</summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.CanDrag(`0)">
             <summary>Returns true when the given node may be dragged.</summary>
@@ -23509,6 +23799,12 @@
             <summary>
             Returns true when the drag in progress may be dropped on the given node. <c>null</c> asks for the tree
             itself, which means the root.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.CanDrop(`0,MudBlazor.Extensions.Components.MudExTreeViewDropPosition)">
+            <summary>
+            Returns true when the drag in progress may be dropped at the given position relative to the given node.
+            Before and after are only possible with <see cref="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.AllowDropBetweenNodes"/>.
             </summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.OnNodeDragStart(`0)">
@@ -23520,19 +23816,42 @@
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.OnNodeDragOver(`0)">
             <summary>Marks the given node as the current drop candidate.</summary>
         </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.OnNodeDragOver(`0,MudBlazor.Extensions.Components.MudExTreeViewDropPosition)">
+            <summary>Marks the given node and position as the current drop candidate.</summary>
+        </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.OnNodeDragLeave(`0)">
             <summary>Clears the drop candidate when the pointer leaves the node.</summary>
         </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.OnNodeDragLeave(`0,MudBlazor.Extensions.Components.MudExTreeViewDropPosition)">
+            <summary>Clears the drop candidate when the pointer leaves the given drop zone of the node.</summary>
+        </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.OnNodeDrop(`0)">
             <summary>Completes a node drop.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.OnNodeDrop(`0,MudBlazor.Extensions.Components.MudExTreeViewDropPosition)">
+            <summary>Completes a node drop at the given position relative to the node.</summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DragDropKey(`0)">
             <summary>
             Stable per-node key for a data attribute, so a drop from JavaScript maps back to its node.
             </summary>
         </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.Forget(`0)">
+            <summary>
+            Drops what the tree view remembers about a node that left the data for good (expanded state, drag and drop
+            key), so a long running editor does not hold on to removed nodes.
+            </summary>
+        </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.HasDragDrop">
             <summary>Whether the drag and drop wrapper is needed at all.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.ShowsDropZones">
+            <summary>Whether the before / inside / after drop zones are rendered over the nodes right now.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DropZonesFor(`0)">
+            <summary>
+            The drop zones of a node, top to bottom. A node that does not accept the drag inside is split in two.
+            </summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DragDropClassStr(MudBlazor.Extensions.Components.TreeViewItemContext{`0})">
             <summary>Css class of a node's drag and drop wrapper.</summary>
@@ -23542,6 +23861,9 @@
             Inline style of the wrapper. Inline so it works without a stylesheet; override with
             <see cref="P:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DragOverClass"/>.
             </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.DropZoneStyleStr(System.Double,System.Double)">
+            <summary>Inline style of one drop zone, laid over the node while a drag is in progress.</summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeViewBase`1.SetExternalDropTargetKey(System.String)">
             <summary>

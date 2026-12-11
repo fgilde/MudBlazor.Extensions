@@ -79,6 +79,20 @@ public partial class MudExTreeView<T>
     }
 
     /// <inheritdoc />
+    public override void CollapseAll()
+    {
+        RenderedTreeComponent?.CollapseAll();
+        base.CollapseAll();
+        RenderedTreeComponent?.Update();
+    }
+
+    internal override void Forget(T node)
+    {
+        RenderedTreeComponent?.Forget(node);
+        base.Forget(node);
+    }
+
+    /// <inheritdoc />
     public override void ToggleExpand(T node)
     {
         RenderedTreeComponent?.ToggleExpand(node);

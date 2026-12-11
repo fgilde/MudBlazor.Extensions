@@ -1,0 +1,43 @@
+<div class="html"><pre>
+@inherits ExampleBase
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.body2&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;mb-3&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+    @L[&quot;Without a ChildrenSelector the editor is a reorderable list: drag a row above or below another one, or use Ctrl+Up and Ctrl+Down.&quot;]
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudGrid</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudItem</span> <span class="htmlAttributeName">xs</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;12&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudPaper</span> <span class="htmlAttributeName">Outlined</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;true&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;pa-2&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+            &lt;MudExTreeEdit @ref=&quot;ComponentRef&quot;
+                           T=&quot;Topic&quot;
+                           Items=&quot;@_agenda&quot;
+                           TextFunc=&quot;@(t =&gt; t.Title)&quot;
+                           SetText=&quot;@((t, title) =&gt; t.Title = title)&quot;
+                           CreateNode=&quot;@(_ =&gt; new Topic($&quot;Topic {_agenda.Count + 1}&quot;))&quot;
+                           FilterMode=&quot;MudBlazor.Extensions.Components.ObjectEdit.PropertyFilterMode.Disabled&quot;
+                           IconFunc=&quot;@(_ =&gt; Icons.Material.Outlined.DragIndicator)&quot;
+                           ConfirmDelete=&quot;false&quot;
+                           Changed=&quot;@(_ =&gt; StateHasChanged())&quot; /&gt;
+        <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudPaper</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudItem</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudItem</span> <span class="htmlAttributeName">xs</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;12&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.subtitle2&quot;</span><span class="htmlTagDelimiter">&gt;</span>@L[&quot;The list, in order&quot;]<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">ol</span><span class="htmlTagDelimiter">&gt;</span>
+            @foreach (var topic in _agenda)
+            {
+                <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">li</span><span class="htmlTagDelimiter">&gt;</span><span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.body2&quot;</span><span class="htmlTagDelimiter">&gt;</span>@topic.Title<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span><span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">li</span><span class="htmlTagDelimiter">&gt;</span>
+            }
+        <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">ol</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudItem</span><span class="htmlTagDelimiter">&gt;</span>
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudGrid</span><span class="htmlTagDelimiter">&gt;</span>
+
+@code {
+    public class Topic(string title)
+    {
+        public string Title { get; set; } = title;
+    }
+
+    private readonly List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">Topic</span><span class="htmlTagDelimiter">&gt;</span> _agenda = [new(&quot;Welcome&quot;), new(&quot;Review last sprint&quot;), new(&quot;Roadmap&quot;), new(&quot;Questions&quot;)];
+}
+
+</pre></div>

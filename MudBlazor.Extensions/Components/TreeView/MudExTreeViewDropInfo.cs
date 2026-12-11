@@ -17,6 +17,12 @@ public class MudExTreeViewDropInfo<TItem> where TItem : IHierarchical<TItem>
     /// </summary>
     public TItem TargetNode { get; init; }
 
+    /// <summary>
+    /// Where the node was dropped relative to <see cref="TargetNode"/>. Always <see cref="MudExTreeViewDropPosition.Inside"/>
+    /// unless <see cref="MudExTreeViewBase{TItem}.AllowDropBetweenNodes"/> is set.
+    /// </summary>
+    public MudExTreeViewDropPosition Position { get; init; } = MudExTreeViewDropPosition.Inside;
+
     /// <summary>The tree view the drag started in.</summary>
     public MudExTreeViewBase<TItem> SourceTreeView { get; init; }
 
@@ -28,6 +34,21 @@ public class MudExTreeViewDropInfo<TItem> where TItem : IHierarchical<TItem>
 
     /// <summary>True when the drag started and ended in the same tree view instance.</summary>
     public bool IsSameTreeView => ReferenceEquals(SourceTreeView, TargetTreeView);
+}
+
+/// <summary>
+/// Where a dragged node was dropped relative to the node under the pointer.
+/// </summary>
+public enum MudExTreeViewDropPosition
+{
+    /// <summary>Onto the node: the dragged node becomes one of its children.</summary>
+    Inside,
+
+    /// <summary>Above the node: the dragged node becomes its previous sibling.</summary>
+    Before,
+
+    /// <summary>Below the node: the dragged node becomes its next sibling.</summary>
+    After
 }
 
 /// <summary>

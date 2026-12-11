@@ -114,3 +114,23 @@ $tree-node-line-width: 2px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* MudExTreeEdit: the node menu shows on hover, focus and selection where a pointer can hover */
+@media (hover: hover) {
+    .mud-ex-tree-edit-node .mud-ex-tree-edit-node-menu {
+        opacity: 0;
+        transition: opacity .15s;
+    }
+
+    .mud-ex-tree-edit-node:hover .mud-ex-tree-edit-node-menu,
+    .mud-ex-tree-edit-node:focus-within .mud-ex-tree-edit-node-menu,
+    .mud-ex-tree-edit-node-selected .mud-ex-tree-edit-node-menu {
+        opacity: 1;
+    }
+}
+
+.mud-ex-tree-edit-node:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+    border-radius: 4px;
+}

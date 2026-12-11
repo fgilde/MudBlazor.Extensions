@@ -1,0 +1,80 @@
+@page "/tree-edit"
+@inherits BasePage
+
+@using MainSample.WebAssembly.Examples.Tree
+
+@attribute [DemoNew(Name = "MudExTreeEdit", Icon = Icons.Material.Outlined.AccountTree, Documentation = "MudExTreeEdit is an editable tree: add nodes and groups, rename, delete, reorder and move nodes by drag and drop or keyboard, with custom node templates, actions and rules.", Order = 5, Group = "TreeView", ForComponentTypes = new[] { typeof(MudExTreeEdit<>) })]
+
+<DemoHero PageType="@GetType()" Title="MudEx Tree Edit" Description="MudExTreeEdit edits a tree in place: your ordered lists are the model, the editor changes them and reports every change. It renders with MudExTreeView, so its view modes work here too.">
+    <div class="mx-tiles">
+        <div class="mx-tile">
+            <div class="mx-tile-title">@L["Build the structure"]</div>
+            <div class="mx-tile-text">@L["Add nodes and groups at any level, rename inline (F2, Enter, Escape) and delete with an optional confirmation."]</div>
+        </div>
+        <div class="mx-tile">
+            <div class="mx-tile-title">@L["Reorder and move"]</div>
+            <div class="mx-tile-text">@L["Drag a node before, into or after another one, or use the node menu and Ctrl+Arrow keys to move up, down, indent and outdent."]</div>
+        </div>
+        <div class="mx-tile">
+            <div class="mx-tile-title">@L["Your rules"]</div>
+            <div class="mx-tile-text">@L["CanChange sees every change before it happens, the events report it afterwards with old and new parent and index."]</div>
+        </div>
+    </div>
+</DemoHero>
+
+<MudDivider Class="mb-6" />
+
+<MudExDemoPage>
+
+    <MudExDemoBox Title="1. Editable tree"
+                  NavTitle="Editable tree"
+                  FeaturesTitle="Parameters"
+                  Features="@(new[]
+                            {
+                                "Items + ChildrenSelector - your ordered lists, changed in place (null children = leaf)",
+                                "TextFunc / SetText - shown text and rename",
+                                "CreateNode / CreateGroup - what the add buttons create",
+                                "@bind-SelectedNode, @bind-ViewMode, ReadOnly, Dense, ConfirmDelete",
+                                "NodeAdded, NodeRemoved, NodeRenamed, NodeMoved, Changed - MudExTreeEditChange with old and new parent and index"
+                            })">
+        <DemoContent>
+            <MudText Typo="Typo.body2" Class="mb-4">
+                @L["Use the toolbar to add root pages and folders, the menu of a node for everything else, or drag nodes around. Switch the view mode to edit the same tree as a list, columns or cards."]
+            </MudText>
+            <TreeEditExample />
+        </DemoContent>
+    </MudExDemoBox>
+
+    <MudExDemoBox Title="2. Templates, actions and rules"
+                  NavTitle="Templates and rules"
+                  FeaturesTitle="Parameters"
+                  Features="@(new[]
+                            {
+                                "NodeTemplate - your content for a node, the editor keeps icon, rename field and menu",
+                                "NodeActions - more entries for the node menu",
+                                "IconFunc - the icon per node",
+                                "CanChange - refuse a change; refused drops and menu entries are disabled",
+                                "InsertAsync, MoveAsync, ParentOf, IndexOf - the same operations from code"
+                            })">
+        <DemoContent>
+            <TreeEditTemplateExample />
+        </DemoContent>
+    </MudExDemoBox>
+
+    <MudExDemoBox Title="3. Reorderable list"
+                  NavTitle="Reorderable list"
+                  FeaturesTitle="Parameters"
+                  Features="@(new[]
+                            {
+                                "No ChildrenSelector - a flat list that can only be reordered",
+                                "Drop above or below a row",
+                                "Ctrl+Up / Ctrl+Down"
+                            })">
+        <DemoContent>
+            <TreeEditListExample />
+        </DemoContent>
+    </MudExDemoBox>
+
+</MudExDemoPage>
+
+<DemoNavigation CurrentPage="@this" />
