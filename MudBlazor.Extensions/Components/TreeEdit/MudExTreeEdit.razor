@@ -187,9 +187,13 @@
         }
     </MudMenu>;
 
-    // A built-in entry exists when Actions has it and, with HideDisallowedActions, CanChange does not refuse it.
-    private bool Offers(MudExTreeEditActions action, MudExTreeEditChange<T> plan = null)
-        => Actions.HasFlag(action) && (!HideDisallowedActions || plan == null || IsAllowed(plan));
+    // A built-in entry exists when Actions has it.
+    private bool Offers(MudExTreeEditActions action) => Actions.HasFlag(action);
+
+    // A change entry (move, indent, outdent, delete) also, with HideDisallowedActions, only when it can happen: a change that cannot be planned
+    // (the first node moved up, the last down, an indent without a group above) is left out like one CanChange refuses.
+    private bool Offers(MudExTreeEditActions action, MudExTreeEditChange<T> plan)
+        => Offers(action) && (!HideDisallowedActions || IsAllowed(plan));
 
     private bool HasMenuEntries(T item)
         => NodeActions != null
