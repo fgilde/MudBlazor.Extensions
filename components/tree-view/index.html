@@ -933,6 +933,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#drop-before-inside-or-after-a-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Drop before, inside or after a node
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mudextreeedit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MudExTreeEdit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#live-demo" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1937,8 +1959,84 @@
 <p>Display breadcrumb navigation for tree structures:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>&lt;MudExTreeViewBreadcrumb Items="@breadcrumbItems" /&gt;
 </span></code></pre></div>
+<h2 id="drop-before-inside-or-after-a-node">Drop before, inside or after a node<a class="headerlink" href="#drop-before-inside-or-after-a-node" title="Permanent link">&para;</a></h2>
+<p>With <code>AllowDropBetweenNodes</code> a node can be dropped above or below another node, not only onto it.
+<code>MudExTreeViewDropInfo.Position</code> (<code>Before</code>, <code>Inside</code>, <code>After</code>) says where. Without it every drop is <code>Inside</code>.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>&lt;MudExTreeView Items="@items" AllowDrag="true" AllowDrop="true" AllowDropBetweenNodes="true"
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>               OnNodeDropped="@(info =&gt; Move(info.DraggedNode, info.TargetNode, info.Position))" /&gt;
+</span></code></pre></div>
+<h2 id="mudextreeedit">MudExTreeEdit<a class="headerlink" href="#mudextreeedit" title="Permanent link">&para;</a></h2>
+<p>An editable tree on your own ordered lists: add nodes and groups, rename inline, delete, reorder and move by drag
+and drop (before, inside or after a node) or with the node menu and keyboard. The editor changes the lists in
+place and reports every change; <code>CanChange</code> can refuse one before it happens.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>&lt;MudExTreeEdit T="Entry"
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>               Items="@items"
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>               ChildrenSelector="@(e =&gt; e.Children)"
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>               TextFunc="@(e =&gt; e.Name)"
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>               SetText="@((e, name) =&gt; e.Name = name)"
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>               CreateNode="@(_ =&gt; new Entry { Name = "New page" })"
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>               CreateGroup="@(_ =&gt; new Entry { Name = "New folder", Children = new() })"
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>               CanChange="@(c =&gt; c.Kind != MudExTreeEditChangeKind.Removed || c.Node.Children?.Count is null or 0)"
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>               NodeMoved="@(c =&gt; Console.WriteLine($"{c.Node.Name}: {c.OldIndex} -&gt; {c.NewIndex}"))"
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>               @bind-SelectedNode="selected" /&gt;
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>@code {
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    // Children == null is a page (leaf), a list is a folder (group).
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    public class Entry { public string Name { get; set; } public List&lt;Entry&gt; Children { get; set; } }
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    private Entry selected;
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>    private List&lt;Entry&gt; items = [new() { Name = "Docs", Children = [new() { Name = "Install" }] }, new() { Name = "Changelog" }];
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>}
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Items</code>, <code>ChildrenSelector</code></td>
+<td>the ordered root list and the children of a node (<code>null</code> = leaf); changed in place</td>
+</tr>
+<tr>
+<td><code>TextFunc</code>, <code>SetText</code></td>
+<td>the text of a node and how to rename it (renaming only when set)</td>
+</tr>
+<tr>
+<td><code>CreateNode</code>, <code>CreateGroup</code></td>
+<td>factories for the add actions (parent, <code>null</code> for the root)</td>
+</tr>
+<tr>
+<td><code>CanChange</code></td>
+<td>sees a <code>MudExTreeEditChange&lt;T&gt;</code> before every change, return false to refuse it</td>
+</tr>
+<tr>
+<td><code>NodeAdded</code>, <code>NodeRemoved</code>, <code>NodeRenamed</code>, <code>NodeMoved</code>, <code>Changed</code></td>
+<td>after a change, with old and new parent and index</td>
+</tr>
+<tr>
+<td><code>NodeTemplate</code>, <code>NodeActions</code>, <code>IconFunc</code>, <code>ToolBarContent</code></td>
+<td>node content, extra menu entries, icons, toolbar</td>
+</tr>
+<tr>
+<td><code>ReadOnly</code>, <code>AllowDragDrop</code>, <code>ConfirmDelete</code>, <code>RenameAfterAdd</code>, <code>Dense</code></td>
+<td>behaviour</td>
+</tr>
+<tr>
+<td><code>ViewMode</code>, <code>ToggleableViewModes</code>, <code>TreeViewModeToggleComponent</code>, <code>FilterMode</code></td>
+<td>the MudExTreeView view modes and search</td>
+</tr>
+</tbody>
+</table>
+<p>Methods for code: <code>InsertAsync</code>, <code>AddNodeAsync</code>, <code>AddGroupAsync</code>, <code>RemoveAsync</code>, <code>DeleteAsync</code>, <code>RenameAsync</code>,
+<code>MoveAsync</code>, <code>MoveUpAsync</code>, <code>MoveDownAsync</code>, <code>IndentAsync</code>, <code>OutdentAsync</code>, <code>BeginRename</code>, <code>SelectAsync</code>,
+<code>ExpandAll</code>, <code>CollapseAll</code>, <code>Refresh</code> (after the lists changed from outside), <code>ParentOf</code>, <code>IndexOf</code>.</p>
+<p>Keyboard on a focused node: F2 rename, Del delete, Ctrl+Up/Down move, Ctrl+Right indent, Ctrl+Left outdent,
+Enter select. In the rename field Enter keeps and Escape discards the new text.</p>
 <h2 id="live-demo">Live Demo<a class="headerlink" href="#live-demo" title="Permanent link">&para;</a></h2>
-<p><a href="https://www.mudex.org/tree-view">Tree View Demo</a></p>
+<p><a href="https://www.mudex.org/tree-view">Tree View Demo</a> · <a href="https://www.mudex.org/tree-edit">Tree Edit Demo</a></p>
 
 
 
