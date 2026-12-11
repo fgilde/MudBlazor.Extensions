@@ -468,6 +468,28 @@ public class TreeEditTests : IAsyncLifetime
         Assert.Contains(entries, e => e.Text.Contains("Move up") && !e.Disabled);
     }
 
+    // A1 is the first node of A, with no group above it: up and indent cannot happen, so they are left out, not shown as entries that do nothing
+    [Fact]
+    public async Task HideDisallowedActionsLeavesOutMovesThatCannotHappen()
+    {
+        var cut = Render(p => p.Add(c => c.HideDisallowedActions, true));
+
+        var entries = await MenuEntries(cut, "A1");
+        Assert.DoesNotContain(entries, e => e.Text.Contains("Move up"));
+        Assert.DoesNotContain(entries, e => e.Text.Contains("Indent"));
+        Assert.Contains(entries, e => e.Text.Contains("Move down") && !e.Disabled);
+        Assert.Contains(entries, e => e.Text.Contains("Outdent") && !e.Disabled);
+    }
+
+    [Fact]
+    public async Task MovesThatCannotHappenStayDisabledByDefault()
+    {
+        var cut = Render();
+
+        var entries = await MenuEntries(cut, "A1");
+        Assert.Contains(entries, e => e.Text.Contains("Move up") && e.Disabled);
+    }
+
     [Fact]
     public async Task RefusedEntriesStayDisabledByDefault()
     {
