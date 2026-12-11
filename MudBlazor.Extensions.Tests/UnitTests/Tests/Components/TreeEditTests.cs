@@ -553,6 +553,69 @@ public class TreeEditTests : IAsyncLifetime
         cut.WaitForAssertion(() => Assert.Equal("1", NodeElement(cut, "B").GetAttribute("aria-posinset")));
     }
 
+    // The expand button MudTreeView puts before a node in the default view, and the collapse that holds its children.
+    private static IElement ExpandButton(IRenderedComponent<MudExTreeEdit<Item>> cut, string name)
+        => NodeElement(cut, name).Closest(".mud-treeview-item-content")!.QuerySelector(".mud-treeview-item-arrow button")!;
+
+    private static bool ChildrenShown(IRenderedComponent<MudExTreeEdit<Item>> cut, string name)
+        => !NodeElement(cut, name).Closest("li")!.Children.Single(c => c.ClassList.Contains("mud-collapse-container")).ClassList
+            .Any(c => c is "mud-collapse-exiting" or "invisible");
+
+    [Fact]
+    public async Task TheDefaultViewRendersTreeItemsWhoseExpandedStateFollowsTheTree()
+    {
+        var cut = Render();
+
+        Assert.Equal("Tree", cut.Find(".mud-ex-tree-edit[role='tree']").GetAttribute("aria-label"));
+        var a = NodeElement(cut, "A");
+        Assert.Equal("treeitem", a.GetAttribute("role"));
+        Assert.Equal("true", a.GetAttribute("aria-expanded"));
+        Assert.Equal("2", NodeElement(cut, "A2").GetAttribute("aria-level"));
+        Assert.Equal("2", NodeElement(cut, "A2").GetAttribute("aria-posinset"));
+        Assert.Equal("3", NodeElement(cut, "A2").GetAttribute("aria-setsize"));
+        // A leaf and an empty group have nothing to open.
+        Assert.False(NodeElement(cut, "c").HasAttribute("aria-expanded"));
+        Assert.False(NodeElement(cut, "D").HasAttribute("aria-expanded"));
+
+        // Closed with the expand button: the node, the button and the children agree.
+        await cut.InvokeAsync(() => ExpandButton(cut, "A").Click());
+        cut.WaitForAssertion(() => Assert.Equal("false", NodeElement(cut, "A").GetAttribute("aria-expanded")));
+        Assert.Equal("false", ExpandButton(cut, "A").GetAttribute("aria-expanded"));
+        Assert.False(ChildrenShown(cut, "A"));
+        Assert.Equal("true", NodeElement(cut, "B").GetAttribute("aria-expanded"));
+        Assert.True(ChildrenShown(cut, "B"));
+
+        // And opened again from the keyboard.
+        await cut.InvokeAsync(() => NodeElement(cut, "A").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" }));
+        cut.WaitForAssertion(() => Assert.Equal("true", NodeElement(cut, "A").GetAttribute("aria-expanded")));
+        Assert.Equal("true", ExpandButton(cut, "A").GetAttribute("aria-expanded"));
+        Assert.True(ChildrenShown(cut, "A"));
+    }
+
+    [Fact]
+    public async Task ArrowKeysOpenAndCloseGroupsAndMoveBetweenParentAndChild()
+    {
+        // Read only too: the arrow keys only open, close and move the focus.
+        var cut = Render(p => p.Add(c => c.ReadOnly, true));
+
+        await cut.InvokeAsync(() => NodeElement(cut, "A").KeyDown(new KeyboardEventArgs { Key = "ArrowLeft" }));
+        cut.WaitForAssertion(() => Assert.Equal("false", NodeElement(cut, "A").GetAttribute("aria-expanded")));
+        await cut.InvokeAsync(() => NodeElement(cut, "A").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" }));
+        cut.WaitForAssertion(() => Assert.Equal("true", NodeElement(cut, "A").GetAttribute("aria-expanded")));
+
+        // Right on an open group goes to its first child, Left on a child back to its parent; a leaf has nowhere to go right.
+        int Focused() => _context.JSInterop.Invocations["Blazor._internal.domWrapper.focus"].Count;
+        await cut.InvokeAsync(() => NodeElement(cut, "A").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" }));
+        Assert.Equal(1, Focused());
+        await cut.InvokeAsync(() => NodeElement(cut, "A2").KeyDown(new KeyboardEventArgs { Key = "ArrowLeft" }));
+        Assert.Equal(2, Focused());
+        await cut.InvokeAsync(() => NodeElement(cut, "c").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" }));
+        Assert.Equal(2, Focused());
+        Assert.Equal("true", NodeElement(cut, "A").GetAttribute("aria-expanded"));
+        Assert.Equal("A,B,c,D", Names(_items));
+        Assert.Empty(_events);
+    }
+
     [Fact]
     public void SwitchingTheViewModeKeepsTheTree()
     {

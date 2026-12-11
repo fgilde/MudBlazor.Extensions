@@ -4,9 +4,9 @@
 @inherits MudExBaseComponent<MudExTreeEdit<T>>
 @namespace MudBlazor.Extensions.Components
 
-@* The default view is a MudTreeView, which brings its own tree and treeitem roles. *@
-<div id="@ElementId" class="@($"mud-ex-tree-edit {Class}")" style="@Style"
-     role="@(ViewMode == TreeViewMode.Default ? null : "tree")" aria-label="@(ViewMode == TreeViewMode.Default ? null : TryLocalize(AriaLabel))">
+@* Every view mode, the default one too: MudTreeView renders plain lists without tree roles, and its expand button
+   names no node, so the nodes themselves are the tree items that say whether they are open. *@
+<div id="@ElementId" class="@($"mud-ex-tree-edit {Class}")" style="@Style" role="tree" aria-label="@TryLocalize(AriaLabel)">
     @if (FilterMode == PropertyFilterMode.Disabled)
     {
         <MudToolBar Dense="@Dense" Class="mud-ex-tree-edit-toolbar" Style="height: auto; padding-left: 0; padding-right: 0;">
@@ -72,18 +72,17 @@
         var item = node.Value;
         var text = TextFunc(item);
         var icon = IconOf(item);
-        var treeItem = ViewMode != TreeViewMode.Default;
         @* Keyed: the tree view reuses its rows for whatever node lands there, and a reused element keeps the
            reference it was first captured for, so a moved node would hand the focus to its neighbour. *@
         return @<div @key="node" class="@($"mud-ex-tree-edit-node{(context.Selected ? " mud-ex-tree-edit-node-selected" : "")}")"
                      style="display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0;"
                      tabindex="0"
-                     role="@(treeItem ? "treeitem" : null)"
-                     aria-level="@(treeItem ? node.Level : null)"
-                     aria-posinset="@(treeItem ? node.Index + 1 : null)"
-                     aria-setsize="@(treeItem ? node.SetSize : null)"
-                     aria-expanded="@(treeItem && node.HasChildren ? context.Expanded.ToString().ToLowerInvariant() : null)"
-                     aria-selected="@(treeItem ? context.Selected.ToString().ToLowerInvariant() : null)"
+                     role="treeitem"
+                     aria-level="@node.Level"
+                     aria-posinset="@(node.Index + 1)"
+                     aria-setsize="@node.SetSize"
+                     aria-expanded="@(node.HasChildren ? context.Expanded.ToString().ToLowerInvariant() : null)"
+                     aria-selected="@context.Selected.ToString().ToLowerInvariant()"
                      aria-label="@text"
                      data-node-index="@node.Index"
                      @ref="_nodeElements[node]"

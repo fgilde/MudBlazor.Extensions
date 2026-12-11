@@ -559,6 +559,12 @@ public partial class MudExTreeEdit<T> where T : class
             _tree?.RenderedTreeComponent?.NodeClick(node);
             return;
         }
+        // The tree pattern without Ctrl: Right opens a group or goes to its first child, Left closes it or goes to the parent.
+        if (!e.CtrlKey && !e.AltKey && e.Key is "ArrowRight" or "ArrowLeft")
+        {
+            await ExpandOrFocusAsync(node, e.Key == "ArrowRight");
+            return;
+        }
         if (!CanEdit)
             return;
 
@@ -577,6 +583,17 @@ public partial class MudExTreeEdit<T> where T : class
             BeginRename(item);
         else if (e.Key == "Delete" && Actions.HasFlag(MudExTreeEditActions.Delete))
             await DeleteAsync(item);
+    }
+
+    private async Task ExpandOrFocusAsync(MudExTreeEditNode<T> node, bool right)
+    {
+        var expanded = node.HasChildren && _tree?.RenderedTreeComponent?.IsExpanded(node) == true;
+        if (right && node.HasChildren && !expanded)
+            _tree?.SetExpanded(node, true);
+        else if (!right && expanded)
+            _tree?.SetExpanded(node, false);
+        else if ((right ? (expanded ? node.Children.First() : null) : node.Parent) is { } next)
+            await FocusNodeAsync(next);
     }
 
     // Built by hand: Razor does not see internal components.
