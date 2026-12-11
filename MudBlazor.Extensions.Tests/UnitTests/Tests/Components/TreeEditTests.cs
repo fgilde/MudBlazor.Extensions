@@ -32,6 +32,7 @@ public class TreeEditTests : IAsyncLifetime
     }
 
     private readonly TestContext _context = new();
+    private IRenderedComponent<MudPopoverProvider> _provider = null!;
     private readonly List<MudExTreeEditChange<Item>> _events = new();
     private List<Item> _items = null!;
 
@@ -39,7 +40,7 @@ public class TreeEditTests : IAsyncLifetime
     {
         _context.Services.AddMudServicesWithExtensions();
         _context.JSInterop.Mode = JSRuntimeMode.Loose;
-        _context.Render<MudPopoverProvider>();
+        _provider = _context.Render<MudPopoverProvider>();
         // A    (group: A1, A2, A3)
         // B    (group: B1)
         // c    (leaf)
@@ -426,6 +427,75 @@ public class TreeEditTests : IAsyncLifetime
 
         Assert.Single(RenderedNames(cut), n => n == "c");
         Assert.Equal(2, cut.Instance.IndexOf(Get("c")));
+    }
+
+    // Opens the menu of a node and returns the text of its entries and whether each is disabled.
+    private async Task<List<(string Text, bool Disabled)>> MenuEntries(IRenderedComponent<MudExTreeEdit<Item>> cut, string node)
+    {
+        await NodeElement(cut, node).QuerySelector(".mud-ex-tree-edit-node-menu button")!.ClickAsync(new MouseEventArgs());
+        return _provider.FindComponents<MudMenuItem>()
+            .Select(i => (i.Markup.Replace("Ctrl+", "").Trim(), i.Instance.Disabled))
+            .ToList();
+    }
+
+    [Fact]
+    public async Task ActionsChooseTheBuiltInEntriesAndShortcuts()
+    {
+        var cut = Render(p => p.Add(c => c.Actions, MudExTreeEditActions.MoveDown | MudExTreeEditActions.Rename));
+
+        var entries = await MenuEntries(cut, "B");
+        Assert.Contains(entries, e => e.Text.Contains("Move down"));
+        Assert.Contains(entries, e => e.Text.Contains("Rename"));
+        Assert.DoesNotContain(entries, e => e.Text.Contains("Move up") || e.Text.Contains("Delete") || e.Text.Contains("Indent") || e.Text.Contains("Add node"));
+        Assert.Empty(cut.FindAll("button[aria-label='Add node']"));
+
+        await NodeElement(cut, "B").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowUp", CtrlKey = true });
+        await NodeElement(cut, "B").KeyDownAsync(new KeyboardEventArgs { Key = "Delete" });
+        Assert.Equal("A,B,c,D", Names(_items));
+        await NodeElement(cut, "B").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowDown", CtrlKey = true });
+        Assert.Equal("A,c,B,D", Names(_items));
+    }
+
+    [Fact]
+    public async Task HideDisallowedActionsLeavesOutRefusedEntries()
+    {
+        var cut = Render(p => p
+            .Add(c => c.HideDisallowedActions, true)
+            .Add(c => c.CanChange, change => change.Kind != MudExTreeEditChangeKind.Removed));
+
+        var entries = await MenuEntries(cut, "c");
+        Assert.DoesNotContain(entries, e => e.Text.Contains("Delete"));
+        Assert.Contains(entries, e => e.Text.Contains("Move up") && !e.Disabled);
+    }
+
+    [Fact]
+    public async Task RefusedEntriesStayDisabledByDefault()
+    {
+        var cut = Render(p => p.Add(c => c.CanChange, change => change.Kind != MudExTreeEditChangeKind.Removed));
+
+        var entries = await MenuEntries(cut, "c");
+        Assert.Contains(entries, e => e.Text.Contains("Delete") && e.Disabled);
+    }
+
+    [Fact]
+    public void ANodeMenuWithoutEntriesIsNotShown()
+    {
+        var cut = Render(p => p
+            .Add(c => c.HideDisallowedActions, true)
+            .Add(c => c.Actions, MudExTreeEditActions.Delete)
+            .Add(c => c.CanChange, _ => false));
+
+        Assert.Empty(cut.FindAll(".mud-ex-tree-edit-node-menu"));
+    }
+
+    [Fact]
+    public void ANodeMenuWithoutBuiltInEntriesStaysForNodeActions()
+    {
+        var cut = Render(p => p
+            .Add(c => c.Actions, MudExTreeEditActions.None)
+            .Add(c => c.NodeActions, _ => b => { }));
+
+        Assert.NotEmpty(cut.FindAll(".mud-ex-tree-edit-node-menu"));
     }
 
     [Fact]
