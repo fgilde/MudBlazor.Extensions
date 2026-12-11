@@ -148,6 +148,17 @@ public partial class MudExTreeEdit<T> where T : class
     /// <summary>The search box of the tree.</summary>
     [Parameter] public PropertyFilterMode FilterMode { get; set; } = PropertyFilterMode.Toggleable;
 
+    /// <summary>
+    /// The built-in actions that exist: their menu entries, toolbar buttons and keyboard shortcuts. Default: all.
+    /// </summary>
+    [Parameter] public MudExTreeEditActions Actions { get; set; } = MudExTreeEditActions.All;
+
+    /// <summary>
+    /// When true, menu entries <see cref="CanChange"/> refuses for a node are left out instead of shown disabled.
+    /// A node menu without entries is not shown. Applies to move, indent, outdent and delete.
+    /// </summary>
+    [Parameter] public bool HideDisallowedActions { get; set; }
+
     /// <summary>Accessible name of the tree.</summary>
     [Parameter] public string AriaLabel { get; set; } = "Tree";
 
@@ -554,17 +565,17 @@ public partial class MudExTreeEdit<T> where T : class
         // Ctrl and not Alt: Alt+Left and Alt+Right are back and forward in every browser.
         var moved = (e.Key, e.CtrlKey) switch
         {
-            ("ArrowUp", true) => await MoveUpAsync(item),
-            ("ArrowDown", true) => await MoveDownAsync(item),
-            ("ArrowRight", true) => await IndentAsync(item),
-            ("ArrowLeft", true) => await OutdentAsync(item),
+            ("ArrowUp", true) when Actions.HasFlag(MudExTreeEditActions.MoveUp) => await MoveUpAsync(item),
+            ("ArrowDown", true) when Actions.HasFlag(MudExTreeEditActions.MoveDown) => await MoveDownAsync(item),
+            ("ArrowRight", true) when Actions.HasFlag(MudExTreeEditActions.Indent) => await IndentAsync(item),
+            ("ArrowLeft", true) when Actions.HasFlag(MudExTreeEditActions.Outdent) => await OutdentAsync(item),
             _ => false
         };
         if (moved)
             _focusAfterRender = item;
-        else if (e.Key == "F2" && CanRename(item))
+        else if (e.Key == "F2" && Actions.HasFlag(MudExTreeEditActions.Rename) && CanRename(item))
             BeginRename(item);
-        else if (e.Key == "Delete")
+        else if (e.Key == "Delete" && Actions.HasFlag(MudExTreeEditActions.Delete))
             await DeleteAsync(item);
     }
 

@@ -1,0 +1,35 @@
+<div class="html"><pre>
+@inherits ExampleBase
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.body2&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;mb-3&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+    @L[&quot;Actions chooses the built-in entries and shortcuts, here without rename and delete. With HideDisallowedActions the entries CanChange refuses (the pinned Home entry can not move) are left out instead of disabled.&quot;]
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudSwitch</span> <span class="htmlAttributeName">T</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;bool&quot; @bind-Value=&quot;_hide&quot;</span> <span class="htmlAttributeName">Color</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Color.Primary&quot;</span> <span class="htmlAttributeName">Label</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@L[&quot;HideDisallowedActions&quot;]&quot;</span> <span class="htmlTagDelimiter">/&gt;</span>
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudPaper</span> <span class="htmlAttributeName">Outlined</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;true&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;pa-2&quot;</span> <span class="htmlAttributeName">Style</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;max-width: 640px; min-height: 240px;&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudExTreeEdit</span> <span class="htmlAttributeName">T</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Entry&quot;</span>
+                   <span class="htmlAttributeName">Items</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@_items&quot;</span>
+                   <span class="htmlAttributeName">ChildrenSelector</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@(e =&gt; e.Children)&quot;</span>
+                   <span class="htmlAttributeName">TextFunc</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@(e =&gt; e.Title)&quot;</span>
+                   <span class="htmlAttributeName">SetText</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@((e, title) =&gt; e.Title = title)&quot;</span>
+                   <span class="htmlAttributeName">Actions</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@(MudExTreeEditActions.All &amp; ~(MudExTreeEditActions.Rename | MudExTreeEditActions.Delete))&quot;</span>
+                   <span class="htmlAttributeName">HideDisallowedActions</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@_hide&quot;</span>
+                   <span class="htmlAttributeName">CanChange</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@(c =&gt; c.Node.Title != &quot;Home&quot;)&quot;</span>
+                   <span class="htmlAttributeName">FilterMode</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;MudBlazor.Extensions.Components.ObjectEdit.PropertyFilterMode.Disabled&quot;</span>
+                   <span class="htmlAttributeName">InitiallyExpanded</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;true&quot;</span>
+                   <span class="htmlAttributeName">Dense</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;true&quot;</span> <span class="htmlTagDelimiter">/&gt;</span>
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudPaper</span><span class="htmlTagDelimiter">&gt;</span>
+
+@code {
+    public class Entry(string title, params Entry[] children)
+    {
+        public string Title { get; set; } = title;
+        public List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">Entry</span><span class="htmlTagDelimiter">&gt;</span> Children { get; set; } = children.ToList();
+    }
+
+    private bool _hide;
+    private readonly List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">Entry</span><span class="htmlTagDelimiter">&gt;</span> _items = [new(&quot;Home&quot;), new(&quot;Products&quot;, new(&quot;Tools&quot;), new(&quot;Toys&quot;)), new(&quot;About&quot;)];
+}
+
+</pre></div>

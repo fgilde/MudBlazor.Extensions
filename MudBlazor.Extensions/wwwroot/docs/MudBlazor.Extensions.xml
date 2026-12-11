@@ -23340,6 +23340,17 @@
         <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.FilterMode">
             <summary>The search box of the tree.</summary>
         </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Actions">
+            <summary>
+            The built-in actions that exist: their menu entries, toolbar buttons and keyboard shortcuts. Default: all.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.HideDisallowedActions">
+            <summary>
+            When true, menu entries <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.CanChange"/> refuses for a node are left out instead of shown disabled.
+            A node menu without entries is not shown. Applies to move, indent, outdent and delete.
+            </summary>
+        </member>
         <member name="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.AriaLabel">
             <summary>Accessible name of the tree.</summary>
         </member>
@@ -23422,6 +23433,41 @@
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExTreeEdit`1.OnParametersSet">
             <inheritdoc />
+        </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExTreeEditActions">
+            <summary>
+            The built-in actions of a <see cref="T:MudBlazor.Extensions.Components.MudExTreeEdit`1"/>, see <see cref="P:MudBlazor.Extensions.Components.MudExTreeEdit`1.Actions"/>.
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.None">
+            <summary>No built-in action.</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.MoveUp">
+            <summary>Move up (menu, Ctrl+Up).</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.MoveDown">
+            <summary>Move down (menu, Ctrl+Down).</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.Indent">
+            <summary>Indent (menu, Ctrl+Right).</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.Outdent">
+            <summary>Outdent (menu, Ctrl+Left).</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.Rename">
+            <summary>Rename (menu, F2).</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.Delete">
+            <summary>Delete (menu, Del).</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.AddNode">
+            <summary>Add node (toolbar, group menu).</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.AddGroup">
+            <summary>Add group (toolbar, group menu).</summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExTreeEditActions.All">
+            <summary>All built-in actions.</summary>
         </member>
         <member name="T:MudBlazor.Extensions.Components.MudExTreeEditChangeKind">
             <summary>

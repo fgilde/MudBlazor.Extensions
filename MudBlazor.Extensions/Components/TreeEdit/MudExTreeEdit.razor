@@ -42,13 +42,13 @@
 @code {
 
     private RenderFragment Toolbar => @<RenderChild>
-        @if (CanEdit && CreateNode != null)
+        @if (CanEdit && CreateNode != null && Actions.HasFlag(MudExTreeEditActions.AddNode))
         {
             <MudTooltip Text="@TryLocalize("Add node")">
                 <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.NoteAdd" aria-label="@TryLocalize("Add node")" OnClick="@(() => AddNodeAsync())" />
             </MudTooltip>
         }
-        @if (CanEdit && CreateGroup != null)
+        @if (CanEdit && CreateGroup != null && Actions.HasFlag(MudExTreeEditActions.AddGroup))
         {
             <MudTooltip Text="@TryLocalize("Add group")">
                 <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.CreateNewFolder" aria-label="@TryLocalize("Add group")" OnClick="@(() => AddGroupAsync())" />
@@ -131,7 +131,10 @@
                    @if (CanEdit)
                    {
                        <div @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
-                           @NodeMenu(item)
+                           @if (HasMenuEntries(item))
+                           {
+                               @NodeMenu(item)
+                           }
                        </div>
                    }
                </div>;
@@ -140,32 +143,61 @@
     private RenderFragment NodeMenu(T item) => @<MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true"
                                                           AriaLabel="@TryLocalize("Actions for {0}", TextFunc(item))"
                                                           Class="mud-ex-tree-edit-node-menu">
-        @if (CanRename(item))
+        @if (Offers(MudExTreeEditActions.Rename) && CanRename(item))
         {
             <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="@(() => BeginRename(item))">@TryLocalize("Rename") <kbd class="ml-2">F2</kbd></MudMenuItem>
         }
-        @if (IsGroup(item) && CreateNode != null)
+        @if (IsGroup(item) && CreateNode != null && Offers(MudExTreeEditActions.AddNode))
         {
             <MudMenuItem Icon="@Icons.Material.Outlined.NoteAdd" OnClick="@(() => AddNodeAsync(item))">@TryLocalize("Add node")</MudMenuItem>
         }
-        @if (IsGroup(item) && CreateGroup != null)
+        @if (IsGroup(item) && CreateGroup != null && Offers(MudExTreeEditActions.AddGroup))
         {
             <MudMenuItem Icon="@Icons.Material.Outlined.CreateNewFolder" OnClick="@(() => AddGroupAsync(item))">@TryLocalize("Add group")</MudMenuItem>
         }
         <MudDivider />
-        <MudMenuItem Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(!IsAllowed(PlanMoveUp(item)))" OnClick="@(() => MoveUpAsync(item))">@TryLocalize("Move up") <kbd class="ml-2">Ctrl+↑</kbd></MudMenuItem>
-        <MudMenuItem Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(!IsAllowed(PlanMoveDown(item)))" OnClick="@(() => MoveDownAsync(item))">@TryLocalize("Move down") <kbd class="ml-2">Ctrl+↓</kbd></MudMenuItem>
+        @if (Offers(MudExTreeEditActions.MoveUp, PlanMoveUp(item)))
+        {
+            <MudMenuItem Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(!IsAllowed(PlanMoveUp(item)))" OnClick="@(() => MoveUpAsync(item))">@TryLocalize("Move up") <kbd class="ml-2">Ctrl+↑</kbd></MudMenuItem>
+        }
+        @if (Offers(MudExTreeEditActions.MoveDown, PlanMoveDown(item)))
+        {
+            <MudMenuItem Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(!IsAllowed(PlanMoveDown(item)))" OnClick="@(() => MoveDownAsync(item))">@TryLocalize("Move down") <kbd class="ml-2">Ctrl+↓</kbd></MudMenuItem>
+        }
         @if (ChildrenSelector != null)
         {
-            <MudMenuItem Icon="@Icons.Material.Filled.FormatIndentIncrease" Disabled="@(!IsAllowed(PlanIndent(item)))" OnClick="@(() => IndentAsync(item))">@TryLocalize("Indent") <kbd class="ml-2">Ctrl+→</kbd></MudMenuItem>
-            <MudMenuItem Icon="@Icons.Material.Filled.FormatIndentDecrease" Disabled="@(!IsAllowed(PlanOutdent(item)))" OnClick="@(() => OutdentAsync(item))">@TryLocalize("Outdent") <kbd class="ml-2">Ctrl+←</kbd></MudMenuItem>
+            @if (Offers(MudExTreeEditActions.Indent, PlanIndent(item)))
+            {
+                <MudMenuItem Icon="@Icons.Material.Filled.FormatIndentIncrease" Disabled="@(!IsAllowed(PlanIndent(item)))" OnClick="@(() => IndentAsync(item))">@TryLocalize("Indent") <kbd class="ml-2">Ctrl+→</kbd></MudMenuItem>
+            }
+            @if (Offers(MudExTreeEditActions.Outdent, PlanOutdent(item)))
+            {
+                <MudMenuItem Icon="@Icons.Material.Filled.FormatIndentDecrease" Disabled="@(!IsAllowed(PlanOutdent(item)))" OnClick="@(() => OutdentAsync(item))">@TryLocalize("Outdent") <kbd class="ml-2">Ctrl+←</kbd></MudMenuItem>
+            }
         }
         @if (NodeActions != null)
         {
             <MudDivider />
             @NodeActions(item)
         }
-        <MudDivider />
-        <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" Disabled="@(!IsAllowed(PlanRemove(item)))" OnClick="@(() => DeleteAsync(item))">@TryLocalize("Delete") <kbd class="ml-2">Del</kbd></MudMenuItem>
+        @if (Offers(MudExTreeEditActions.Delete, PlanRemove(item)))
+        {
+            <MudDivider />
+            <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" Disabled="@(!IsAllowed(PlanRemove(item)))" OnClick="@(() => DeleteAsync(item))">@TryLocalize("Delete") <kbd class="ml-2">Del</kbd></MudMenuItem>
+        }
     </MudMenu>;
+
+    // A built-in entry exists when Actions has it and, with HideDisallowedActions, CanChange does not refuse it.
+    private bool Offers(MudExTreeEditActions action, MudExTreeEditChange<T> plan = null)
+        => Actions.HasFlag(action) && (!HideDisallowedActions || plan == null || IsAllowed(plan));
+
+    private bool HasMenuEntries(T item)
+        => NodeActions != null
+           || (CanRename(item) && Offers(MudExTreeEditActions.Rename))
+           || (IsGroup(item) && CreateNode != null && Offers(MudExTreeEditActions.AddNode))
+           || (IsGroup(item) && CreateGroup != null && Offers(MudExTreeEditActions.AddGroup))
+           || Offers(MudExTreeEditActions.MoveUp, PlanMoveUp(item))
+           || Offers(MudExTreeEditActions.MoveDown, PlanMoveDown(item))
+           || (ChildrenSelector != null && (Offers(MudExTreeEditActions.Indent, PlanIndent(item)) || Offers(MudExTreeEditActions.Outdent, PlanOutdent(item))))
+           || Offers(MudExTreeEditActions.Delete, PlanRemove(item));
 }

@@ -61,7 +61,21 @@
         </DemoContent>
     </MudExDemoBox>
 
-    <MudExDemoBox Title="3. Reorderable list"
+    <MudExDemoBox Title="3. Choose the actions"
+                  NavTitle="Choose the actions"
+                  FeaturesTitle="Parameters"
+                  Features="@(new[]
+                            {
+                                "Actions - flags of the built-in entries and shortcuts: MoveUp, MoveDown, Indent, Outdent, Rename, Delete, AddNode, AddGroup",
+                                "HideDisallowedActions - entries CanChange refuses are left out instead of disabled",
+                                "A node menu without entries is not shown"
+                            })">
+        <DemoContent>
+            <TreeEditActionsExample />
+        </DemoContent>
+    </MudExDemoBox>
+
+    <MudExDemoBox Title="4. Reorderable list"
                   NavTitle="Reorderable list"
                   FeaturesTitle="Parameters"
                   Features="@(new[]
