@@ -329,8 +329,8 @@ Components for integrating cloud storage providers.
 
 ## See Also
 
-- [Picker Components](https://github.com/fgilde/MudBlazor.Extensions/blob/cd6845f9303ddb75856302434a1acb36e9843889/docs/components/pickers.md)
-- [Grid and Layout](https://github.com/fgilde/MudBlazor.Extensions/blob/cd6845f9303ddb75856302434a1acb36e9843889/docs/components/grid-layout.md)
-- [Display and Media](https://github.com/fgilde/MudBlazor.Extensions/blob/cd6845f9303ddb75856302434a1acb36e9843889/docs/components/display-media.md)
-- [Form Inputs](https://github.com/fgilde/MudBlazor.Extensions/blob/cd6845f9303ddb75856302434a1acb36e9843889/docs/components/form-inputs.md)
-- [Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/cd6845f9303ddb75856302434a1acb36e9843889/docs/extensions/index.md)
+- [Picker Components](https://github.com/fgilde/MudBlazor.Extensions/blob/c813a3a9fbee319ba345c8cbc5470ac9dd74bccc/docs/components/pickers.md)
+- [Grid and Layout](https://github.com/fgilde/MudBlazor.Extensions/blob/c813a3a9fbee319ba345c8cbc5470ac9dd74bccc/docs/components/grid-layout.md)
+- [Display and Media](https://github.com/fgilde/MudBlazor.Extensions/blob/c813a3a9fbee319ba345c8cbc5470ac9dd74bccc/docs/components/display-media.md)
+- [Form Inputs](https://github.com/fgilde/MudBlazor.Extensions/blob/c813a3a9fbee319ba345c8cbc5470ac9dd74bccc/docs/components/form-inputs.md)
+- [Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/c813a3a9fbee319ba345c8cbc5470ac9dd74bccc/docs/extensions/index.md)

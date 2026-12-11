@@ -2021,6 +2021,10 @@ place and reports every change; <code>CanChange</code> can refuse one before it 
 <td>node content, extra menu entries, icons, toolbar</td>
 </tr>
 <tr>
+<td><code>Actions</code>, <code>HideDisallowedActions</code></td>
+<td><code>Actions</code> (<code>[Flags] MudExTreeEditActions</code>, default <code>All</code>) chooses which built-in entries and shortcuts exist: <code>MoveUp</code>, <code>MoveDown</code>, <code>Indent</code>, <code>Outdent</code>, <code>Rename</code>, <code>Delete</code>, <code>AddNode</code>, <code>AddGroup</code>; <code>HideDisallowedActions</code> leaves out the move, indent, outdent and delete entries <code>CanChange</code> refuses for a node instead of showing them disabled, a node menu with no entries left is not shown</td>
+</tr>
+<tr>
 <td><code>ReadOnly</code>, <code>AllowDragDrop</code>, <code>ConfirmDelete</code>, <code>RenameAfterAdd</code>, <code>Dense</code></td>
 <td>behaviour</td>
 </tr>

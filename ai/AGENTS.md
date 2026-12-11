@@ -1,6 +1,6 @@
 # MudBlazor.Extensions consumer guidance
 
-Documentation version: 9.14.3-source.cd6845f9303d.
+Documentation version: 9.14.4-source.c813a3a9fbee.
 
 Read [llms.txt](llms.txt) and [api.md](api.md). Verify installed package versions before using the APIs.
 

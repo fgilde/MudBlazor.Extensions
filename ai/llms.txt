@@ -2,7 +2,7 @@
 
 > Blazor components, dialogs, file viewers and extensions for MudBlazor.
 
-Version: 9.14.3-source.cd6845f9303d
+Version: 9.14.4-source.c813a3a9fbee
 
 ## Documentation
 

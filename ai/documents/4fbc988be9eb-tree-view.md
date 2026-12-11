@@ -77,6 +77,7 @@ place and reports every change; `CanChange` can refuse one before it happens.
 | `CanChange` | sees a `MudExTreeEditChange<T>` before every change, return false to refuse it |
 | `NodeAdded`, `NodeRemoved`, `NodeRenamed`, `NodeMoved`, `Changed` | after a change, with old and new parent and index |
 | `NodeTemplate`, `NodeActions`, `IconFunc`, `ToolBarContent` | node content, extra menu entries, icons, toolbar |
+| `Actions`, `HideDisallowedActions` | `Actions` (`[Flags] MudExTreeEditActions`, default `All`) chooses which built-in entries and shortcuts exist: `MoveUp`, `MoveDown`, `Indent`, `Outdent`, `Rename`, `Delete`, `AddNode`, `AddGroup`; `HideDisallowedActions` leaves out the move, indent, outdent and delete entries `CanChange` refuses for a node instead of showing them disabled, a node menu with no entries left is not shown |
 | `ReadOnly`, `AllowDragDrop`, `ConfirmDelete`, `RenameAfterAdd`, `Dense` | behaviour |
 | `ViewMode`, `ToggleableViewModes`, `TreeViewModeToggleComponent`, `FilterMode` | the MudExTreeView view modes and search |
 
