@@ -295,7 +295,7 @@ var message = LocalizationStringHelper.Pluralize("item", count);
 
 ## See Also
 
-- [Color Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/c8b136b7539dbccc236dd58637368f82e707bb5e/docs/utilities/color-utils.md)
-- [CSS Builder](https://github.com/fgilde/MudBlazor.Extensions/blob/c8b136b7539dbccc236dd58637368f82e707bb5e/docs/utilities/css-builder.md)
-- [Style Builder](https://github.com/fgilde/MudBlazor.Extensions/blob/c8b136b7539dbccc236dd58637368f82e707bb5e/docs/utilities/style-builder.md)
-- [Size Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/c8b136b7539dbccc236dd58637368f82e707bb5e/docs/utilities/size-utils.md)
+- [Color Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/utilities/color-utils.md)
+- [CSS Builder](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/utilities/css-builder.md)
+- [Style Builder](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/utilities/style-builder.md)
+- [Size Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/utilities/size-utils.md)

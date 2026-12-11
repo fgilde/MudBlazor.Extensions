@@ -2038,7 +2038,8 @@ place and reports every change; <code>CanChange</code> can refuse one before it 
 <code>MoveAsync</code>, <code>MoveUpAsync</code>, <code>MoveDownAsync</code>, <code>IndentAsync</code>, <code>OutdentAsync</code>, <code>BeginRename</code>, <code>SelectAsync</code>,
 <code>ExpandAll</code>, <code>CollapseAll</code>, <code>Refresh</code> (after the lists changed from outside), <code>ParentOf</code>, <code>IndexOf</code>.</p>
 <p>Keyboard on a focused node: F2 rename, Del delete, Ctrl+Up/Down move, Ctrl+Right indent, Ctrl+Left outdent,
-Enter select. In the rename field Enter keeps and Escape discards the new text.</p>
+Enter select, Right opens a group or goes to its first child, Left closes it or goes to its parent. The nodes are
+<code>treeitem</code>s of a <code>tree</code> in every view mode, with <code>aria-expanded</code>, <code>aria-selected</code>, level and position. In the rename field Enter keeps and Escape discards the new text.</p>
 <h2 id="live-demo">Live Demo<a class="headerlink" href="#live-demo" title="Permanent link">&para;</a></h2>
 <p><a href="https://www.mudex.org/tree-view">Tree View Demo</a> · <a href="https://www.mudex.org/tree-edit">Tree Edit Demo</a></p>
 

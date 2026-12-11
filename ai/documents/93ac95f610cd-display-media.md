@@ -337,6 +337,6 @@ Enhanced icon component with additional features.
 
 ## See Also
 
-- [File Display](https://github.com/fgilde/MudBlazor.Extensions/blob/c8b136b7539dbccc236dd58637368f82e707bb5e/docs/components/file-display.md)
-- [Other Components](https://github.com/fgilde/MudBlazor.Extensions/blob/c8b136b7539dbccc236dd58637368f82e707bb5e/docs/components/other-components.md)
-- [SVG Components](https://github.com/fgilde/MudBlazor.Extensions/blob/c8b136b7539dbccc236dd58637368f82e707bb5e/docs/components/svg.md)
+- [File Display](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/components/file-display.md)
+- [Other Components](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/components/other-components.md)
+- [SVG Components](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/components/svg.md)

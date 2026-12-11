@@ -1,11 +1,11 @@
 ---
 name: mudblazor-extensions
-description: "Use MudBlazor.Extensions 9.14.5-source.c8b136b7539d when implementing features with this library."
+description: "Use MudBlazor.Extensions 9.14.6-source.9db349755bd2 when implementing features with this library."
 ---
 
 # MudBlazor.Extensions
 
-Version: 9.14.5-source.c8b136b7539d
+Version: 9.14.6-source.9db349755bd2
 
 Read [complete context](references/llms-full.txt) and [API reference](references/api.md) before suggesting library APIs.
 

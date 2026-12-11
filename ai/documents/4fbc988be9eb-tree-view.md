@@ -86,7 +86,8 @@ Methods for code: `InsertAsync`, `AddNodeAsync`, `AddGroupAsync`, `RemoveAsync`,
 `ExpandAll`, `CollapseAll`, `Refresh` (after the lists changed from outside), `ParentOf`, `IndexOf`.
 
 Keyboard on a focused node: F2 rename, Del delete, Ctrl+Up/Down move, Ctrl+Right indent, Ctrl+Left outdent,
-Enter select. In the rename field Enter keeps and Escape discards the new text.
+Enter select, Right opens a group or goes to its first child, Left closes it or goes to its parent. The nodes are
+`treeitem`s of a `tree` in every view mode, with `aria-expanded`, `aria-selected`, level and position. In the rename field Enter keeps and Escape discards the new text.
 
 ## Live Demo
 
