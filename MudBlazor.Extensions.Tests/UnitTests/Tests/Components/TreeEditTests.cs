@@ -1,0 +1,513 @@
+using AngleSharp.Dom;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using MudBlazor.Extensions.Components;
+using MudBlazor.Extensions.Components.ObjectEdit;
+using MudBlazor.Extensions.Core.Enums;
+using MudBlazor.Extensions.Helper;
+using MudBlazor.Extensions.Services;
+using Nextended.Core.Extensions;
+using Nextended.Core.Types;
+
+namespace MudBlazor.Extensions.Tests.UnitTests.Tests.Components;
+
+/// <summary>
+/// Covers <see cref="MudExTreeEdit{T}"/>: every change works on the consumer's ordered lists, is asked through
+/// CanChange first and reported afterwards, from code, keyboard and drag and drop.
+/// </summary>
+public class TreeEditTests : IAsyncLifetime
+{
+    private sealed class Item
+    {
+        public Item(string name, params Item[] children) => (Name, Children) = (name, children.ToList());
+        public Item(string name) => Name = name;
+
+        public string Name { get; set; }
+
+        /// <summary>null for a leaf.</summary>
+        public List<Item>? Children { get; set; }
+
+        public override string ToString() => Name;
+    }
+
+    private readonly TestContext _context = new();
+    private readonly List<MudExTreeEditChange<Item>> _events = new();
+    private List<Item> _items = null!;
+
+    public Task InitializeAsync()
+    {
+        _context.Services.AddMudServicesWithExtensions();
+        _context.JSInterop.Mode = JSRuntimeMode.Loose;
+        _context.Render<MudPopoverProvider>();
+        // A    (group: A1, A2, A3)
+        // B    (group: B1)
+        // c    (leaf)
+        // D    (empty group)
+        _items =
+        [
+            new Item("A", new Item("A1"), new Item("A2"), new Item("A3")),
+            new Item("B", new Item("B1")),
+            new Item("c"),
+            new Item("D") { Children = [] }
+        ];
+        return Task.CompletedTask;
+    }
+
+    public async Task DisposeAsync() => await _context.DisposeAsync();
+
+    private IRenderedComponent<MudExTreeEdit<Item>> Render(Action<ComponentParameterCollectionBuilder<MudExTreeEdit<Item>>>? configure = null)
+        => _context.Render<MudExTreeEdit<Item>>(p =>
+        {
+            p.Add(c => c.Items, _items)
+                .Add(c => c.ChildrenSelector, i => i.Children)
+                .Add(c => c.TextFunc, i => i.Name)
+                .Add(c => c.SetText, (i, text) => i.Name = text)
+                .Add(c => c.CreateNode, _ => new Item("new"))
+                .Add(c => c.CreateGroup, _ => new Item("new group") { Children = [] })
+                .Add(c => c.ConfirmDelete, false)
+                .Add(c => c.InitiallyExpanded, true)
+                .Add(c => c.Changed, change => _events.Add(change));
+            configure?.Invoke(p);
+        });
+
+    private Item Get(string name) => _items.Recursive(i => i.Children ?? []).First(i => i.Name == name);
+
+    private static string Names(IEnumerable<Item>? items) => string.Join(",", items?.Select(i => i.Name) ?? []);
+
+    private static async Task<bool> Run(IRenderedComponent<MudExTreeEdit<Item>> cut, Func<MudExTreeEdit<Item>, Task<bool>> action)
+    {
+        var result = false;
+        await cut.InvokeAsync(async () => result = await action(cut.Instance));
+        return result;
+    }
+
+    // The content element of a node in the current markup, found by its accessible name.
+    private static IElement NodeElement(IRenderedComponent<MudExTreeEdit<Item>> cut, string name)
+        => cut.FindAll(".mud-ex-tree-edit-node").First(e => e.GetAttribute("aria-label") == name);
+
+    private static IElement DragWrapper(IRenderedComponent<MudExTreeEdit<Item>> cut, string name)
+        => cut.FindAll(".mud-ex-tree-view-dnd").First(e => e.QuerySelector($".mud-ex-tree-edit-node[aria-label='{name}']") != null);
+
+    private static IEnumerable<string> RenderedNames(IRenderedComponent<MudExTreeEdit<Item>> cut)
+        => cut.FindAll(".mud-ex-tree-edit-node").Select(e => e.GetAttribute("aria-label")!);
+
+    [Fact]
+    public async Task MoveUpAndDownChangeTheOrderAndReportBothIndices()
+    {
+        var cut = Render();
+
+        Assert.True(await Run(cut, t => t.MoveDownAsync(Get("A1"))));
+        Assert.Equal("A2,A1,A3", Names(Get("A").Children));
+
+        var moved = Assert.Single(_events);
+        Assert.Equal(MudExTreeEditChangeKind.Moved, moved.Kind);
+        Assert.Same(Get("A"), moved.OldParent);
+        Assert.Same(Get("A"), moved.NewParent);
+        Assert.Equal((0, 1), (moved.OldIndex, moved.NewIndex));
+
+        Assert.True(await Run(cut, t => t.MoveUpAsync(Get("B"))));
+        Assert.Equal("B,A,c,D", Names(_items));
+
+        // At the edges there is nowhere to go.
+        Assert.False(await Run(cut, t => t.MoveUpAsync(Get("B"))));
+        Assert.False(await Run(cut, t => t.MoveDownAsync(Get("D"))));
+        Assert.Equal(2, _events.Count);
+    }
+
+    [Fact]
+    public async Task TheRenderedOrderFollowsTheLists()
+    {
+        var cut = Render();
+        Assert.Equal(["A", "A1", "A2", "A3", "B", "B1", "c", "D"], RenderedNames(cut));
+
+        await Run(cut, t => t.MoveAsync(Get("A3"), null!, 0));
+        await Run(cut, t => t.MoveDownAsync(Get("A1")));
+
+        cut.WaitForAssertion(() => Assert.Equal(["A3", "A", "A2", "A1", "B", "B1", "c", "D"], RenderedNames(cut)));
+    }
+
+    [Fact]
+    public async Task IndentMakesTheNodeTheLastChildOfTheGroupAbove()
+    {
+        var cut = Render();
+
+        Assert.True(await Run(cut, t => t.IndentAsync(Get("B"))));
+        Assert.Equal("A,c,D", Names(_items));
+        Assert.Equal("A1,A2,A3,B", Names(Get("A").Children));
+        Assert.Same(Get("A"), cut.Instance.ParentOf(Get("B")));
+
+        // The first node has nothing above it, and a leaf above can not take children.
+        Assert.False(await Run(cut, t => t.IndentAsync(Get("A"))));
+        Assert.False(await Run(cut, t => t.IndentAsync(Get("D"))));
+    }
+
+    [Fact]
+    public async Task OutdentPutsTheNodeRightAfterItsGroup()
+    {
+        var cut = Render();
+
+        Assert.True(await Run(cut, t => t.OutdentAsync(Get("A2"))));
+        Assert.Equal("A,A2,B,c,D", Names(_items));
+        Assert.Equal("A1,A3", Names(Get("A").Children));
+
+        var moved = _events.Single();
+        Assert.Equal((1, 1), (moved.OldIndex, moved.NewIndex));
+        Assert.Null(moved.NewParent);
+
+        Assert.False(await Run(cut, t => t.OutdentAsync(Get("A"))));
+    }
+
+    [Fact]
+    public async Task ANodeCanNotMoveIntoItselfOrALeaf()
+    {
+        _items[0].Children![0].Children = [new Item("deep")];
+        var cut = Render();
+
+        Assert.False(await Run(cut, t => t.MoveAsync(Get("A"), Get("A"), 0)));
+        Assert.False(await Run(cut, t => t.MoveAsync(Get("A"), Get("deep"), 0)));
+        Assert.False(await Run(cut, t => t.MoveAsync(Get("A"), Get("A1"), 0)));
+        Assert.False(await Run(cut, t => t.MoveAsync(Get("A1"), Get("c"), 0)));
+        Assert.Empty(_events);
+        Assert.Equal("A,B,c,D", Names(_items));
+    }
+
+    [Fact]
+    public async Task AddRemoveAndRenameRaiseTheirEvents()
+    {
+        var added = new List<MudExTreeEditChange<Item>>();
+        var removed = new List<MudExTreeEditChange<Item>>();
+        var renamed = new List<MudExTreeEditChange<Item>>();
+        var cut = Render(p => p
+            .Add(c => c.NodeAdded, c => added.Add(c))
+            .Add(c => c.NodeRemoved, c => removed.Add(c))
+            .Add(c => c.NodeRenamed, c => renamed.Add(c))
+            .Add(c => c.RenameAfterAdd, false));
+
+        Item? created = null;
+        await cut.InvokeAsync(async () => created = await cut.Instance.AddGroupAsync(Get("D")));
+        Assert.NotNull(created);
+        Assert.Equal("new group", Names(Get("D").Children));
+        Assert.Same(Get("D"), added.Single().NewParent);
+        Assert.Same(created, cut.Instance.SelectedNode);
+
+        Assert.True(await Run(cut, t => t.InsertAsync(new Item("first"), null!, 0)));
+        Assert.Equal("first,A,B,c,D", Names(_items));
+
+        Assert.True(await Run(cut, t => t.RenameAsync(Get("c"), "C")));
+        Assert.Equal(("c", "C"), (renamed.Single().OldText, renamed.Single().NewText));
+        Assert.False(await Run(cut, t => t.RenameAsync(Get("C"), " ")));
+
+        var b = Get("B");
+        Assert.True(await Run(cut, t => t.RemoveAsync(b)));
+        Assert.Equal("first,A,C,D", Names(_items));
+        Assert.Equal((2, (Item?)null), (removed.Single().OldIndex, removed.Single().OldParent));
+        Assert.Equal(-1, cut.Instance.IndexOf(b));
+
+        // Nodes can only be added to groups, and only once.
+        Assert.False(await Run(cut, t => t.InsertAsync(new Item("x"), Get("C"))));
+        Assert.False(await Run(cut, t => t.InsertAsync(Get("A1"), null!)));
+        Assert.Equal(4, _events.Count);
+    }
+
+    [Fact]
+    public async Task CanChangeRefusesAChangeBeforeItHappens()
+    {
+        var asked = new List<MudExTreeEditChange<Item>>();
+        var cut = Render(p => p.Add(c => c.CanChange, change =>
+        {
+            asked.Add(change);
+            return change.Kind != MudExTreeEditChangeKind.Removed && change.NewParent?.Name != "B";
+        }));
+
+        Assert.False(await Run(cut, t => t.RemoveAsync(Get("c"))));
+        Assert.False(await Run(cut, t => t.MoveAsync(Get("A1"), Get("B"), 0)));
+        Assert.True(await Run(cut, t => t.MoveAsync(Get("A1"), Get("D"), 0)));
+
+        Assert.Equal("A,B,c,D", Names(_items));
+        Assert.Equal("A1", Names(Get("D").Children));
+        Assert.Single(_events);
+        Assert.Equal(MudExTreeEditChangeKind.Moved, asked.Last().Kind);
+    }
+
+    [Fact]
+    public async Task RemovingTheSelectedBranchClearsTheSelection()
+    {
+        Item? selected = null;
+        var cut = Render(p => p.Add(c => c.SelectedNodeChanged, n => selected = n));
+
+        await cut.InvokeAsync(() => cut.Instance.SelectAsync(Get("A2")));
+        Assert.Same(Get("A2"), selected);
+
+        await Run(cut, t => t.RemoveAsync(Get("A")));
+        Assert.Null(selected);
+        Assert.Null(cut.Instance.SelectedNode);
+    }
+
+    [Fact]
+    public async Task ClickingANodeSelectsIt()
+    {
+        Item? selected = null;
+        var cut = Render(p => p.Add(c => c.SelectedNodeChanged, n => selected = n));
+
+        await NodeElement(cut, "c").ClickAsync(new());
+
+        Assert.Same(Get("c"), selected);
+    }
+
+    [Fact]
+    public async Task KeyboardMovesRenamesAndDeletes()
+    {
+        var cut = Render();
+
+        await NodeElement(cut, "B").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowUp", CtrlKey = true });
+        Assert.Equal("B,A,c,D", Names(_items));
+        // The moved node keeps the focus, so the next key press moves it further.
+        _context.JSInterop.VerifyFocusAsyncInvoke();
+
+        await NodeElement(cut, "c").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowLeft", CtrlKey = true });
+        Assert.Equal("B,A,c,D", Names(_items));
+        await NodeElement(cut, "A2").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowLeft", CtrlKey = true });
+        Assert.Equal("B,A,A2,c,D", Names(_items));
+        await NodeElement(cut, "A2").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowRight", CtrlKey = true });
+        Assert.Equal("A1,A3,A2", Names(Get("A").Children));
+
+        // Without Ctrl an arrow is navigation, not a move.
+        await NodeElement(cut, "A").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowUp" });
+        Assert.Equal("B,A,c,D", Names(_items));
+
+        await NodeElement(cut, "c").KeyDownAsync(new KeyboardEventArgs { Key = "F2" });
+        Assert.Same(Get("c"), cut.Instance.RenamingNode);
+        var field = cut.Find(".mud-ex-tree-edit-rename input");
+        await field.InputAsync(new ChangeEventArgs { Value = "cee" });
+        await field.KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        Assert.Null(cut.Instance.RenamingNode);
+        Assert.Equal("B,A,cee,D", Names(_items));
+
+        await NodeElement(cut, "D").KeyDownAsync(new KeyboardEventArgs { Key = "Delete" });
+        Assert.Equal("B,A,cee", Names(_items));
+    }
+
+    [Fact]
+    public async Task EscapeLeavesTheNameAlone()
+    {
+        var cut = Render();
+        await cut.InvokeAsync(() => cut.Instance.BeginRename(Get("c")));
+
+        var field = cut.Find(".mud-ex-tree-edit-rename input");
+        await field.InputAsync(new ChangeEventArgs { Value = "changed" });
+        await field.KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+
+        Assert.Null(cut.Instance.RenamingNode);
+        Assert.Equal("A,B,c,D", Names(_items));
+        Assert.Empty(_events);
+    }
+
+    [Theory]
+    [InlineData("A3", "before", "B", "A,A3,B,c,D")]
+    [InlineData("A3", "after", "B", "A,B,A3,c,D")]
+    [InlineData("c", "before", "A", "c,A,B,D")]
+    [InlineData("A", "after", "B", "B,A,c,D")]
+    [InlineData("A", "before", "D", "B,c,A,D")]
+    public async Task DroppingBeforeOrAfterANodeReorders(string dragged, string position, string target, string expected)
+    {
+        var cut = Render();
+
+        await DragWrapper(cut, dragged).DragStartAsync(new());
+        await DragWrapper(cut, target).QuerySelector($".mud-ex-tree-view-drop-zone-{position}")!.DropAsync(new());
+
+        Assert.Equal(expected, Names(_items));
+        Assert.Equal(MudExTreeEditChangeKind.Moved, _events.Single().Kind);
+    }
+
+    [Fact]
+    public async Task DroppingInsideAGroupAppendsAndALeafOffersNoInsideZone()
+    {
+        var cut = Render();
+
+        await DragWrapper(cut, "c").DragStartAsync(new());
+        Assert.Null(DragWrapper(cut, "B1").QuerySelector(".mud-ex-tree-view-drop-zone-inside"));
+        await DragWrapper(cut, "D").QuerySelector(".mud-ex-tree-view-drop-zone-inside")!.DropAsync(new());
+
+        Assert.Equal("A,B,D", Names(_items));
+        Assert.Equal("c", Names(Get("D").Children));
+        Assert.Same(Get("D"), _events.Single().NewParent);
+    }
+
+    [Fact]
+    public async Task TwoEditorsDoNotExchangeNodes()
+    {
+        var first = Render();
+        var otherItems = new List<Item> { new("X", new Item("X1")), new("Y") };
+        var second = _context.Render<MudExTreeEdit<Item>>(p => p
+            .Add(c => c.Items, otherItems)
+            .Add(c => c.ChildrenSelector, i => i.Children)
+            .Add(c => c.TextFunc, i => i.Name));
+
+        await DragWrapper(first, "c").DragStartAsync(new());
+        await second.FindAll(".mud-ex-tree-view-dnd").First(e => e.TextContent.Contains('Y')).DragOverAsync(new());
+        await second.FindAll(".mud-ex-tree-view-dnd").First(e => e.TextContent.Contains('Y')).DropAsync(new());
+
+        Assert.Empty(second.FindAll(".mud-ex-tree-view-drop-zone"));
+        Assert.Equal("X,Y", Names(otherItems));
+        Assert.Equal("A,B,c,D", Names(_items));
+        await DragWrapper(first, "c").DragEndAsync(new());
+    }
+
+    [Fact]
+    public async Task ReadOnlyOffersNoEditing()
+    {
+        var cut = Render(p => p.Add(c => c.ReadOnly, true));
+
+        Assert.Empty(cut.FindAll(".mud-ex-tree-edit-node-menu"));
+        Assert.DoesNotContain(cut.FindAll("[draggable]"), e => e.GetAttribute("draggable") == "true");
+
+        await NodeElement(cut, "B").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowUp", CtrlKey = true });
+        await NodeElement(cut, "B").KeyDownAsync(new KeyboardEventArgs { Key = "Delete" });
+        Assert.Equal("A,B,c,D", Names(_items));
+    }
+
+    [Theory]
+    [InlineData(TreeViewMode.List)]
+    [InlineData(TreeViewMode.FlatList)]
+    [InlineData(TreeViewMode.CardGrid)]
+    [InlineData(TreeViewMode.Horizontal)]
+    public async Task OtherViewModesRenderEditableTreeItems(TreeViewMode mode)
+    {
+        var cut = Render(p => p.Add(c => c.ViewMode, mode));
+
+        Assert.NotNull(cut.Find(".mud-ex-tree-edit[role='tree']"));
+        var b = NodeElement(cut, "B");
+        Assert.Equal("treeitem", b.GetAttribute("role"));
+        Assert.Equal("2", b.GetAttribute("aria-posinset"));
+        Assert.Equal("4", b.GetAttribute("aria-setsize"));
+        Assert.NotEmpty(cut.FindAll(".mud-ex-tree-edit-node-menu"));
+
+        Assert.True(await Run(cut, t => t.MoveUpAsync(Get("B"))));
+        cut.WaitForAssertion(() => Assert.Equal("1", NodeElement(cut, "B").GetAttribute("aria-posinset")));
+    }
+
+    [Fact]
+    public void SwitchingTheViewModeKeepsTheTree()
+    {
+        var cut = Render();
+        Assert.Contains("A1", RenderedNames(cut));
+
+        cut.Render(p => p.Add(c => c.ViewMode, TreeViewMode.FlatList));
+
+        Assert.Contains("A1", RenderedNames(cut));
+        Assert.Contains("B1", RenderedNames(cut));
+    }
+
+    [Fact]
+    public async Task ChangesMadeOutsideShowAfterRefresh()
+    {
+        var cut = Render(p => p.Add(c => c.FilterMode, PropertyFilterMode.Disabled));
+        _items.Add(new Item("E"));
+
+        await cut.InvokeAsync(() => cut.Instance.Refresh());
+
+        cut.WaitForAssertion(() => Assert.Contains("E", RenderedNames(cut)));
+        Assert.Equal(4, cut.Instance.IndexOf(Get("E")));
+    }
+}
+
+/// <summary>
+/// The drop position added to <see cref="MudExTreeViewBase{TItem}"/> for the editor, seen from a plain tree view.
+/// </summary>
+public class TreeViewDropPositionTests : IAsyncLifetime
+{
+    private readonly TestContext _context = new();
+
+    public Task InitializeAsync()
+    {
+        _context.Services.AddMudServicesWithExtensions();
+        _context.JSInterop.Mode = JSRuntimeMode.Loose;
+        return Task.CompletedTask;
+    }
+
+    public async Task DisposeAsync() => await _context.DisposeAsync();
+
+    private static HashSet<SampleNode> Nodes() =>
+    [
+        new SampleNode("one") { Children = [new SampleNode("one.a")] },
+        new SampleNode("two")
+    ];
+
+    private sealed class SampleNode : Hierarchical<SampleNode>
+    {
+        public SampleNode() { }
+        public SampleNode(string name) => Name = name;
+        public string Name { get; set; } = "";
+    }
+
+    private IElement Wrapper<T>(IRenderedComponent<T> cut, string name) where T : Microsoft.AspNetCore.Components.IComponent
+        => cut.FindAll(".mud-ex-tree-view-dnd").First(e => e.TextContent.Trim() == name);
+
+    [Fact]
+    public async Task WithoutDropBetweenNodesADropIsInsideAndNoZonesRender()
+    {
+        MudExTreeViewDropInfo<SampleNode>? dropped = null;
+        var cut = _context.Render<MudExTreeViewDefault<SampleNode>>(p => p
+            .Add(c => c.Items, Nodes())
+            .Add(c => c.TextFunc, n => n.Name)
+            .Add(c => c.AllowDrag, true)
+            .Add(c => c.AllowDrop, true)
+            .Add(c => c.OnNodeDropped, info => dropped = info));
+
+        await Wrapper(cut, "two").DragStartAsync(new());
+        Assert.Empty(cut.FindAll(".mud-ex-tree-view-drop-zone"));
+        await Wrapper(cut, "one").DropAsync(new());
+
+        Assert.NotNull(dropped);
+        Assert.Equal(MudExTreeViewDropPosition.Inside, dropped!.Position);
+        Assert.Equal("one", dropped.TargetNode.Name);
+    }
+
+    [Theory]
+    [InlineData("before", MudExTreeViewDropPosition.Before)]
+    [InlineData("inside", MudExTreeViewDropPosition.Inside)]
+    [InlineData("after", MudExTreeViewDropPosition.After)]
+    public async Task DropZonesReportTheirPosition(string zone, MudExTreeViewDropPosition expected)
+    {
+        MudExTreeViewDropInfo<SampleNode>? dropped = null;
+        var cut = _context.Render<MudExTreeViewDefault<SampleNode>>(p => p
+            .Add(c => c.Items, Nodes())
+            .Add(c => c.TextFunc, n => n.Name)
+            .Add(c => c.AllowDrag, true)
+            .Add(c => c.AllowDrop, true)
+            .Add(c => c.AllowDropBetweenNodes, true)
+            .Add(c => c.OnNodeDropped, info => dropped = info));
+
+        await Wrapper(cut, "two").DragStartAsync(new());
+        await Wrapper(cut, "one").QuerySelector($".mud-ex-tree-view-drop-zone-{zone}")!.DragOverAsync(new());
+        Assert.Equal(expected, cut.Instance.DragOverPosition);
+        Assert.Contains($"mud-ex-tree-view-drag-over-{zone}", Wrapper(cut, "one").ClassName);
+
+        await Wrapper(cut, "one").QuerySelector($".mud-ex-tree-view-drop-zone-{zone}")!.DropAsync(new());
+
+        Assert.Equal(expected, dropped!.Position);
+        Assert.Equal("one", dropped.TargetNode.Name);
+        Assert.Empty(cut.FindAll(".mud-ex-tree-view-drop-zone"));
+    }
+
+    [Fact]
+    public async Task ADraggedNodeOffersNoZoneOnItself()
+    {
+        var cut = _context.Render<MudExTreeViewDefault<SampleNode>>(p => p
+            .Add(c => c.Items, Nodes())
+            .Add(c => c.TextFunc, n => n.Name)
+            .Add(c => c.AllowDrag, true)
+            .Add(c => c.AllowDrop, true)
+            .Add(c => c.AllowDropBetweenNodes, true));
+
+        await Wrapper(cut, "two").DragStartAsync(new());
+
+        Assert.False(cut.Instance.CanDrop(cut.Instance.Items.Last(), MudExTreeViewDropPosition.Before));
+        await Wrapper(cut, "two").QuerySelector(".mud-ex-tree-view-drop-zone-before")!.DragOverAsync(new());
+        Assert.Null(cut.Instance.DragOverNode);
+
+        await Wrapper(cut, "two").DragEndAsync(new());
+        Assert.False(cut.Instance.IsDragging);
+    }
+}

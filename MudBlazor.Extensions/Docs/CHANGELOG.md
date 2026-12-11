@@ -1,4 +1,7 @@
 ﻿## Change Log    
+ - 9.14.3 > New [MudExTreeEdit](https://www.mudex.org/tree-edit): an editable tree on your own ordered lists (`Items` + `ChildrenSelector`). Add nodes and groups, rename inline (F2, Enter, Escape), delete with an optional confirmation, reorder and move by drag and drop (before, inside or after a node) or with the node menu and Ctrl+Arrow keys (move up and down, indent and outdent). `CanChange` can refuse any change, `NodeAdded`, `NodeRemoved`, `NodeRenamed`, `NodeMoved` and `Changed` report it with old and new parent and index. Custom `NodeTemplate`, `NodeActions` and `IconFunc`, read-only, dense, selection binding and the MudExTreeView view modes
+ - 9.14.3 > MudExTreeView: new `AllowDropBetweenNodes` lets a node be dropped above or below another node, `MudExTreeViewDropInfo.Position` (`Before`, `Inside`, `After`) says where; without it drops stay onto a node as before
+ - 9.14.3 > Fix MudExTreeView `CollapseAll` not collapsing the rendered view
  - 9.14.0 > Update to MudBlazor 9.14.0 and Nextended 10.1.71
  - 9.14.0 > Fix MudExObjectEdit: a type with an indexer (`this[int]`) no longer throws when its properties are read, e.g. in the instance editor of MudExSpreadsheetEditor
  - 9.13.0 > New MudExDocumentEditor: a Word style document editor with ribbon, paragraph and character styles, lists, tables, find and replace, clipboard, undo and redo; opens docx, doc, rtf, odt and markdown and saves docx, rtf, html, markdown and text

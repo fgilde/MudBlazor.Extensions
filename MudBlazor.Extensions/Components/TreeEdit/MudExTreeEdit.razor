@@ -1,0 +1,170 @@
+@typeparam T
+@using MudBlazor.Extensions.Core.Enums
+@using MudBlazor.Extensions.Components.ObjectEdit
+@inherits MudExBaseComponent<MudExTreeEdit<T>>
+@namespace MudBlazor.Extensions.Components
+
+@* The default view is a MudTreeView, which brings its own tree and treeitem roles. *@
+<div id="@ElementId" class="@($"mud-ex-tree-edit {Class}")" style="@Style"
+     role="@(ViewMode == TreeViewMode.Default ? null : "tree")" aria-label="@(ViewMode == TreeViewMode.Default ? null : TryLocalize(AriaLabel))">
+    @if (FilterMode == PropertyFilterMode.Disabled)
+    {
+        <MudToolBar Dense="@Dense" Class="mud-ex-tree-edit-toolbar" Style="height: auto; padding-left: 0; padding-right: 0;">
+            @Toolbar
+        </MudToolBar>
+    }
+    <MudExTreeView @ref="_tree"
+                   T="MudExTreeEditNode<T>"
+                   Items="@_roots"
+                   ViewMode="@ViewMode"
+                   ViewModeChanged="@ViewModeChanged"
+                   ToggleableViewModes="@ToggleableViewModes"
+                   TreeViewModeToggleComponent="@TreeViewModeToggleComponent"
+                   Parameters="@TreeViewParameters"
+                   TextFunc="@(n => TextFunc(n.Value))"
+                   IsSeparatorDetectFunc="@(_ => false)"
+                   FilterMode="@FilterMode"
+                   Dense="@Dense"
+                   InitiallyExpanded="@InitiallyExpanded"
+                   AllowSelectionOfNonEmptyNodes="true"
+                   SelectedNode="@NodeOf(SelectedNode)"
+                   SelectedNodeChanged="@OnTreeSelectedAsync"
+                   AllowDrag="@(CanEdit && AllowDragDrop)"
+                   AllowDrop="@(CanEdit && AllowDragDrop)"
+                   AllowDropBetweenNodes="true"
+                   DragScope="@DragScope"
+                   CanDropFunc="@CanDropHere"
+                   OnNodeDropped="@OnDroppedAsync"
+                   ItemContentTemplate="@NodeContent"
+                   ToolBarContent="@(FilterMode == PropertyFilterMode.Disabled ? null : Toolbar)" />
+</div>
+
+@code {
+
+    private RenderFragment Toolbar => @<RenderChild>
+        @if (CanEdit && CreateNode != null)
+        {
+            <MudTooltip Text="@TryLocalize("Add node")">
+                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.NoteAdd" aria-label="@TryLocalize("Add node")" OnClick="@(() => AddNodeAsync())" />
+            </MudTooltip>
+        }
+        @if (CanEdit && CreateGroup != null)
+        {
+            <MudTooltip Text="@TryLocalize("Add group")">
+                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.CreateNewFolder" aria-label="@TryLocalize("Add group")" OnClick="@(() => AddGroupAsync())" />
+            </MudTooltip>
+        }
+        @if (ChildrenSelector != null)
+        {
+            <MudTooltip Text="@TryLocalize("Expand all")">
+                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.UnfoldMore" aria-label="@TryLocalize("Expand all")" OnClick="@ExpandAll" />
+            </MudTooltip>
+            <MudTooltip Text="@TryLocalize("Collapse all")">
+                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.UnfoldLess" aria-label="@TryLocalize("Collapse all")" OnClick="@CollapseAll" />
+            </MudTooltip>
+        }
+        @ToolBarContent
+    </RenderChild>;
+
+    private RenderFragment<TreeViewItemContext<MudExTreeEditNode<T>>> NodeContent => context =>
+    {
+        var node = context.Value;
+        var item = node.Value;
+        var text = TextFunc(item);
+        var icon = IconOf(item);
+        var treeItem = ViewMode != TreeViewMode.Default;
+        @* Keyed: the tree view reuses its rows for whatever node lands there, and a reused element keeps the
+           reference it was first captured for, so a moved node would hand the focus to its neighbour. *@
+        return @<div @key="node" class="@($"mud-ex-tree-edit-node{(context.Selected ? " mud-ex-tree-edit-node-selected" : "")}")"
+                     style="display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0;"
+                     tabindex="0"
+                     role="@(treeItem ? "treeitem" : null)"
+                     aria-level="@(treeItem ? node.Level : null)"
+                     aria-posinset="@(treeItem ? node.Index + 1 : null)"
+                     aria-setsize="@(treeItem ? node.SetSize : null)"
+                     aria-expanded="@(treeItem && node.HasChildren ? context.Expanded.ToString().ToLowerInvariant() : null)"
+                     aria-selected="@(treeItem ? context.Selected.ToString().ToLowerInvariant() : null)"
+                     aria-label="@text"
+                     data-node-index="@node.Index"
+                     @ref="_nodeElements[node]"
+                     @onkeydown="@(e => OnNodeKeyDownAsync(node, e))">
+                   @if (!string.IsNullOrEmpty(icon))
+                   {
+                       <MudIcon Icon="@icon" Size="Size.Small" Color="@(context.Selected ? Color.Primary : Color.Default)" />
+                   }
+                   @if (ReferenceEquals(_renaming, item))
+                   {
+                       @* Keys and clicks stay in the field: Enter would select the node, a click toggle it. *@
+                       <div style="flex: 1; min-width: 0;" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                           <MudTextField @ref="_renameField" T="string" @bind-Value="_renameText" Immediate="true" AutoFocus="true"
+                                         Margin="Margin.Dense" Variant="Variant.Text" Class="mt-0 mud-ex-tree-edit-rename"
+                                         aria-label="@TryLocalize("Rename")"
+                                         OnKeyDown="@OnRenameKeyDownAsync" OnBlur="@(_ => CommitRenameAsync())" />
+                           @if (_selectRenameText)
+                           {
+                               @AfterRender(SelectRenameTextAsync)
+                           }
+                       </div>
+                   }
+                   else
+                   {
+                       <div style="flex: 1; min-width: 0;" class="trimmer">
+                           @if (NodeTemplate != null)
+                           {
+                               @NodeTemplate(item)
+                           }
+                           else if (!string.IsNullOrEmpty(context.Highlight))
+                           {
+                               <MudHighlighter Text="@text" HighlightedText="@context.Highlight" />
+                           }
+                           else
+                           {
+                               <MudText Typo="@(Dense ? Typo.body2 : Typo.body1)" Color="@(context.Selected ? Color.Primary : Color.Default)">@text</MudText>
+                           }
+                       </div>
+                   }
+                   @if (ReferenceEquals(_focusAfterRender, item))
+                   {
+                       @AfterRender(() => FocusNodeAsync(node))
+                   }
+                   @if (CanEdit)
+                   {
+                       <div @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                           @NodeMenu(item)
+                       </div>
+                   }
+               </div>;
+    };
+
+    private RenderFragment NodeMenu(T item) => @<MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true"
+                                                          AriaLabel="@TryLocalize("Actions for {0}", TextFunc(item))"
+                                                          Class="mud-ex-tree-edit-node-menu">
+        @if (CanRename(item))
+        {
+            <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="@(() => BeginRename(item))">@TryLocalize("Rename") <kbd class="ml-2">F2</kbd></MudMenuItem>
+        }
+        @if (IsGroup(item) && CreateNode != null)
+        {
+            <MudMenuItem Icon="@Icons.Material.Outlined.NoteAdd" OnClick="@(() => AddNodeAsync(item))">@TryLocalize("Add node")</MudMenuItem>
+        }
+        @if (IsGroup(item) && CreateGroup != null)
+        {
+            <MudMenuItem Icon="@Icons.Material.Outlined.CreateNewFolder" OnClick="@(() => AddGroupAsync(item))">@TryLocalize("Add group")</MudMenuItem>
+        }
+        <MudDivider />
+        <MudMenuItem Icon="@Icons.Material.Filled.ArrowUpward" Disabled="@(!IsAllowed(PlanMoveUp(item)))" OnClick="@(() => MoveUpAsync(item))">@TryLocalize("Move up") <kbd class="ml-2">Ctrl+↑</kbd></MudMenuItem>
+        <MudMenuItem Icon="@Icons.Material.Filled.ArrowDownward" Disabled="@(!IsAllowed(PlanMoveDown(item)))" OnClick="@(() => MoveDownAsync(item))">@TryLocalize("Move down") <kbd class="ml-2">Ctrl+↓</kbd></MudMenuItem>
+        @if (ChildrenSelector != null)
+        {
+            <MudMenuItem Icon="@Icons.Material.Filled.FormatIndentIncrease" Disabled="@(!IsAllowed(PlanIndent(item)))" OnClick="@(() => IndentAsync(item))">@TryLocalize("Indent") <kbd class="ml-2">Ctrl+→</kbd></MudMenuItem>
+            <MudMenuItem Icon="@Icons.Material.Filled.FormatIndentDecrease" Disabled="@(!IsAllowed(PlanOutdent(item)))" OnClick="@(() => OutdentAsync(item))">@TryLocalize("Outdent") <kbd class="ml-2">Ctrl+←</kbd></MudMenuItem>
+        }
+        @if (NodeActions != null)
+        {
+            <MudDivider />
+            @NodeActions(item)
+        }
+        <MudDivider />
+        <MudMenuItem Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error" Disabled="@(!IsAllowed(PlanRemove(item)))" OnClick="@(() => DeleteAsync(item))">@TryLocalize("Delete") <kbd class="ml-2">Del</kbd></MudMenuItem>
+    </MudMenu>;
+}
