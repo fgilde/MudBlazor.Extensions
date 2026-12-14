@@ -196,6 +196,6 @@ Base picker component for creating custom pickers.
 
 ## See Also
 
-- [Form Components](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/components/other-components.md)
-- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/components/object-edit.md) - Pickers are automatically used in object editing
-- [Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/9db349755bd2b86afc50abb27eb5aa28c964527d/docs/utilities/index.md)
+- [Form Components](https://github.com/fgilde/MudBlazor.Extensions/blob/809963bfede5cb30003dd8d093a4c12c8e01a32f/docs/components/other-components.md)
+- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/809963bfede5cb30003dd8d093a4c12c8e01a32f/docs/components/object-edit.md) - Pickers are automatically used in object editing
+- [Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/809963bfede5cb30003dd8d093a4c12c8e01a32f/docs/utilities/index.md)
