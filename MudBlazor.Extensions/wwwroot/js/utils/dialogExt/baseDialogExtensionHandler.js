@@ -124,8 +124,7 @@
     }
 
     getAnimationDuration() {
-        // TODO: 
-        return this.options.animationDurationInMs + 150;
+        return (this.options.animationTotalDurationInMs ?? this.options.animationDurationInMs) + 150;
     }
 
     awaitAnimation(callback) {

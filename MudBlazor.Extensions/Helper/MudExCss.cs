@@ -82,12 +82,19 @@ public static partial class MudExCss
     /// Returns an applicable style string as animation for given animations options
     /// </summary>
     public static string GetAnimationCssStyle(this AnimationType[] types, TimeSpan duration, AnimationDirection? direction = null, AnimationTimingFunction animationTimingFunction = null, DialogPosition? targetPosition = null, AnimationIteration iterationCount = null)
+        => GetAnimationCssStyle(types.Select(t => new AnimationStep(t)), duration, direction, animationTimingFunction, targetPosition, iterationCount);
+
+    /// <summary>
+    /// Returns an applicable style string as animation for the given steps. A step without its own duration or timing function uses the given ones.
+    /// </summary>
+    public static string GetAnimationCssStyle(this IEnumerable<AnimationStep> steps, TimeSpan duration, AnimationDirection? direction = null, AnimationTimingFunction animationTimingFunction = null, DialogPosition? targetPosition = null, AnimationIteration iterationCount = null)
     {
         animationTimingFunction ??= AnimationTimingFunction.EaseIn;
-        targetPosition ??= DialogPosition.TopCenter;        
+        targetPosition ??= DialogPosition.TopCenter;
         iterationCount ??= 1;
-        var result = string.Join(',', types.SelectMany(type => targetPosition.GetPositionNames(!TypesWithoutPositionReplacement.Contains(type)).Select(n => $"{ReplaceAnimation(type.GetDescription(), n, direction)} {duration.TotalMilliseconds}ms {animationTimingFunction} {iterationCount} alternate")).Distinct());
-        return result;
+        // "backwards" holds the first keyframe while a delayed step waits, so an entrance that starts later does not flash in before.
+        return string.Join(',', steps.SelectMany(step => targetPosition.GetPositionNames(!TypesWithoutPositionReplacement.Contains(step.Type)).Select(n => FormattableString.Invariant(
+            $"{ReplaceAnimation(step.Type.GetDescription(), n, direction)} {(step.Duration ?? duration).TotalMilliseconds}ms {step.TimingFunction ?? animationTimingFunction} {step.Delay.TotalMilliseconds}ms {iterationCount} alternate backwards"))).Distinct());
     }
 
 

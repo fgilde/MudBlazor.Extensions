@@ -135,6 +135,81 @@ namespace MudBlazor.Extensions.Options
         /// </summary>
         [Description("flip{InOut}Y")] FlipY,
 
+        /// <summary>
+        /// Comes into focus out of a blur
+        /// </summary>
+        [Description("mudExBlur{InOut}")] Blur,
+
+        /// <summary>
+        /// Opens as a thin line that widens and then unfolds to full height
+        /// </summary>
+        [Description("mudExUnfold{InOut}")] Unfold,
+
+        /// <summary>
+        /// Spins in while growing
+        /// </summary>
+        [Description("mudExSwirl{InOut}")] Swirl,
+
+        /// <summary>
+        /// Falls from above, tilted, and settles with a squash
+        /// </summary>
+        [Description("mudExDrop{InOut}")] Drop,
+
+        /// <summary>
+        /// Digital glitch: skewed, sliced flicker that snaps into place
+        /// </summary>
+        [Description("mudExGlitch{InOut}")] Glitch,
+
+        /// <summary>
+        /// Swings open like a door hinged on the left edge
+        /// </summary>
+        [Description("mudExDoor{InOut}")] Door,
+
+        /// <summary>
+        /// Stretches in horizontally and springs back like elastic
+        /// </summary>
+        [Description("mudExElastic{InOut}")] Elastic,
+
+        /// <summary>
+        /// Opens from the middle like a curtain. Clips instead of moving, so it combines with every movement
+        /// </summary>
+        [Description("mudExCurtain{InOut}")] Curtain,
+
+        /// <summary>
+        /// Reveals in a growing circle from the center. Clips instead of moving, so it combines with every movement
+        /// </summary>
+        [Description("mudExCircleReveal{InOut}")] CircleReveal,
+
+        /// <summary>
+        /// Flickers on like a neon tube
+        /// </summary>
+        [Description("mudExFlicker{InOut}")] Flicker,
+
+        /// <summary>
+        /// Wipes in from top to bottom. Clips instead of moving, so it combines with every movement
+        /// </summary>
+        [Description("mudExWipe{InOut}")] Wipe,
+
+        /// <summary>
+        /// Reveals in a growing diamond from the center. Clips instead of moving, so it combines with every movement
+        /// </summary>
+        [Description("mudExDiamond{InOut}")] Diamond,
+
+        /// <summary>
+        /// Rushes in from the side, skewed and blurred, and snaps upright
+        /// </summary>
+        [Description("mudExWhoosh{InOut}")] Whoosh,
+
+        /// <summary>
+        /// Pops up from nothing with a springy overshoot
+        /// </summary>
+        [Description("mudExPop{InOut}")] Pop,
+
+        /// <summary>
+        /// Swings down like a sign hung on its top edge
+        /// </summary>
+        [Description("mudExHang{InOut}")] Hang,
+
     }
 
 

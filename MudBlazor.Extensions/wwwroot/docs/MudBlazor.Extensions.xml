@@ -24527,6 +24527,24 @@
             Creates the style with animation styles included.
             </summary>
         </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExAnimationEdit.Value">
+            <summary>The animation steps to edit.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExAnimationEdit.ValueChanged">
+            <summary>Raised with a new array after every change.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExAnimationEdit.Label">
+            <summary>Label above the steps.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExAnimationEdit.DefaultDuration">
+            <summary>The duration a step without its own duration takes. Only used for the timeline and the preview.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExAnimationEdit.Position">
+            <summary>The dialog position the preview takes its directions from.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExAnimationEdit.ReadOnly">
+            <summary>Shows the steps without the controls that change them.</summary>
+        </member>
         <member name="P:MudBlazor.Extensions.Components.MudExIconButton.ServiceProvider">
             <summary>
             Gets or sets the <see cref="T:System.IServiceProvider"/> to be used for dependency injection.
@@ -30902,6 +30920,11 @@
         <member name="M:MudBlazor.Extensions.Helper.MudExCss.GetAnimationCssStyle(MudBlazor.Extensions.Options.AnimationType[],System.TimeSpan,System.Nullable{MudBlazor.Extensions.Options.AnimationDirection},MudBlazor.Extensions.Options.AnimationTimingFunction,System.Nullable{MudBlazor.DialogPosition},MudBlazor.Extensions.Options.AnimationIteration)">
             <summary>
             Returns an applicable style string as animation for given animations options
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Helper.MudExCss.GetAnimationCssStyle(System.Collections.Generic.IEnumerable{MudBlazor.Extensions.Options.AnimationStep},System.TimeSpan,System.Nullable{MudBlazor.Extensions.Options.AnimationDirection},MudBlazor.Extensions.Options.AnimationTimingFunction,System.Nullable{MudBlazor.DialogPosition},MudBlazor.Extensions.Options.AnimationIteration)">
+            <summary>
+            Returns an applicable style string as animation for the given steps. A step without its own duration or timing function uses the given ones.
             </summary>
         </member>
         <member name="M:MudBlazor.Extensions.Helper.MudExCss.Get(MudBlazor.Extensions.Helper.MudExCss.Classes,MudBlazor.Extensions.Helper.MudExCss.Classes[])">
@@ -45072,6 +45095,47 @@
             </summary>
             <returns>A string that represents the current timing function.</returns>
         </member>
+        <member name="T:MudBlazor.Extensions.Options.AnimationStep">
+            <summary>
+            One animation on the timeline of a dialog: what plays, when it starts and how long it takes.
+            Steps that overlap in time are combined, so a slide and a zoom can run at once.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Options.AnimationStep.#ctor">
+            <summary>
+            Creates an empty step.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Options.AnimationStep.#ctor(MudBlazor.Extensions.Options.AnimationType,System.Nullable{System.TimeSpan},System.TimeSpan,MudBlazor.Extensions.Options.AnimationTimingFunction)">
+            <summary>
+            Creates a step for <paramref name="type"/>.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Options.AnimationStep.Type">
+            <summary>
+            The animation to play.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Options.AnimationStep.Duration">
+            <summary>
+            How long the step takes. Null uses the duration of the dialog options.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Options.AnimationStep.Delay">
+            <summary>
+            The time to wait before the step starts.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Options.AnimationStep.TimingFunction">
+            <summary>
+            The easing of the step. Null uses the timing function of the dialog options.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Options.AnimationStep.op_Implicit(MudBlazor.Extensions.Options.AnimationType)~MudBlazor.Extensions.Options.AnimationStep">
+            <summary>
+            A step that plays <paramref name="type"/> with the defaults of the dialog options.
+            </summary>
+        </member>
         <member name="T:MudBlazor.Extensions.Options.AnimationTimingFunction">
             <summary>
             Represents the animation timing function.
@@ -45285,6 +45349,81 @@
         <member name="F:MudBlazor.Extensions.Options.AnimationType.FlipY">
             <summary>
             Flip in Y axis animation
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Blur">
+            <summary>
+            Comes into focus out of a blur
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Unfold">
+            <summary>
+            Opens as a thin line that widens and then unfolds to full height
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Swirl">
+            <summary>
+            Spins in while growing
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Drop">
+            <summary>
+            Falls from above, tilted, and settles with a squash
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Glitch">
+            <summary>
+            Digital glitch: skewed, sliced flicker that snaps into place
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Door">
+            <summary>
+            Swings open like a door hinged on the left edge
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Elastic">
+            <summary>
+            Stretches in horizontally and springs back like elastic
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Curtain">
+            <summary>
+            Opens from the middle like a curtain. Clips instead of moving, so it combines with every movement
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.CircleReveal">
+            <summary>
+            Reveals in a growing circle from the center. Clips instead of moving, so it combines with every movement
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Flicker">
+            <summary>
+            Flickers on like a neon tube
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Wipe">
+            <summary>
+            Wipes in from top to bottom. Clips instead of moving, so it combines with every movement
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Diamond">
+            <summary>
+            Reveals in a growing diamond from the center. Clips instead of moving, so it combines with every movement
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Whoosh">
+            <summary>
+            Rushes in from the side, skewed and blurred, and snaps upright
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Pop">
+            <summary>
+            Pops up from nothing with a springy overshoot
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Options.AnimationType.Hang">
+            <summary>
+            Swings down like a sign hung on its top edge
             </summary>
         </member>
         <member name="T:MudBlazor.Extensions.Options.AnimationDirection">
@@ -45513,6 +45652,17 @@
         <member name="P:MudBlazor.Extensions.Options.DialogOptionsEx.Animations">
             <summary>
             An array of animation type values indicating the set of animation effects of the dialog box.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Options.DialogOptionsEx.AnimationSteps">
+            <summary>
+            The animation timeline of the dialog box: each step has its own start, duration and easing, and steps that overlap are combined.
+            Setting <see cref="P:MudBlazor.Extensions.Options.DialogOptionsEx.Animations"/> replaces it with steps that all use the defaults.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Options.DialogOptionsEx.AnimationTotalDurationInMs">
+            <summary>
+            The time in milliseconds until the last animation step has finished.
             </summary>
         </member>
         <member name="P:MudBlazor.Extensions.Options.DialogOptionsEx.AnimationTimingFunction">

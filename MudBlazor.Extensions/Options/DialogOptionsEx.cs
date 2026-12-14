@@ -239,7 +239,25 @@ namespace MudBlazor.Extensions.Options
         /// <summary>
         /// An array of animation type values indicating the set of animation effects of the dialog box.
         /// </summary>
-        public AnimationType[] Animations { get; set; } = { AnimationType.Default };
+        public AnimationType[] Animations
+        {
+            get => AnimationSteps?.Select(s => s.Type).ToArray();
+            set => AnimationSteps = value?.Select(t => new AnimationStep(t)).ToArray();
+        }
+
+        /// <summary>
+        /// The animation timeline of the dialog box: each step has its own start, duration and easing, and steps that overlap are combined.
+        /// Setting <see cref="Animations"/> replaces it with steps that all use the defaults.
+        /// </summary>
+        // Declared after Animations on purpose: serializers write in declaration order, so on import the detailed steps win over the plain type list.
+        public AnimationStep[] AnimationSteps { get; set; } = { new(AnimationType.Default) };
+
+        /// <summary>
+        /// The time in milliseconds until the last animation step has finished.
+        /// </summary>
+        public double AnimationTotalDurationInMs => AnimationSteps?.Any() == true
+            ? AnimationSteps.Max(s => (s.Delay + (s.Duration ?? AnimationDuration)).TotalMilliseconds)
+            : AnimationDurationInMs;
 
         /// <summary>
         /// An animation timing function value indicating the easing function used for the dialog box animation transitions.
@@ -268,8 +286,8 @@ namespace MudBlazor.Extensions.Options
         /// <summary>
         /// A css style string indicating the animation effects of the dialog box.
         /// </summary>
-        public string AnimationStyle => Animations?.Any() == true
-            ? Animations.GetAnimationCssStyle(AnimationDuration, AnimationDirection.In, AnimationTimingFunction,
+        public string AnimationStyle => AnimationSteps?.Any() == true
+            ? AnimationSteps.GetAnimationCssStyle(AnimationDuration, AnimationDirection.In, AnimationTimingFunction,
                 Position)
             : string.Empty;
       

@@ -1,4 +1,5 @@
-﻿using MudBlazor.Extensions.Components.ObjectEdit;
+﻿using MudBlazor.Extensions.Components;
+using MudBlazor.Extensions.Components.ObjectEdit;
 using MudBlazor.Extensions.Components.ObjectEdit.Options;
 using Nextended.Core.Extensions;
 
@@ -14,10 +15,10 @@ public partial class DialogOptionsEx
     {
         meta.Properties(o => o.AnimationDuration, o => o.Buttons, o => o.AnimationTimingFunction, o => o.Animation,
             o => o.AnimationStyle, o => o.JsRuntime, o => o.CursorPositionOriginName,
-            o => o.AnimationStyle).Ignore();
-        meta.Properties(
-            o => o.Animations
-        ).WrapInMudItem(i => i.xs = 12);
+            o => o.AnimationStyle, o => o.Animations, o => o.AnimationTotalDurationInMs).Ignore();
+        meta.Property(o => o.AnimationSteps)
+            .RenderWith<DialogOptionsEx, MudExAnimationEdit, AnimationStep[]>(e => e.Value, e => e.Label = "Animations")
+            .WrapInMudItem(i => i.xs = 12);
         meta.Property(o => o.BackgroundClass).Ignore();
         meta.Properties(o => o.MaxWidth, o => o.MaxHeight).WithOrder(0).WithGroup("Options");
         meta.Properties(o => o.DragMode, o => o.Position, o => o.AnimationDurationInMs).WithOrder(1)

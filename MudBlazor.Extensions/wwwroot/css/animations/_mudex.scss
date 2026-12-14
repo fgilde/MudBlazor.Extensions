@@ -1,0 +1,182 @@
+/* MudEx own animations. Plain CSS on purpose: the same text is appended to mudBlazorExtensions.css. */
+
+@keyframes mudExBlurIn {
+    from { opacity: 0; filter: blur(24px); transform: scale(1.08); }
+    to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+@keyframes mudExBlurOut {
+    from { opacity: 1; filter: blur(0); transform: scale(1); }
+    to { opacity: 0; filter: blur(24px); transform: scale(1.08); }
+}
+
+@keyframes mudExUnfoldIn {
+    0% { transform: scaleX(0) scaleY(0.005); }
+    50% { transform: scaleX(1) scaleY(0.005); }
+    100% { transform: scaleX(1) scaleY(1); }
+}
+@keyframes mudExUnfoldOut {
+    0% { transform: scaleX(1) scaleY(1); }
+    50% { transform: scaleX(1) scaleY(0.005); }
+    100% { transform: scaleX(0) scaleY(0.005); }
+}
+
+@keyframes mudExSwirlIn {
+    from { opacity: 0; transform: rotate(-540deg) scale(0); }
+    to { opacity: 1; transform: rotate(0) scale(1); }
+}
+@keyframes mudExSwirlOut {
+    from { opacity: 1; transform: rotate(0) scale(1); }
+    to { opacity: 0; transform: rotate(540deg) scale(0); }
+}
+
+@keyframes mudExDropIn {
+    0% { opacity: 0; transform: translateY(-110vh) rotate(-8deg); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+    60% { opacity: 1; transform: translateY(0) rotate(0) scale(1.04, 0.92); transform-origin: bottom center; }
+    78% { transform: translateY(-18px) scale(0.98, 1.03); transform-origin: bottom center; }
+    100% { opacity: 1; transform: translateY(0) scale(1); transform-origin: bottom center; }
+}
+@keyframes mudExDropOut {
+    0% { opacity: 1; transform: translateY(0) rotate(0); }
+    20% { transform: translateY(-18px) rotate(0); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+    100% { opacity: 0; transform: translateY(110vh) rotate(8deg); }
+}
+
+@keyframes mudExGlitchIn {
+    0% { opacity: 0; transform: translateX(-30px) skewX(30deg); clip-path: inset(40% 0 40% 0); filter: hue-rotate(90deg); }
+    15% { opacity: 1; transform: translateX(22px) skewX(-22deg); clip-path: inset(10% 0 60% 0); }
+    30% { transform: translateX(-14px) skewX(14deg); clip-path: inset(65% 0 5% 0); filter: hue-rotate(-60deg); }
+    45% { transform: translateX(9px) skewX(-8deg); clip-path: inset(25% 0 30% 0); }
+    60% { transform: translateX(-5px) skewX(4deg); clip-path: inset(0 0 55% 0); filter: hue-rotate(30deg); }
+    80% { transform: translateX(2px) skewX(-1deg); clip-path: inset(0 0 0 0); }
+    100% { opacity: 1; transform: translateX(0) skewX(0); clip-path: inset(0 0 0 0); filter: hue-rotate(0); }
+}
+@keyframes mudExGlitchOut {
+    0% { opacity: 1; transform: translateX(0) skewX(0); clip-path: inset(0 0 0 0); filter: hue-rotate(0); }
+    20% { transform: translateX(2px) skewX(-1deg); clip-path: inset(0 0 0 0); }
+    40% { transform: translateX(-5px) skewX(4deg); clip-path: inset(0 0 55% 0); filter: hue-rotate(30deg); }
+    55% { transform: translateX(9px) skewX(-8deg); clip-path: inset(25% 0 30% 0); }
+    70% { transform: translateX(-14px) skewX(14deg); clip-path: inset(65% 0 5% 0); filter: hue-rotate(-60deg); }
+    85% { opacity: 1; transform: translateX(22px) skewX(-22deg); clip-path: inset(10% 0 60% 0); }
+    100% { opacity: 0; transform: translateX(-30px) skewX(30deg); clip-path: inset(40% 0 40% 0); filter: hue-rotate(90deg); }
+}
+
+@keyframes mudExDoorIn {
+    from { opacity: 0; transform: perspective(1600px) rotateY(-95deg); transform-origin: left center; }
+    70% { opacity: 1; transform: perspective(1600px) rotateY(8deg); transform-origin: left center; }
+    to { opacity: 1; transform: perspective(1600px) rotateY(0); transform-origin: left center; }
+}
+@keyframes mudExDoorOut {
+    from { opacity: 1; transform: perspective(1600px) rotateY(0); transform-origin: left center; }
+    30% { opacity: 1; transform: perspective(1600px) rotateY(8deg); transform-origin: left center; }
+    to { opacity: 0; transform: perspective(1600px) rotateY(-95deg); transform-origin: left center; }
+}
+
+@keyframes mudExElasticIn {
+    0% { opacity: 0; transform: scaleX(0); }
+    40% { opacity: 1; transform: scaleX(1.25); }
+    60% { transform: scaleX(0.9); }
+    80% { transform: scaleX(1.05); }
+    100% { opacity: 1; transform: scaleX(1); }
+}
+@keyframes mudExElasticOut {
+    0% { opacity: 1; transform: scaleX(1); }
+    20% { transform: scaleX(1.05); }
+    40% { transform: scaleX(0.9); }
+    60% { opacity: 1; transform: scaleX(1.25); }
+    100% { opacity: 0; transform: scaleX(0); }
+}
+
+@keyframes mudExCurtainIn {
+    from { clip-path: inset(0 50% 0 50%); }
+    to { clip-path: inset(0 0 0 0); }
+}
+@keyframes mudExCurtainOut {
+    from { clip-path: inset(0 0 0 0); }
+    to { clip-path: inset(0 50% 0 50%); }
+}
+
+@keyframes mudExCircleRevealIn {
+    from { clip-path: circle(0% at 50% 50%); }
+    to { clip-path: circle(75% at 50% 50%); }
+}
+@keyframes mudExCircleRevealOut {
+    from { clip-path: circle(75% at 50% 50%); }
+    to { clip-path: circle(0% at 50% 50%); }
+}
+
+@keyframes mudExFlickerIn {
+    0% { opacity: 0; }
+    10% { opacity: 0.6; }
+    15% { opacity: 0.1; }
+    30% { opacity: 0.8; }
+    38% { opacity: 0.2; }
+    55% { opacity: 1; }
+    62% { opacity: 0.4; }
+    75%, 100% { opacity: 1; }
+}
+@keyframes mudExFlickerOut {
+    0%, 25% { opacity: 1; }
+    38% { opacity: 0.4; }
+    45% { opacity: 1; }
+    62% { opacity: 0.2; }
+    70% { opacity: 0.8; }
+    85% { opacity: 0.1; }
+    90% { opacity: 0.6; }
+    100% { opacity: 0; }
+}
+
+@keyframes mudExWipeIn {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+@keyframes mudExWipeOut {
+    from { clip-path: inset(0 0 0 0); }
+    to { clip-path: inset(100% 0 0 0); }
+}
+
+@keyframes mudExDiamondIn {
+    from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+    to { clip-path: polygon(50% -50%, 150% 50%, 50% 150%, -50% 50%); }
+}
+@keyframes mudExDiamondOut {
+    from { clip-path: polygon(50% -50%, 150% 50%, 50% 150%, -50% 50%); }
+    to { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+}
+
+@keyframes mudExWhooshIn {
+    0% { opacity: 0; transform: translateX(-70vw) skewX(35deg); filter: blur(6px); }
+    60% { opacity: 1; transform: translateX(14px) skewX(-10deg); filter: blur(0); }
+    80% { transform: translateX(-4px) skewX(4deg); }
+    100% { opacity: 1; transform: translateX(0) skewX(0); filter: blur(0); }
+}
+@keyframes mudExWhooshOut {
+    0% { opacity: 1; transform: translateX(0) skewX(0); filter: blur(0); }
+    25% { transform: translateX(-14px) skewX(10deg); }
+    100% { opacity: 0; transform: translateX(70vw) skewX(-35deg); filter: blur(6px); }
+}
+
+@keyframes mudExPopIn {
+    0% { opacity: 0; transform: scale(0); }
+    45% { opacity: 1; transform: scale(1.15); }
+    65% { transform: scale(0.93); }
+    85% { transform: scale(1.03); }
+    100% { opacity: 1; transform: scale(1); }
+}
+@keyframes mudExPopOut {
+    0% { opacity: 1; transform: scale(1); }
+    30% { opacity: 1; transform: scale(1.15); }
+    100% { opacity: 0; transform: scale(0); }
+}
+
+@keyframes mudExHangIn {
+    0% { opacity: 0; transform: perspective(1400px) rotateX(-90deg); transform-origin: top center; }
+    40% { opacity: 1; transform: perspective(1400px) rotateX(25deg); transform-origin: top center; }
+    60% { transform: perspective(1400px) rotateX(-12deg); transform-origin: top center; }
+    80% { transform: perspective(1400px) rotateX(5deg); transform-origin: top center; }
+    100% { opacity: 1; transform: perspective(1400px) rotateX(0); transform-origin: top center; }
+}
+@keyframes mudExHangOut {
+    0% { opacity: 1; transform: perspective(1400px) rotateX(0); transform-origin: top center; }
+    30% { opacity: 1; transform: perspective(1400px) rotateX(15deg); transform-origin: top center; }
+    100% { opacity: 0; transform: perspective(1400px) rotateX(-90deg); transform-origin: top center; }
+}

@@ -4,6 +4,8 @@
             super.handle(dialog);
             setTimeout(() => {
                 dialog.classList.remove('mud-ex-dialog-initial');
+                // The animations exist from here on (the dialog was display none before), combine them before the first frame shows.
+                MudExDialogAnimationHandler.composeAnimations(dialog);
             }, 50);
             dialog.__extended = true;
             dialog.setAttribute('data-mud-extended', true);

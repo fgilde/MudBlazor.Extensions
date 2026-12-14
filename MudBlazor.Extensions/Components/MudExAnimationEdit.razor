@@ -1,0 +1,123 @@
+@using System.Globalization
+@using MudBlazor.Extensions.Helper
+@using MudBlazor.Extensions.Options
+@inject Microsoft.JSInterop.IJSRuntime Js
+
+<div class="mud-ex-animation-edit" style="display:flex;flex-direction:column;gap:8px;">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <MudText Typo="Typo.subtitle2">@Label</MudText>
+    }
+    @for (var i = 0; i < Steps.Length; i++)
+    {
+        var index = i;
+        var step = Steps[i];
+        var duration = (step.Duration ?? DefaultDuration).TotalMilliseconds;
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <div style="flex:2 1 160px;min-width:0;">
+            <MudSelect T="AnimationType" Label="Animation" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly"
+                       Value="@step.Type" ValueChanged="@(v => Change(index, step with { Type = v }))">
+                @foreach (var type in Enum.GetValues<AnimationType>())
+                {
+                    <MudSelectItem Value="@type">@type</MudSelectItem>
+                }
+            </MudSelect>
+            </div>
+            <div style="flex:1 1 110px;min-width:0;">
+            <MudNumericField T="double?" Label="Duration (ms)" Placeholder="@DefaultDuration.TotalMilliseconds.ToString(CultureInfo.InvariantCulture)" Min="0" Step="50" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly"
+                             Value="@(step.Duration?.TotalMilliseconds)" ValueChanged="@(v => Change(index, step with { Duration = v == null ? null : TimeSpan.FromMilliseconds(v.Value) }))" />
+            </div>
+            <div style="flex:1 1 110px;min-width:0;">
+            <MudNumericField T="double" Label="Start after (ms)" Min="0" Step="50" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly"
+                             Value="@step.Delay.TotalMilliseconds" ValueChanged="@(v => Change(index, step with { Delay = TimeSpan.FromMilliseconds(v) }))" />
+            </div>
+            <div style="flex:1 1 130px;min-width:0;">
+            <MudSelect T="string" Label="Easing" Clearable="true" Placeholder="Default" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly"
+                       Value="@step.TimingFunction?.ToString()" ValueChanged="@(v => Change(index, step with { TimingFunction = string.IsNullOrEmpty(v) ? null : new AnimationTimingFunction(v) }))">
+                @foreach (var easing in Easings)
+                {
+                    <MudSelectItem Value="@easing.Value">@easing.Key</MudSelectItem>
+                }
+            </MudSelect>
+            </div>
+            @if (!ReadOnly)
+            {
+                <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="@(index == 0)" OnClick="@(() => Move(index, -1))" aria-label="Move up" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => Remove(index))" aria-label="Remove" />
+            }
+            @* Timeline: where on the whole run this step sits *@
+            <div style="flex:1 1 100%;height:6px;border-radius:3px;background:var(--mud-palette-action-disabled-background);position:relative;" title="@($"{step.Delay.TotalMilliseconds} ms - {step.Delay.TotalMilliseconds + duration} ms")">
+                <div style="@($"position:absolute;top:0;bottom:0;border-radius:3px;background:var(--mud-palette-primary);left:{Percent(step.Delay.TotalMilliseconds)};width:{Percent(duration)};")"></div>
+            </div>
+        </div>
+    }
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        @if (!ReadOnly)
+        {
+            <MudButton StartIcon="@Icons.Material.Filled.Add" Size="Size.Small" Variant="Variant.Outlined" OnClick="@Add">Add step</MudButton>
+        }
+        <MudButton StartIcon="@Icons.Material.Filled.PlayArrow" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" OnClick="@Preview">Preview</MudButton>
+        <MudText Typo="Typo.caption">@($"{Total} ms")</MudText>
+        <div style="flex:1;display:flex;justify-content:center;overflow:hidden;padding:12px;">
+            <div @ref="_preview" style="width:120px;height:64px;border-radius:6px;background:var(--mud-palette-primary);color:var(--mud-palette-primary-text);display:flex;align-items:center;justify-content:center;box-shadow:var(--mud-elevation-6);">Dialog</div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _preview;
+
+    private static readonly KeyValuePair<string, string>[] Easings =
+    {
+        new("Ease", "ease"), new("Ease in", "ease-in"), new("Ease out", "ease-out"), new("Ease in out", "ease-in-out"), new("Linear", "linear"),
+        new("Overshoot", "cubic-bezier(0.34, 1.56, 0.64, 1)"), new("Anticipate", "cubic-bezier(0.36, 0, 0.66, -0.56)"),
+        new("Expo out", "cubic-bezier(0.16, 1, 0.3, 1)"), new("Expo in out", "cubic-bezier(0.87, 0, 0.13, 1)"), new("Steps", "steps(6, end)")
+    };
+
+    /// <summary>The animation steps to edit.</summary>
+    [Parameter] public AnimationStep[] Value { get; set; }
+
+    /// <summary>Raised with a new array after every change.</summary>
+    [Parameter] public EventCallback<AnimationStep[]> ValueChanged { get; set; }
+
+    /// <summary>Label above the steps.</summary>
+    [Parameter] public string Label { get; set; }
+
+    /// <summary>The duration a step without its own duration takes. Only used for the timeline and the preview.</summary>
+    [Parameter] public TimeSpan DefaultDuration { get; set; } = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>The dialog position the preview takes its directions from.</summary>
+    [Parameter] public DialogPosition? Position { get; set; }
+
+    /// <summary>Shows the steps without the controls that change them.</summary>
+    [Parameter] public bool ReadOnly { get; set; }
+
+    private AnimationStep[] Steps => Value ?? Array.Empty<AnimationStep>();
+    private double Total => Steps.Length == 0 ? 0 : Steps.Max(s => (s.Delay + (s.Duration ?? DefaultDuration)).TotalMilliseconds);
+    private string Percent(double ms) => (Total <= 0 ? 0 : ms / Total * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+
+    private Task Set(IEnumerable<AnimationStep> steps) => ValueChanged.InvokeAsync(Value = steps.ToArray());
+    private Task Change(int index, AnimationStep step) => Set(Steps.Select((s, i) => i == index ? step : s));
+    private Task Remove(int index) => Set(Steps.Where((_, i) => i != index));
+    // A new step starts where the timeline ends: the common case is "and then...", overlapping is one edit away.
+    private Task Add() => Set(Steps.Append(new AnimationStep(AnimationType.Fade, delay: TimeSpan.FromMilliseconds(Total))));
+
+    private Task Move(int index, int by)
+    {
+        var list = Steps.ToList();
+        (list[index], list[index + by]) = (list[index + by], list[index]);
+        return Set(list);
+    }
+
+    private async Task Preview()
+    {
+        try
+        {
+            await Microsoft.JSInterop.JSRuntimeExtensions.InvokeVoidAsync(Js, "MudExDialogAnimationHandler.play", _preview, Steps.GetAnimationCssStyle(DefaultDuration, AnimationDirection.In, null, Position));
+        }
+        catch (Microsoft.JSInterop.JSException)
+        {
+            // The MudEx script is not loaded yet (no dialog was shown so far): there is nothing to preview with.
+        }
+    }
+}

@@ -64,7 +64,7 @@ namespace MudBlazor.Extensions.Helper
                 JsPath("/MudBlazor.Markdown.min.js", "MudBlazor.Markdown"),
                 JsPath("/MudBlazor.Markdown.min.css", "MudBlazor.Markdown")
             );
-            await runtime.WaitForNamespaceAsync("highlightCodeElement", TimeSpan.FromSeconds(2), TimeSpan.FromMilliseconds(200) );
+            await runtime.WaitForNamespaceAsync("MudBlazorMarkdown", TimeSpan.FromSeconds(2), TimeSpan.FromMilliseconds(200) );
             await Task.Delay(200);
         }
 

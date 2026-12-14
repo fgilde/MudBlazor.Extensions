@@ -73,7 +73,7 @@
             "./_content/MudBlazor.Markdown/MudBlazor.Markdown.min.js",
             "./_content/MudBlazor.Markdown/MudBlazor.Markdown.min.css"
             );
-        await JsRuntime.WaitForNamespaceAsync("highlightCodeElement", TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(300));
+        await JsRuntime.WaitForNamespaceAsync("MudBlazorMarkdown", TimeSpan.FromSeconds(5), TimeSpan.FromMilliseconds(300));
         _initialized = true;
         await base.OnInitializedAsync();
     }
