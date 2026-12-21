@@ -4281,6 +4281,38 @@
             Gets or sets a value indicating whether to sandbox iframes.
             </summary>
         </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExFileAction">
+            <summary>
+            An extra entry in the menu of <see cref="T:MudBlazor.Extensions.Components.MudExFileDisplay"/>, e.g. "Open in another app" for some content types.
+            Pass actions to <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileActions"/> for one display, or register them in DI
+            (<c>services.AddScoped(sp => new MudExFileAction { ... })</c>) to show them in every file display of the app.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileAction.Label">
+            <summary>
+            Text of the menu entry
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileAction.Icon">
+            <summary>
+            Icon of the menu entry
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileAction.Condition">
+            <summary>
+            Decides whether the action is shown for a file. Null shows it for every file.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileAction.OnClick">
+            <summary>
+            Called when the entry is clicked. <see cref="P:MudBlazor.Extensions.Components.IMudExFileDisplayInfos.Url"/> is set, also for files shown from a stream.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileAction.ForContentTypes(System.String[])">
+            <summary>
+            A <see cref="P:MudBlazor.Extensions.Components.MudExFileAction.Condition"/> that matches content types, wildcards allowed (e.g. "application/pdf", "image/*")
+            </summary>
+        </member>
         <member name="T:MudBlazor.Extensions.Components.StreamUrlHandling">
             <summary>
             Determines how to handle the stream url creation
@@ -4452,6 +4484,11 @@
         <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowOpenInNewTab">
             <summary>
             Set to true to allow user to open url in new tab
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileActions">
+            <summary>
+            Extra menu entries for this display. Actions registered in DI as <see cref="T:MudBlazor.Extensions.Components.MudExFileAction"/> are shown in every display in addition.
             </summary>
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileName">

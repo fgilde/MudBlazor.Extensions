@@ -275,6 +275,13 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
     public bool AllowOpenInNewTab { get; set; } = true;
 
     /// <summary>
+    /// Extra menu entries for this display. Actions registered in DI as <see cref="MudExFileAction"/> are shown in every display in addition.
+    /// </summary>
+    [Parameter]
+    [SafeCategory("Behavior")]
+    public IEnumerable<MudExFileAction> FileActions { get; set; }
+
+    /// <summary>
     /// Filename
     /// </summary>
     [Parameter]
@@ -919,6 +926,22 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
     {
         await EnsureUrlAsync(true);
         return Url;
+    }
+
+    private IEnumerable<MudExFileAction> VisibleFileActions()
+        => (FileActions ?? []).Concat(GetServices<MudExFileAction>() ?? []).Where(a => a.IsVisibleFor(this));
+
+    private async Task RunFileActionAsync(MudExFileAction action)
+    {
+        try
+        {
+            await EnsureUrlAsync(true);
+            await action.OnClick(this);
+        }
+        catch (Exception e)
+        {
+            ShowError(e.Message);
+        }
     }
 
     private async Task CopyUrl(MouseEventArgs arg) => await JsApiService.CopyToClipboardAsync(await GetUrlAsync());
