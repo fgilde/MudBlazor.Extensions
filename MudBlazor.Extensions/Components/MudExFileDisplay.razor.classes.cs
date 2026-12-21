@@ -253,6 +253,42 @@ public sealed class MudExFileDisplayContentErrorResult : IMudExFileDisplayInfos
 }
 
 /// <summary>
+/// An extra entry in the menu of <see cref="MudExFileDisplay"/>, e.g. "Open in another app" for some content types.
+/// Pass actions to <see cref="MudExFileDisplay.FileActions"/> for one display, or register them in DI
+/// (<c>services.AddScoped(sp => new MudExFileAction { ... })</c>) to show them in every file display of the app.
+/// </summary>
+public class MudExFileAction
+{
+    /// <summary>
+    /// Text of the menu entry
+    /// </summary>
+    public string Label { get; set; }
+
+    /// <summary>
+    /// Icon of the menu entry
+    /// </summary>
+    public string Icon { get; set; }
+
+    /// <summary>
+    /// Decides whether the action is shown for a file. Null shows it for every file.
+    /// </summary>
+    public Func<IMudExFileDisplayInfos, bool> Condition { get; set; }
+
+    /// <summary>
+    /// Called when the entry is clicked. <see cref="IMudExFileDisplayInfos.Url"/> is set, also for files shown from a stream.
+    /// </summary>
+    public Func<IMudExFileDisplayInfos, Task> OnClick { get; set; }
+
+    /// <summary>
+    /// A <see cref="Condition"/> that matches content types, wildcards allowed (e.g. "application/pdf", "image/*")
+    /// </summary>
+    public static Func<IMudExFileDisplayInfos, bool> ForContentTypes(params string[] contentTypes)
+        => file => !string.IsNullOrEmpty(file?.ContentType) && MimeType.Matches(file.ContentType, contentTypes);
+
+    internal bool IsVisibleFor(IMudExFileDisplayInfos file) => OnClick != null && (Condition == null || Condition(file));
+}
+
+/// <summary>
 /// Determines how to handle the stream url creation
 /// </summary>
 public enum StreamUrlHandling

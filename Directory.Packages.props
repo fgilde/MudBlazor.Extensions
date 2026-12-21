@@ -39,8 +39,8 @@
     <PackageVersion Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Localization" Version="10.0.16" />
     <PackageVersion Include="System.Net.Http.Json" Version="10.0.16" />
-    <!-- pinned: MsgReader pulls 10.0.12, which carries GHSA-846f-f764-76mx -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <!-- pinned: MsgReader pulls 10.0.12, which carries GHSA-846f-f764-76mx; MsgReader 6.2.2 needs 11.0.1 or later -->
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageVersion Include="System.Runtime.Loader" Version="4.3.0" />
 
     <!-- Roslyn (for the Try compiler) -->

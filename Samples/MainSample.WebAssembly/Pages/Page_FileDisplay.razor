@@ -4,6 +4,7 @@
 @using MudBlazor.Extensions.Options
 @using MudBlazor.Extensions.Core.Enums
 @inject SampleDataService sampleDataService
+@inject ISnackbar Snackbar
 
 @attribute [DemoUpdated(IsPlaygroundDemo = true, Group = "File Handling", Name = "File Display", Order = 0, Documentation = "MudExFileDisplay shows any file from a url or a stream. It picks a viewer from the content type, falls back to the browser, and uses your own viewers for types it does not know.", Icon = Icons.Material.Outlined.FolderZip, ForComponentTypes = new[] { typeof(MudExFileDisplay) })]
 
@@ -136,6 +137,7 @@
                                           ShowFileMeta="@_showMeta"
                                           FileMetaPlacement="MudExFileMetaPlacement.Right"
                                           ColorizeIcons="true"
+                                          FileActions="@_fileActions"
                                           Dense="true"
                                           FileName="@SampleFile.Name" Url="@SampleFile.Url" ContentType="@SampleFile.ContentType"></MudExFileDisplay>
                     </div>
@@ -198,6 +200,22 @@
     };
 
     private List<SampleFile> _samples = new();
+
+    // An extra menu entry for PDFs only. Register a MudExFileAction in DI instead to get it in every file display of the app.
+    private MudExFileAction[] _fileActions => new[]
+    {
+        new MudExFileAction
+        {
+            Label = L["Send to another app"],
+            Icon = Icons.Material.Filled.Send,
+            Condition = MudExFileAction.ForContentTypes("application/pdf"),
+            OnClick = file =>
+            {
+                Snackbar.Add(L["{0} would go to another app now: {1}", file.FileName, file.Url], Severity.Info);
+                return Task.CompletedTask;
+            }
+        }
+    };
     private bool _showMeta;
     private string _filter;
 
