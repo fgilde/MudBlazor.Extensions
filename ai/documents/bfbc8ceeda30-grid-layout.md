@@ -239,6 +239,6 @@ Enhanced divider component with additional styling options.
 
 ## See Also
 
-- [Other Components](https://github.com/fgilde/MudBlazor.Extensions/blob/0c95f439c61a3a40ebb75a696289a1ec91bf8f59/docs/components/other-components.md)
-- [CSS Builder](https://github.com/fgilde/MudBlazor.Extensions/blob/0c95f439c61a3a40ebb75a696289a1ec91bf8f59/docs/utilities/css-builder.md)
-- [Size Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/0c95f439c61a3a40ebb75a696289a1ec91bf8f59/docs/utilities/size-utils.md)
+- [Other Components](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/components/other-components.md)
+- [CSS Builder](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/utilities/css-builder.md)
+- [Size Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/utilities/size-utils.md)

@@ -379,6 +379,6 @@ Validation wrapper component for custom validation logic.
 
 ## See Also
 
-- [Picker Components](https://github.com/fgilde/MudBlazor.Extensions/blob/0c95f439c61a3a40ebb75a696289a1ec91bf8f59/docs/components/pickers.md)
-- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/0c95f439c61a3a40ebb75a696289a1ec91bf8f59/docs/components/object-edit.md)
-- [Other Components](https://github.com/fgilde/MudBlazor.Extensions/blob/0c95f439c61a3a40ebb75a696289a1ec91bf8f59/docs/components/other-components.md)
+- [Picker Components](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/components/pickers.md)
+- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/components/object-edit.md)
+- [Other Components](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/components/other-components.md)

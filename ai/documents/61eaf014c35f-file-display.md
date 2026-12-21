@@ -167,6 +167,46 @@ await dialogService.ShowEx<MudExFileDisplayDialog>(title, parameters, optionsEx)
 | `ContentStream` | `Stream` | - | Stream containing file data |
 | `AllowDownload` | `bool` | `true` | Allow file download |
 | `ForceNativeRender` | `bool` | `false` | Force native rendering |
+| `FileActions` | `IEnumerable<MudExFileAction>` | - | Extra menu entries for this display (see [File actions](#file-actions)) |
+
+## File actions
+
+A `MudExFileAction` adds an entry to the file menu: `Label`, `Icon`, `OnClick` (gets the file as
+`IMudExFileDisplayInfos`; `Url` is set, also for files shown from a stream) and an optional `Condition` that decides
+for which files it is shown (`null` = every file). `MudExFileAction.ForContentTypes("application/pdf", "image/*")`
+builds a condition from content types. If `OnClick` throws, the display shows the message as error.
+
+For one display:
+
+```razor
+<MudExFileDisplay Url="@url" FileName="report.pdf" ContentType="application/pdf"
+                  FileActions="@(new[] { new MudExFileAction {
+                      Label = "Send to the PDF tools",
+                      Icon = Icons.Material.Filled.PictureAsPdf,
+                      Condition = MudExFileAction.ForContentTypes("application/pdf"),
+                      OnClick = file => Tools.OpenAsync(file.Url, file.FileName) } })" />
+```
+
+For every file display of the app (also the ones inside `MudExFileDisplayDialog`, `MudExFileDisplayZip`,
+`MudExFileManager` and other components that use `MudExFileDisplay`), register the action in DI. The factory can use
+any service:
+
+```csharp
+builder.Services.AddScoped(sp => new MudExFileAction
+{
+    Label = "Open in PDF tools",
+    Icon = Icons.Material.Filled.PictureAsPdf,
+    Condition = MudExFileAction.ForContentTypes("application/pdf"),
+    OnClick = file =>
+    {
+        var nav = sp.GetRequiredService<NavigationManager>();
+        nav.NavigateTo($"https://pdf-tools.example/?file={Uri.EscapeDataString(file.Url)}", forceLoad: true);
+        return Task.CompletedTask;
+    }
+});
+```
+
+Registered actions are shown after the actions of the `FileActions` parameter.
 
 ## Custom File Display
 
@@ -252,6 +292,6 @@ Experience the component: [File Display Demo](https://www.mudex.org/file-display
 
 ## See Also
 
-- [Upload Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/0c95f439c61a3a40ebb75a696289a1ec91bf8f59/docs/components/upload-edit.md) - File upload component
-- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/0c95f439c61a3a40ebb75a696289a1ec91bf8f59/docs/components/object-edit.md) - Form generation
-- [Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/0c95f439c61a3a40ebb75a696289a1ec91bf8f59/docs/extensions/dialog-extensions.md) - Enhanced dialogs
+- [Upload Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/components/upload-edit.md) - File upload component
+- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/components/object-edit.md) - Form generation
+- [Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/extensions/dialog-extensions.md) - Enhanced dialogs
