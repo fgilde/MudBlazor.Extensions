@@ -7,6 +7,9 @@
 
   <ItemGroup>
     <PackageReference Include="Azure.Identity" />
+    <!-- the Playzor packages bring Nextended.Core 10.1.75 (YamlDotNet 18.1.0, GHSA-r5w3-c3gf-w53h), IdentityModel brings Microsoft.Bcl.Cryptography 10.0.2 (GHSA-jhxf-6qff-p2jg) -->
+    <PackageReference Include="Nextended.Core" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Azure.Storage.Blobs" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" NoWarn="NU1605" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" NoWarn="NU1605" />
