@@ -1,6 +1,6 @@
 # TryMudEx → Playzor — Umsetzungsstand
 
-Ergänzt [2026-07-27-trymudex-codepen-redesign-design.md](https://github.com/fgilde/MudBlazor.Extensions/blob/632d369594ae710e15217c27b58b47d11541ab62/docs/superpowers/specs/2026-07-27-trymudex-codepen-redesign-design.md).
+Ergänzt [2026-07-27-trymudex-codepen-redesign-design.md](https://github.com/fgilde/MudBlazor.Extensions/blob/84038af6101f4280304b8b6888711b8bc86d768d/docs/superpowers/specs/2026-07-27-trymudex-codepen-redesign-design.md).
 Branch `feat/try-adapt`, **nicht gepusht**.
 
 ## Alle vier Phasen umgesetzt
