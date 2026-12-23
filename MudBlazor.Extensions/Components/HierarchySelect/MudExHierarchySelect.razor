@@ -1,0 +1,111 @@
+@typeparam TItem
+@inherits MudExBaseInput<TItem>
+@namespace MudBlazor.Extensions.Components
+
+@* The field shows the chosen item with its path; the panel shows one level with a breadcrumb back up, a row per item
+   (click chooses it, the count button opens its children) and searches every level, each hit with its path. *@
+<CascadingValue Name="Standalone" Value="false" IsFixed="true">
+<div class="@($"mud-ex-hierarchy-select {Class}")" style="@Style" @attributes="UserAttributes">
+    <MudTextField T="string" @ref="_field" Value="@Shown" ReadOnly="true" Label="@FieldLabel" Placeholder="@TryLocalize(Placeholder)"
+                  Variant="@Variant" Margin="@(Dense ? Margin.Dense : Margin)" Disabled="@Disabled" Error="@HasErrors" ErrorText="@GetErrorText()"
+                  HelperText="@TryLocalize(HelperText)" HelperTextOnFocus="@HelperTextOnFocus" FullWidth="@FullWidth" title="@Shown"
+                  Adornment="Adornment.End" AdornmentIcon="@(CanClear ? Icons.Material.Filled.Clear : Icons.Material.Filled.ArrowDropDown)"
+                  AdornmentAriaLabel="@(CanClear ? TryLocalize("Clear") : TryLocalize("Open"))" OnAdornmentClick="AdornmentAsync" OnKeyDown="FieldKeyAsync"
+                  @onclick="OpenAsync" Class="mud-ex-hierarchy-select-field" />
+    <MudOverlay Visible="_open" OnClick="Close" LockScroll="false" />
+    <MudPopover Open="_open" AnchorOrigin="Origin.BottomLeft" TransformOrigin="Origin.TopLeft" RelativeWidth="DropdownWidth.Adaptive" Paper="true" Elevation="8"
+                Class="@($"mud-ex-hierarchy-select-panel {PopoverClass}")" MaxHeight="@(ListMaxHeight + 120)">
+        <div class="mud-ex-hierarchy-select-search">
+            <MudTextField T="string" @ref="_search" Value="@_text" ValueChanged="SearchAsync" Immediate="true" DebounceInterval="@SearchDebounceInterval"
+                          Placeholder="@TryLocalize(SearchPlaceholder)" Variant="Variant.Outlined" Margin="Margin.Dense" Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search" Clearable="true" AutoFocus="true" OnKeyDown="KeyAsync"
+                          UserAttributes="@SearchAttributes" />
+        </div>
+        @if (!Searching)
+        {
+            <nav class="mud-ex-hierarchy-select-crumbs" aria-label="@TryLocalize("Path")">
+                <button type="button" class="mud-ex-hierarchy-select-crumb" @onclick="() => GoTo(default)" disabled="@(_level is null)">@TryLocalize("All")</button>
+                @foreach (var step in _levelPath)
+                {
+                    <span class="mud-ex-hierarchy-select-sep" aria-hidden="true">@PathSeparator.Trim()</span>
+                    <button type="button" class="mud-ex-hierarchy-select-crumb" @onclick="() => GoTo(step)" disabled="@(SameItem(step, _level))" title="@Caption(step)">
+                        @CodeOrText(step)
+                    </button>
+                }
+            </nav>
+        }
+        <div class="@($"mud-ex-hierarchy-select-list {(Dense ? "mud-ex-dense" : null)}")" role="listbox" id="@_listId" style="@($"max-height:{ListMaxHeight}px")">
+            <div @key="_levelVersion" class="@($"mud-ex-hierarchy-select-level {LevelClass}")" style="@LevelStyle">
+            @if (_rows.Count == 0)
+            {
+                <div class="mud-ex-hierarchy-select-note mud-ex-hierarchy-select-empty">@TryLocalize(Searching ? "No matches" : "Nothing to choose here")</div>
+            }
+            @for (var i = 0; i < _rows.Count; i++)
+            {
+                var index = i;
+                var row = _rows[index];
+                var item = row.Item;
+                var chosen = IsChosen(item);
+                var rowClass = $"mud-ex-hierarchy-select-row{(index == _active ? " mud-ex-active" : null)}{(chosen && !row.Whole ? " mud-ex-chosen" : null)}{(row.Whole ? " mud-ex-whole" : null)}";
+                <div class="@rowClass" role="option" aria-selected="@(chosen ? "true" : "false")" id="@RowId(index)" data-key="@KeyOf(item)"
+                     @onclick="() => RowClickAsync(row)" @onmouseenter="() => _active = index">
+                    @if (row.Whole)
+                    {
+                        <MudIcon Icon="@Icons.Material.Outlined.DoneAll" Size="Size.Small" Class="mud-ex-hierarchy-select-icon" />
+                        <div class="mud-ex-hierarchy-select-main">
+                            <div class="mud-ex-hierarchy-select-text">@TryLocalize("Choose all of {0}", Caption(item))</div>
+                            <div class="mud-ex-hierarchy-select-path">@TryLocalize("or narrow it down below")</div>
+                        </div>
+                        @if (chosen)
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" Color="MudBlazor.Color.Primary" Class="mud-ex-hierarchy-select-icon" />
+                        }
+                    }
+                    else
+                    {
+                        @if (CodeOf(item) is { Length: > 0 } itemCode)
+                        {
+                            <span class="mud-ex-hierarchy-select-code">@itemCode</span>
+                        }
+                        <div class="mud-ex-hierarchy-select-main">
+                            @if (ItemTemplate is not null)
+                            {
+                                @ItemTemplate(item)
+                            }
+                            else
+                            {
+                                <div class="mud-ex-hierarchy-select-text">@TextOf(item)</div>
+                            }
+                            @if (Searching && Ancestors(item) is { Count: > 0 } path)
+                            {
+                                <div class="mud-ex-hierarchy-select-path">@string.Join(PathSeparator, path.Select(Caption))</div>
+                            }
+                        </div>
+                        @if (chosen)
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" Color="MudBlazor.Color.Primary" Class="mud-ex-hierarchy-select-icon" />
+                        }
+                        @if (ChildCount(item) is > 0 and var count)
+                        {
+                            <button type="button" class="mud-ex-hierarchy-select-open" title="@TryLocalize("Show the {0} entries below", count)"
+                                    aria-label="@TryLocalize("Show the {0} entries below", count)" @onclick="() => GoTo(item)" @onclick:stopPropagation="true">
+                                <span>@count</span>
+                                <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+                            </button>
+                        }
+                    }
+                </div>
+            }
+            @if (_more > 0)
+            {
+                <div class="mud-ex-hierarchy-select-note mud-ex-hierarchy-select-more">@TryLocalize("{0} more: refine the search", _more)</div>
+            }
+            </div>
+        </div>
+        @if (ShowKeyboardHints)
+        {
+            <div class="mud-ex-hierarchy-select-keys">@TryLocalize("↑↓ move · Enter chooses · → opens · ← back · Esc closes")</div>
+        }
+    </MudPopover>
+</div>
+</CascadingValue>

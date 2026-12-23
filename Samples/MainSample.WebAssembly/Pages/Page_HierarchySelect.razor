@@ -1,0 +1,63 @@
+@page "/hierarchy-select"
+@inherits BasePage
+
+@using MainSample.WebAssembly.Examples.HierarchySelect
+
+@attribute [DemoNew(Name = "MudExHierarchySelect", Icon = Icons.Material.Outlined.AccountTree, Documentation = "MudExHierarchySelect chooses one item of a tree: a level at a time with breadcrumb and sliding level changes, a search over every level with each hit's path, keyboard control and MudBlazor form validation.", ForComponentTypes = new[] { typeof(MudExHierarchySelect<>) })]
+
+<DemoHero PageType="@GetType()" Title="MudEx Hierarchy Select" Description="MudExHierarchySelect is a select over a tree: the field shows the chosen item with its path, the dropdown walks the tree a level at a time and searches all of it. It stays fast with thousands of items.">
+    <div class="mx-tiles">
+        <div class="mx-tile">
+            <div class="mx-tile-title">@L["Walk the tree"]</div>
+            <div class="mx-tile-text">@L["One level at a time with a breadcrumb back up; the count button opens the children, the levels slide forward and back."]</div>
+        </div>
+        <div class="mx-tile">
+            <div class="mx-tile-title">@L["Search everything"]</div>
+            <div class="mx-tile-text">@L["The search covers every level by code and text and shows each hit with its path; codes that start with the text come first."]</div>
+        </div>
+        <div class="mx-tile">
+            <div class="mx-tile-title">@L["Leaves or parents"]</div>
+            <div class="mx-tile-text">@L["AllowSelectionOfNonEmptyNodes decides, as in MudExTreeView, whether a parent can be chosen as a whole or only opens its children."]</div>
+        </div>
+    </div>
+</DemoHero>
+
+<MudDivider Class="mb-6" />
+
+<MudExDemoPage>
+
+    <MudExDemoBox Title="1. Codes that make a tree"
+                  NavTitle="Codes that make a tree"
+                  FeaturesTitle="Parameters"
+                  Features="@(new[]
+                            {
+                                "Items + KeyFunc + ParentKeyFunc - a flat list; MudExHierarchy.PrefixParentFunc builds the parents from codes (01 › 0101 › 010121)",
+                                "TextFunc, CodeFunc - the text and an optional code chip, both searched",
+                                "AllowSelectionOfNonEmptyNodes - choose a parent as a whole, or only leaves (a parent then opens its children)",
+                                "ItemFilter - offer only some items; the children of a left out item move up",
+                                "Keyboard: ↑ ↓ move, Enter chooses, → opens, ← goes back, Esc closes"
+                            })">
+        <DemoContent>
+            <HierarchySelectExample />
+        </DemoContent>
+    </MudExDemoBox>
+
+    <MudExDemoBox Title="2. A nested tree in a form"
+                  NavTitle="Nested tree in a form"
+                  FeaturesTitle="Parameters"
+                  Features="@(new[]
+                            {
+                                "Items + ChildrenSelector - the roots and their children",
+                                "Required, RequiredError, Validation, For - MudBlazor form validation",
+                                "ItemTemplate - own content per item",
+                                "LevelAnimation, LevelAnimationDuration - the level change animation (null turns it off; left out for reduced motion)",
+                                "Variant, Margin, Dense, Label, HelperText, Clearable, Disabled, ReadOnly, MaxItems, SearchDebounceInterval"
+                            })">
+        <DemoContent>
+            <HierarchySelectTreeExample />
+        </DemoContent>
+    </MudExDemoBox>
+
+</MudExDemoPage>
+
+<DemoNavigation CurrentPage="@this" />
