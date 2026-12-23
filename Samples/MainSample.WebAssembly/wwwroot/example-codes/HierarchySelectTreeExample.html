@@ -1,0 +1,50 @@
+<div class="html"><pre>
+@inherits ExampleBase
+@using MudBlazor.Extensions.Options
+
+&lt;MudForm @ref=&quot;_form&quot; @bind-IsValid=&quot;_valid&quot;&gt;
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudGrid</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudItem</span> <span class="htmlAttributeName">xs</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;12&quot;</span> <span class="htmlAttributeName">md</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;7&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+            &lt;MudExHierarchySelect @ref=&quot;ComponentRef&quot;
+                                  TItem=&quot;Place&quot;
+                                  Items=&quot;@_world&quot;
+                                  ChildrenSelector=&quot;@(p =&gt; p.Children)&quot;
+                                  TextFunc=&quot;@(p =&gt; p.Name)&quot;
+                                  Label=&quot;Office&quot;
+                                  Required=&quot;true&quot;
+                                  RequiredError=&quot;Choose an office&quot;
+                                  Variant=&quot;Variant.Filled&quot;
+                                  Dense=&quot;true&quot;
+                                  LevelAnimation=&quot;AnimationType.Fade&quot;
+                                  @bind-Value=&quot;_office&quot;&gt;
+                <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">ItemTemplate</span><span class="htmlTagDelimiter">&gt;</span>
+                    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">div</span> <span class="htmlAttributeName">class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;d-flex align-center gap-2&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+                        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudIcon</span> <span class="htmlAttributeName">Icon</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@(context.Children is null ? Icons.Material.Outlined.Apartment : Icons.Material.Outlined.Public)&quot;</span> <span class="htmlAttributeName">Size</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Size.Small&quot;</span> <span class="htmlTagDelimiter">/&gt;</span>
+                        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">span</span><span class="htmlTagDelimiter">&gt;</span>@context.Name<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">span</span><span class="htmlTagDelimiter">&gt;</span>
+                    <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">div</span><span class="htmlTagDelimiter">&gt;</span>
+                <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">ItemTemplate</span><span class="htmlTagDelimiter">&gt;</span>
+            <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudExHierarchySelect</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudItem</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudItem</span> <span class="htmlAttributeName">xs</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;12&quot;</span> <span class="htmlAttributeName">md</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;5&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+            <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudButton</span> <span class="htmlAttributeName">Variant</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Variant.Outlined&quot;</span> <span class="htmlAttributeName">Color</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Color.Primary&quot;</span> <span class="htmlAttributeName">OnClick</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;@(() =&gt; _form.Validate())&quot;</span><span class="htmlTagDelimiter">&gt;</span>@L[&quot;Validate&quot;]<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudButton</span><span class="htmlTagDelimiter">&gt;</span>
+            <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.body2&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;mt-2&quot;</span><span class="htmlTagDelimiter">&gt;</span>@L[&quot;Valid&quot;]: <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">b</span><span class="htmlTagDelimiter">&gt;</span>@_valid<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">b</span><span class="htmlTagDelimiter">&gt;</span><span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+        <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudItem</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudGrid</span><span class="htmlTagDelimiter">&gt;</span>
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudForm</span><span class="htmlTagDelimiter">&gt;</span>
+
+@code {
+    public record Place(string Name, List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">Place</span><span class="htmlTagDelimiter">&gt;</span> Children = null);
+
+    private static readonly List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">Place</span><span class="htmlTagDelimiter">&gt;</span> _world =
+    [
+        new(&quot;Europe&quot;, [new(&quot;Germany&quot;, [new(&quot;Hamburg office&quot;), new(&quot;Munich office&quot;)]), new(&quot;Netherlands&quot;, [new(&quot;Rotterdam office&quot;)])]),
+        new(&quot;Asia&quot;, [new(&quot;China&quot;, [new(&quot;Shanghai office&quot;), new(&quot;Shenzhen office&quot;)]), new(&quot;Singapore&quot;, [new(&quot;Singapore office&quot;)])]),
+        new(&quot;Americas&quot;, [new(&quot;United States&quot;, [new(&quot;Chicago office&quot;), new(&quot;Houston office&quot;)])])
+    ];
+
+    private MudForm _form;
+    private bool _valid;
+    private Place _office;
+}
+
+</pre></div>

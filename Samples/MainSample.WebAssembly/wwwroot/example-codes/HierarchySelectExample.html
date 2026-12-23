@@ -1,0 +1,61 @@
+<div class="html"><pre>
+@inherits ExampleBase
+@using MudBlazor.Extensions.Helper
+
+<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudGrid</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudItem</span> <span class="htmlAttributeName">xs</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;12&quot;</span> <span class="htmlAttributeName">md</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;7&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+        &lt;MudExHierarchySelect @ref=&quot;ComponentRef&quot;
+                              TItem=&quot;TariffCode&quot;
+                              Items=&quot;@_codes&quot;
+                              KeyFunc=&quot;@(c =&gt; c.Code)&quot;
+                              ParentKeyFunc=&quot;@_parentOf&quot;
+                              CodeFunc=&quot;@(c =&gt; c.Code)&quot;
+                              TextFunc=&quot;@(c =&gt; c.Text)&quot;
+                              ItemFilter=&quot;@(_commonOnly ? _common : null)&quot;
+                              AllowSelectionOfNonEmptyNodes=&quot;@_allowParents&quot;
+                              SearchPlaceholder=&quot;Search by code or description&quot;
+                              Label=&quot;Goods&quot;
+                              HelperText=&quot;Choose a chapter, a heading or a subheading&quot;
+                              @bind-Value=&quot;_chosen&quot; /&gt;
+    <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudItem</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudItem</span> <span class="htmlAttributeName">xs</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;12&quot;</span> <span class="htmlAttributeName">md</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;5&quot;</span><span class="htmlTagDelimiter">&gt;</span>
+        &lt;MudSwitch @bind-Value=&quot;_allowParents&quot; Color=&quot;Color.Primary&quot; Label=&quot;@L[&quot;AllowSelectionOfNonEmptyNodes&quot;]&quot; /&gt;
+        &lt;MudSwitch @bind-Value=&quot;_commonOnly&quot; Color=&quot;Color.Primary&quot; Label=&quot;@L[&quot;Only common goods (ItemFilter)&quot;]&quot; /&gt;
+        <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">MudText</span> <span class="htmlAttributeName">Typo</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;Typo.body2&quot;</span> <span class="htmlAttributeName">Class</span><span class="htmlOperator">=</span><span class="htmlAttributeValue">&quot;mt-2&quot;</span><span class="htmlTagDelimiter">&gt;</span>@L[&quot;Chosen&quot;]: <span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">b</span><span class="htmlTagDelimiter">&gt;</span>@(_chosen is null ? &quot;-&quot; : $&quot;{_chosen.Code} {_chosen.Text}&quot;)<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">b</span><span class="htmlTagDelimiter">&gt;</span><span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudText</span><span class="htmlTagDelimiter">&gt;</span>
+    <span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudItem</span><span class="htmlTagDelimiter">&gt;</span>
+<span class="htmlTagDelimiter">&lt;/</span><span class="htmlElementName">MudGrid</span><span class="htmlTagDelimiter">&gt;</span>
+
+@code {
+    public record TariffCode(string Code, string Text, bool Common = true);
+
+    private static readonly List<span class="htmlTagDelimiter">&lt;</span><span class="htmlElementName">TariffCode</span><span class="htmlTagDelimiter">&gt;</span> _codes =
+    [
+        new(&quot;01&quot;, &quot;Live animals&quot;),
+        new(&quot;0101&quot;, &quot;Live horses, asses, mules and hinnies&quot;),
+        new(&quot;010121&quot;, &quot;Pure-bred breeding horses&quot;),
+        new(&quot;010129&quot;, &quot;Other horses&quot;, Common: false),
+        new(&quot;0102&quot;, &quot;Live bovine animals&quot;),
+        new(&quot;010221&quot;, &quot;Pure-bred breeding cattle&quot;),
+        new(&quot;010229&quot;, &quot;Other cattle&quot;),
+        new(&quot;02&quot;, &quot;Meat and edible meat offal&quot;),
+        new(&quot;0201&quot;, &quot;Meat of bovine animals, fresh or chilled&quot;),
+        new(&quot;0202&quot;, &quot;Meat of bovine animals, frozen&quot;, Common: false),
+        new(&quot;03&quot;, &quot;Fish and crustaceans&quot;),
+        new(&quot;0301&quot;, &quot;Live fish&quot;),
+        new(&quot;0302&quot;, &quot;Fish, fresh or chilled&quot;),
+        new(&quot;09&quot;, &quot;Coffee, tea, mate and spices&quot;),
+        new(&quot;0901&quot;, &quot;Coffee&quot;),
+        new(&quot;090111&quot;, &quot;Coffee, not roasted, not decaffeinated&quot;),
+        new(&quot;090121&quot;, &quot;Coffee, roasted, not decaffeinated&quot;),
+        new(&quot;0902&quot;, &quot;Tea&quot;)
+    ];
+
+    // the codes make the tree: the parent of a code is its longest known prefix
+    private readonly Func&lt;TariffCode, object&gt; _parentOf = MudExHierarchy.PrefixParentFunc(_codes, c =&gt; c.Code);
+    private readonly Func&lt;TariffCode, bool&gt; _common = c =&gt; c.Common;
+    private TariffCode _chosen;
+    private bool _allowParents = true;
+    private bool _commonOnly;
+}
+
+</pre></div>
