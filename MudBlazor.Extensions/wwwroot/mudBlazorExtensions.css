@@ -11134,6 +11134,7 @@ textarea.mud-ex-ssg-note-text {
 
 .mud-ex-hierarchy-select-list {
     overflow-y: auto;
+    overflow-x: hidden;
     border-top: 1px solid var(--mud-palette-lines-default);
 }
 
@@ -11243,5 +11244,12 @@ textarea.mud-ex-ssg-note-text {
 
     .mud-ex-hierarchy-select-row {
         min-height: 48px;
+    }
+}
+
+/* a level change slides; people who prefer less motion get none */
+@media (prefers-reduced-motion: reduce) {
+    .mud-ex-hierarchy-select-level {
+        animation: none !important;
     }
 }

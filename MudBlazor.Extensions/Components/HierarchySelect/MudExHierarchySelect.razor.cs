@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using MudBlazor.Extensions.Attribute;
 using MudBlazor.Extensions.Helper;
+using MudBlazor.Extensions.Options;
 
 namespace MudBlazor.Extensions.Components;
 
@@ -12,28 +13,30 @@ namespace MudBlazor.Extensions.Components;
 /// or as roots with a <see cref="ChildrenSelector"/>. Renders one level or at most <see cref="MaxItems"/> rows, so lists of thousands stay fast.
 /// Keyboard: arrows move, Enter chooses, Right opens the children, Left goes up, Escape closes.
 /// </summary>
-/// <typeparam name="T">Type of the items.</typeparam>
-public partial class MudExHierarchySelect<T>
+/// <typeparam name="TItem">Type of the items.</typeparam>
+public partial class MudExHierarchySelect<TItem>
 {
     private readonly string _listId = "mud-ex-hierarchy-" + Guid.NewGuid().ToString("N")[..8];
     private object _builtFrom;
-    private List<T> _all = [];
-    private Dictionary<object, T> _byKey = [];
-    private Dictionary<object, T> _parentOf = [];
-    private Dictionary<object, List<T>> _children = [];
-    private List<T> _roots = [];
+    private List<TItem> _all = [];
+    private Dictionary<object, TItem> _byKey = [];
+    private Dictionary<object, TItem> _parentOf = [];
+    private Dictionary<object, List<TItem>> _children = [];
+    private List<TItem> _roots = [];
 
     private bool _open;
     private string _text = string.Empty;
-    private T _level;
-    private List<T> _levelPath = [];
+    private TItem _level;
+    private List<TItem> _levelPath = [];
     private List<Row> _rows = [];
     private int _more;
     private int _active;
+    private int _levelMove; // 1 forward, -1 back, 0 none
+    private int _levelVersion;
     private MudTextField<string> _search;
     private MudTextField<string> _field;
 
-    private sealed record Row(T Item, bool Whole);
+    private sealed record Row(TItem Item, bool Whole);
 
     [Inject] private IScrollManager ScrollManager { get; set; }
 
@@ -42,45 +45,59 @@ public partial class MudExHierarchySelect<T>
     /// the top-level items when <see cref="ChildrenSelector"/> is set.
     /// </summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Data)]
-    public IEnumerable<T> Items { get; set; }
+    public IEnumerable<TItem> Items { get; set; }
 
     /// <summary>The children of an item (null or empty for a leaf); <see cref="Items"/> are then the roots.</summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Data)]
-    public Func<T, IEnumerable<T>> ChildrenSelector { get; set; }
+    public Func<TItem, IEnumerable<TItem>> ChildrenSelector { get; set; }
 
     /// <summary>The key of an item; defaults to the item itself.</summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Data)]
-    public Func<T, object> KeyFunc { get; set; }
+    public Func<TItem, object> KeyFunc { get; set; }
 
     /// <summary>
     /// The key of an item's parent in a flat <see cref="Items"/> list; null, or a key that is not among the items, makes it a top-level item.
-    /// For codes whose parent is their longest prefix (01 › 0101 › 010121) use <see cref="MudExHierarchy.PrefixParentFunc{T}"/>.
+    /// For codes whose parent is their longest prefix (01 › 0101 › 010121) use <see cref="MudExHierarchy.PrefixParentFunc{TItem}"/>.
     /// </summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Data)]
-    public Func<T, object> ParentKeyFunc { get; set; }
+    public Func<TItem, object> ParentKeyFunc { get; set; }
 
     /// <summary>The text of an item; defaults to <see cref="object.ToString"/>.</summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Data)]
-    public Func<T, string> TextFunc { get; set; }
+    public Func<TItem, string> TextFunc { get; set; }
 
     /// <summary>An optional short code shown as a chip before the text, in the path and the breadcrumb, and searched with the text.</summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Data)]
-    public Func<T, string> CodeFunc { get; set; }
+    public Func<TItem, string> CodeFunc { get; set; }
 
     /// <summary>
     /// Only items this returns true for are offered (e.g. only visible ones). The children of a left out item move up to its nearest offered ancestor.
     /// A chosen item that is left out still shows in the field.
     /// </summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Data)]
-    public Func<T, bool> ItemFilter { get; set; }
+    public Func<TItem, bool> ItemFilter { get; set; }
 
     /// <summary>Own content for an item's text in the list; the code chip, path, check mark and children button stay.</summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Appearance)]
-    public RenderFragment<T> ItemTemplate { get; set; }
+    public RenderFragment<TItem> ItemTemplate { get; set; }
 
-    /// <summary>Whether an item with children can be chosen itself (default); otherwise only leaves can be chosen and a parent opens its children.</summary>
+    /// <summary>
+    /// Set to true to allow selection of items with children, as in MudExTreeView: the level of a parent then starts with a row that chooses
+    /// the parent as a whole. Off (default), only leaves can be chosen; choosing a parent, in a level or among the search hits, opens its children.
+    /// </summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Behavior)]
-    public bool ParentsSelectable { get; set; } = true;
+    public bool AllowSelectionOfNonEmptyNodes { get; set; }
+
+    /// <summary>
+    /// The animation of a level change: forward (into the children) it enters from the right, back (breadcrumb, Left key) from the left.
+    /// Null turns it off; it is left out anyway when the user prefers reduced motion.
+    /// </summary>
+    [Parameter, SafeCategory(CategoryTypes.FormComponent.Appearance)]
+    public AnimationType? LevelAnimation { get; set; } = AnimationType.Slide;
+
+    /// <summary>Duration of the <see cref="LevelAnimation"/>.</summary>
+    [Parameter, SafeCategory(CategoryTypes.FormComponent.Appearance)]
+    public TimeSpan LevelAnimationDuration { get; set; } = TimeSpan.FromMilliseconds(220);
 
     /// <summary>Shows a button that clears the chosen item.</summary>
     [Parameter, SafeCategory(CategoryTypes.FormComponent.Behavior)]
@@ -132,6 +149,14 @@ public partial class MudExHierarchySelect<T>
     // the inner field does not validate on its own (the select does), so the asterisk goes into the label
     private string FieldLabel => Required && !string.IsNullOrEmpty(Label) ? $"{TryLocalize(Label)} *" : TryLocalize(Label);
 
+    private string LevelClass => _levelMove switch { > 0 => "mud-ex-level-forward", < 0 => "mud-ex-level-back", _ => null };
+
+    // the target position is mirrored: CenterLeft enters from the right
+    private string LevelStyle => LevelAnimation is { } animation && _levelMove != 0
+        ? $"animation:{animation.GetAnimationCssStyle(LevelAnimationDuration, AnimationDirection.In, AnimationTimingFunction.EaseOut,
+            _levelMove > 0 ? DialogPosition.CenterLeft : DialogPosition.CenterRight)}"
+        : null;
+
     private bool Searching => _text.Trim().Length > 0;
 
     private bool CanClear => ReadValue is not null && Clearable && !Disabled && !ReadOnly;
@@ -140,11 +165,11 @@ public partial class MudExHierarchySelect<T>
     {
         ["aria-controls"] = _listId,
         ["aria-activedescendant"] = _rows.Count > 0 ? RowId(_active) : null,
-        ["class"] = "mud-ex-hierarchy-select-search-input"
+        ["data-hierarchy-search"] = "true"
     };
 
     /// <inheritdoc />
-    protected override IConverter<T, string> GetDefaultConverter() => new MudExDefaultConverter<T>(Caption, null);
+    protected override IConverter<TItem, string> GetDefaultConverter() => new MudExDefaultConverter<TItem>(Caption, null);
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -193,10 +218,10 @@ public partial class MudExHierarchySelect<T>
     private void Build()
     {
         var rawParent = new Dictionary<object, object>();
-        var allByKey = new Dictionary<object, T>();
-        var order = new List<T>();
+        var allByKey = new Dictionary<object, TItem>();
+        var order = new List<TItem>();
 
-        void Add(T item, object parentKey)
+        void Add(TItem item, object parentKey)
         {
             var key = KeyOf(item);
             if (!allByKey.TryAdd(key, item))
@@ -212,7 +237,7 @@ public partial class MudExHierarchySelect<T>
         foreach (var item in Items ?? [])
             Add(item, ChildrenSelector is null ? ParentKeyFunc?.Invoke(item) : null);
 
-        bool Offered(T item) => ItemFilter?.Invoke(item) ?? true;
+        bool Offered(TItem item) => ItemFilter?.Invoke(item) ?? true;
 
         _all = order.Where(Offered).ToList();
         _byKey = _all.ToDictionary(KeyOf);
@@ -240,28 +265,28 @@ public partial class MudExHierarchySelect<T>
         }
     }
 
-    private object KeyOf(T item) => KeyFunc?.Invoke(item) ?? item;
+    private object KeyOf(TItem item) => KeyFunc?.Invoke(item) ?? item;
 
-    private bool SameItem(T a, T b) => a is not null && b is not null && Equals(KeyOf(a), KeyOf(b));
+    private bool SameItem(TItem a, TItem b) => a is not null && b is not null && Equals(KeyOf(a), KeyOf(b));
 
-    private bool IsChosen(T item) => SameItem(item, ReadValue);
+    private bool IsChosen(TItem item) => SameItem(item, ReadValue);
 
-    private string TextOf(T item) => item is null ? null : TextFunc?.Invoke(item) ?? item.ToString();
+    private string TextOf(TItem item) => item is null ? null : TextFunc?.Invoke(item) ?? item.ToString();
 
-    private string CodeOf(T item) => item is null ? null : CodeFunc?.Invoke(item);
+    private string CodeOf(TItem item) => item is null ? null : CodeFunc?.Invoke(item);
 
-    private string Caption(T item) => CodeOf(item) is { Length: > 0 } code ? $"{code} {TextOf(item)}" : TextOf(item);
+    private string Caption(TItem item) => CodeOf(item) is { Length: > 0 } code ? $"{code} {TextOf(item)}" : TextOf(item);
 
-    private string CodeOrText(T item) => CodeOf(item) is { Length: > 0 } code ? code : TextOf(item);
+    private string CodeOrText(TItem item) => CodeOf(item) is { Length: > 0 } code ? code : TextOf(item);
 
-    private int ChildCount(T item) => _children.TryGetValue(KeyOf(item), out var list) ? list.Count : 0;
+    private int ChildCount(TItem item) => _children.TryGetValue(KeyOf(item), out var list) ? list.Count : 0;
 
     private string RowId(int index) => $"{_listId}-{index}";
 
     /// <summary>The offered parents of an item from the top down.</summary>
-    public IReadOnlyList<T> Ancestors(T item)
+    public IReadOnlyList<TItem> Ancestors(TItem item)
     {
-        var path = new List<T>();
+        var path = new List<TItem>();
         var seen = new HashSet<object> { KeyOf(item) };
         while (_parentOf.TryGetValue(KeyOf(item), out var up) && seen.Add(KeyOf(up)))
         {
@@ -291,19 +316,24 @@ public partial class MudExHierarchySelect<T>
             await ChooseAsync(default);
     }
 
-    private void GoTo(T level)
+    private void GoTo(TItem level)
     {
+        var from = _levelPath.Count;
+        var to = level is null ? 0 : Ancestors(level).Count + 1;
         _text = string.Empty;
         ShowLevel(level);
+        _levelMove = Math.Sign(to - from);
+        _levelVersion++;
         _search?.FocusAsync();
     }
 
-    private void ShowLevel(T level)
+    private void ShowLevel(TItem level)
     {
+        _levelMove = 0;
         _level = level;
         _levelPath = level is null ? [] : [.. Ancestors(level), level];
         var items = level is null ? _roots : _children.GetValueOrDefault(KeyOf(level)) ?? [];
-        var rows = level is not null && ParentsSelectable ? new List<Row> { new(level, true) } : [];
+        var rows = level is not null && AllowSelectionOfNonEmptyNodes ? new List<Row> { new(level, true) } : [];
         rows.AddRange(items.Take(MaxItems).Select(i => new Row(i, false)));
         _rows = rows;
         _more = Math.Max(0, items.Count - MaxItems);
@@ -326,18 +356,19 @@ public partial class MudExHierarchySelect<T>
             .OrderBy(i => CodeOf(i)?.StartsWith(first, StringComparison.OrdinalIgnoreCase) == true ? 0
                 : TextOf(i)?.StartsWith(first, StringComparison.OrdinalIgnoreCase) == true ? 1 : 2)
             .ToList();
+        _levelMove = 0;
         _rows = [.. hits.Take(MaxItems).Select(i => new Row(i, false))];
         _more = Math.Max(0, hits.Count - MaxItems);
         _active = 0;
         return Task.CompletedTask;
     }
 
-    private bool Matches(T item, string term) =>
+    private bool Matches(TItem item, string term) =>
         TextOf(item)?.Contains(term, StringComparison.OrdinalIgnoreCase) == true || CodeOf(item)?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
 
     private Task RowClickAsync(Row row)
     {
-        if (!row.Whole && !ParentsSelectable && ChildCount(row.Item) > 0)
+        if (!row.Whole && !AllowSelectionOfNonEmptyNodes && ChildCount(row.Item) > 0)
         {
             GoTo(row.Item);
             return Task.CompletedTask;
@@ -346,7 +377,7 @@ public partial class MudExHierarchySelect<T>
         return ChooseAsync(row.Item);
     }
 
-    private async Task ChooseAsync(T item)
+    private async Task ChooseAsync(TItem item)
     {
         var wasOpen = _open;
         _open = false;
