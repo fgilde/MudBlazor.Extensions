@@ -13,12 +13,16 @@ on:
         type: boolean
         default: true
 
+# npm trusted publishing (OIDC): npmjs.com trusts this repository and this workflow file
+# (npm_webcomponents_publish.yml), so no NPM_TOKEN secret is needed and npm adds provenance.
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   publish:
     runs-on: windows-latest
     env:
-      # job level so the step conditions can read it, secrets are not available in "if"
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       MSBUILDDISABLENODEREUSE: 1
 
     steps:
@@ -35,8 +39,12 @@ jobs:
     - name: Setup Node
       uses: actions/setup-node@v4
       with:
-        node-version: '20'
+        node-version: '24'
         registry-url: 'https://registry.npmjs.org'
+
+    # trusted publishing needs npm 11.5.1 or newer
+    - name: Update npm
+      run: npm install -g npm@latest
 
     # version.generated.props only exists after the library was built, so a fresh clone would
     # publish 0.0.0. Read the version straight from the library project instead.
@@ -63,19 +71,11 @@ jobs:
         Write-Host "Package size: $size MB"
 
     - name: Publish to npm
-      if: ${{ env.NPM_TOKEN != '' && inputs.dry_run != true }}
+      if: ${{ inputs.dry_run != true }}
       working-directory: Samples/MudEx.WebComponents/bin/Release/net10.0/publish/wwwroot
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      run: npm publish
+      run: npm publish --access public
 
     - name: Dry run only
       if: ${{ inputs.dry_run == true }}
       working-directory: Samples/MudEx.WebComponents/bin/Release/net10.0/publish/wwwroot
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      run: npm publish --dry-run
-
-    - name: No token configured
-      if: ${{ env.NPM_TOKEN == '' }}
-      run: echo "::warning::NPM_TOKEN secret is not set, nothing was published."
+      run: npm publish --access public --dry-run
