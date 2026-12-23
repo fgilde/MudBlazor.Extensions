@@ -1206,6 +1206,45 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mudexhierarchyselect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MudExHierarchySelect
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="MudExHierarchySelect">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basic-usage_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basic Usage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#mudexpicker" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2301,6 +2340,104 @@
 </span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>                    Label="Select Language"
 </span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>                    ShowFlags="true" /&gt;
 </span></code></pre></div>
+<h2 id="mudexhierarchyselect">MudExHierarchySelect<a class="headerlink" href="#mudexhierarchyselect" title="Permanent link">&para;</a></h2>
+<p>Chooses one item of a tree, for example customs tariff codes, product categories or locations. The field shows the chosen item with its path ("01 Live animals › 0101 Live horses"). The dropdown shows one level at a time with a breadcrumb back up; the count button of a row opens its children, and the level slides forward and back. The search covers every level by text and code and shows each hit with its path; codes that start with the search text come first. At most <code>MaxItems</code> rows are rendered (a note tells how many more there are), so lists of thousands stay fast.</p>
+<h3 id="basic-usage_5">Basic Usage<a class="headerlink" href="#basic-usage_5" title="Permanent link">&para;</a></h3>
+<p>A flat list with parent keys:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>&lt;MudExHierarchySelect TItem="Category"
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>                      Items="@categories"
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>                      KeyFunc="@(c =&gt; c.Id)"
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>                      ParentKeyFunc="@(c =&gt; c.ParentId)"
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>                      TextFunc="@(c =&gt; c.Name)"
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>                      Label="Category"
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>                      @bind-Value="@category" /&gt;
+</span></code></pre></div>
+<p>Nested items:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>&lt;MudExHierarchySelect TItem="Place" Items="@continents" ChildrenSelector="@(p =&gt; p.Children)" TextFunc="@(p =&gt; p.Name)" @bind-Value="@office" /&gt;
+</span></code></pre></div>
+<p>Codes whose parent is their longest prefix (01 › 0101 › 010121) need no parent column: <code>MudExHierarchy.PrefixParentFunc</code> builds it.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>@using MudBlazor.Extensions.Helper
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>&lt;MudExHierarchySelect TItem="TariffCode"
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>                      Items="@codes"
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>                      KeyFunc="@(c =&gt; c.Code.Trim())"
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>                      ParentKeyFunc="@MudExHierarchy.PrefixParentFunc(codes, c =&gt; c.Code)"
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>                      CodeFunc="@(c =&gt; c.Code)"
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>                      TextFunc="@(c =&gt; c.Text)"
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>                      AllowSelectionOfNonEmptyNodes="true"
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>                      ItemFilter="@(c =&gt; c.Visible)"
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>                      @bind-Value="@code" /&gt;
+</span></code></pre></div>
+<p><code>MudExHierarchy.PrefixParents(codes)</code> returns the same parents as a dictionary (code to parent code, null at the top).</p>
+<h3 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Items</code></td>
+<td>all items with <code>ParentKeyFunc</code> (or a flat list without it), the roots with <code>ChildrenSelector</code></td>
+</tr>
+<tr>
+<td><code>ChildrenSelector</code></td>
+<td>the children of an item; null or empty for a leaf</td>
+</tr>
+<tr>
+<td><code>KeyFunc</code>, <code>ParentKeyFunc</code></td>
+<td>key of an item (default: the item) and of its parent; an unknown or null parent key makes a top-level item</td>
+</tr>
+<tr>
+<td><code>TextFunc</code>, <code>CodeFunc</code></td>
+<td>text (default <code>ToString()</code>) and an optional code shown as a chip, in the path and the breadcrumb; both are searched</td>
+</tr>
+<tr>
+<td><code>AllowSelectionOfNonEmptyNodes</code></td>
+<td>as in MudExTreeView: true lets a parent be chosen as a whole (its level starts with a "Choose all of ..." row); false (default) allows only leaves, and choosing a parent, in a level or among the search hits, opens its children</td>
+</tr>
+<tr>
+<td><code>ItemFilter</code></td>
+<td>only items it returns true for are offered; the children of a left out item move up to its nearest offered ancestor; a chosen item that is left out still shows in the field</td>
+</tr>
+<tr>
+<td><code>ItemTemplate</code></td>
+<td>own content for an item's text; code chip, path, check mark and children button stay</td>
+</tr>
+<tr>
+<td><code>LevelAnimation</code>, <code>LevelAnimationDuration</code></td>
+<td>the level change animation (<code>AnimationType</code>, default <code>Slide</code>, 220 ms): forward it enters from the right, back from the left; null turns it off, <code>prefers-reduced-motion</code> leaves it out</td>
+</tr>
+<tr>
+<td><code>MaxItems</code></td>
+<td>the most rows rendered at once (default 100)</td>
+</tr>
+<tr>
+<td><code>SearchDebounceInterval</code>, <code>SearchPlaceholder</code></td>
+<td>search delay in ms (default 150) and placeholder</td>
+</tr>
+<tr>
+<td><code>ShowPathInField</code>, <code>PathSeparator</code></td>
+<td>the field shows the path (default) or the item alone; separator " › "</td>
+</tr>
+<tr>
+<td><code>ShowKeyboardHints</code>, <code>ListMaxHeight</code>, <code>PopoverClass</code>, <code>Dense</code>, <code>Clearable</code></td>
+<td>appearance</td>
+</tr>
+<tr>
+<td><code>Label</code>, <code>Placeholder</code>, <code>HelperText</code>, <code>Variant</code>, <code>Margin</code>, <code>Disabled</code>, <code>ReadOnly</code></td>
+<td>as on every MudBlazor input</td>
+</tr>
+<tr>
+<td><code>Required</code>, <code>RequiredError</code>, <code>Validation</code>, <code>For</code></td>
+<td>MudBlazor form validation (<code>MudForm</code>, <code>EditForm</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Keyboard: ↑ ↓ move, Enter chooses (or opens a parent when only leaves can be chosen), → opens the children, ← goes back, Esc closes. In the field, ↓, Enter or Space open the dropdown, Delete clears. <code>OpenAsync()</code>, <code>Close()</code>, <code>Refresh()</code> (after <code>Items</code> changed in place) and <code>Ancestors(item)</code> work from code. Texts go through the component's localizer.</p>
+<p><a href="https://www.mudex.org/hierarchy-select">Hierarchy Select Demo</a></p>
 <h2 id="mudexpicker">MudExPicker<a class="headerlink" href="#mudexpicker" title="Permanent link">&para;</a></h2>
 <p>Base picker component for creating custom pickers.</p>
 <h3 id="features_5">Features<a class="headerlink" href="#features_5" title="Permanent link">&para;</a></h3>
@@ -2312,13 +2449,13 @@
 <li>Validation support</li>
 </ul>
 <h3 id="example_5">Example<a class="headerlink" href="#example_5" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>&lt;MudExPicker Label="Custom Picker" 
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>             PickerOpened="@OnPickerOpened"
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>             PickerClosed="@OnPickerClosed"&gt;
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    &lt;PickerContent&gt;
-</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>        &lt;!-- Your custom picker content --&gt;
-</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    &lt;/PickerContent&gt;
-</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>&lt;/MudExPicker&gt;
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>&lt;MudExPicker Label="Custom Picker" 
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>             PickerOpened="@OnPickerOpened"
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>             PickerClosed="@OnPickerClosed"&gt;
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>    &lt;PickerContent&gt;
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>        &lt;!-- Your custom picker content --&gt;
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>    &lt;/PickerContent&gt;
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>&lt;/MudExPicker&gt;
 </span></code></pre></div>
 <h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
 <ul>
