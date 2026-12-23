@@ -5,6 +5,8 @@
 
 .mud-ex-hierarchy-select-search {
     padding: 8px 8px 4px;
+    /* a steady width while the rows change, also below a narrow field */
+    min-width: min(360px, calc(100vw - 32px));
 }
 
 .mud-ex-hierarchy-select-crumbs {

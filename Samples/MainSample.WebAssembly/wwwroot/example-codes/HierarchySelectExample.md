@@ -3,7 +3,7 @@
 @using MudBlazor.Extensions.Helper
 
 <MudGrid>
-    <MudItem xs="12" md="7">
+    <MudItem xs="12">
         <MudExHierarchySelect @ref="ComponentRef"
                               TItem="TariffCode"
                               Items="@_codes"
@@ -18,10 +18,10 @@
                               HelperText="Choose a chapter, a heading or a subheading"
                               @bind-Value="_chosen" />
     </MudItem>
-    <MudItem xs="12" md="5">
+    <MudItem xs="12" Class="d-flex flex-wrap align-center gap-4">
         <MudSwitch @bind-Value="_allowParents" Color="Color.Primary" Label="@L["AllowSelectionOfNonEmptyNodes"]" />
         <MudSwitch @bind-Value="_commonOnly" Color="Color.Primary" Label="@L["Only common goods (ItemFilter)"]" />
-        <MudText Typo="Typo.body2" Class="mt-2">@L["Chosen"]: <b>@(_chosen is null ? "-" : $"{_chosen.Code} {_chosen.Text}")</b></MudText>
+        <MudText Typo="Typo.body2">@L["Chosen"]: <b>@(_chosen is null ? "-" : $"{_chosen.Code} {_chosen.Text}")</b></MudText>
     </MudItem>
 </MudGrid>
 

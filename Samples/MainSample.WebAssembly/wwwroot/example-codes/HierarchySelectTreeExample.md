@@ -4,7 +4,7 @@
 
 <MudForm @ref="_form" @bind-IsValid="_valid">
     <MudGrid>
-        <MudItem xs="12" md="7">
+        <MudItem xs="12">
             <MudExHierarchySelect @ref="ComponentRef"
                                   TItem="Place"
                                   Items="@_world"
@@ -25,9 +25,9 @@
                 </ItemTemplate>
             </MudExHierarchySelect>
         </MudItem>
-        <MudItem xs="12" md="5">
+        <MudItem xs="12" Class="d-flex align-center gap-4">
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@(() => _form.Validate())">@L["Validate"]</MudButton>
-            <MudText Typo="Typo.body2" Class="mt-2">@L["Valid"]: <b>@_valid</b></MudText>
+            <MudText Typo="Typo.body2">@L["Valid"]: <b>@_valid</b></MudText>
         </MudItem>
     </MudGrid>
 </MudForm>
