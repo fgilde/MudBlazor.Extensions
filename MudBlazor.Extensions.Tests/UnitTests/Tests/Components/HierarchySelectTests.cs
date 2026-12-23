@@ -61,7 +61,12 @@ public class HierarchySelectTests : IAsyncLifetime
             configure?.Invoke(p);
         });
 
-    private static void Open(IRenderedComponent<MudExHierarchySelect<Node>> cut) => cut.Find("input").Click();
+    private void Open(IRenderedComponent<MudExHierarchySelect<Node>> cut)
+    {
+        cut.Find("input").Click();
+        if (cut.Instance.IsOpen)
+            _provider.WaitForAssertion(() => Assert.NotEmpty(_provider.FindAll("input[data-hierarchy-search]")));
+    }
 
     private IElement Search => _provider.Find("input[data-hierarchy-search]");
 
@@ -80,9 +85,9 @@ public class HierarchySelectTests : IAsyncLifetime
         var cut = Render();
         Open(cut);
 
-        Assert.Equal(["01", "02", "03"], RowKeys());
-        Assert.Equal(["2", "1"], _provider.FindAll(".mud-ex-hierarchy-select-open").Select(b => b.TextContent.Trim()));
-        Assert.Equal(["01", "02", "03"], _provider.FindAll(".mud-ex-hierarchy-select-code").Select(c => c.TextContent));
+        _provider.WaitForAssertion(() => Assert.Equal(["01", "02", "03"], RowKeys()));
+        _provider.WaitForAssertion(() => Assert.Equal(["2", "1"], _provider.FindAll(".mud-ex-hierarchy-select-open").Select(b => b.TextContent.Trim())));
+        _provider.WaitForAssertion(() => Assert.Equal(["01", "02", "03"], _provider.FindAll(".mud-ex-hierarchy-select-code").Select(c => c.TextContent)));
 
         ClickAt(".mud-ex-hierarchy-select-row", 1);
         Assert.Equal("02", _value?.Code);
@@ -96,14 +101,15 @@ public class HierarchySelectTests : IAsyncLifetime
         Open(cut);
 
         ClickAt(".mud-ex-hierarchy-select-open", 0); // 01
-        Assert.Contains("Choose all of 01 Live animals", _provider.Find(".mud-ex-whole").TextContent);
-        Assert.Equal(["0101", "0102"], RowKeys());
+        _provider.WaitForAssertion(() => Assert.Contains("Choose all of 01 Live animals", _provider.Find(".mud-ex-whole").TextContent));
+        _provider.WaitForAssertion(() => Assert.Equal(["0101", "0102"], RowKeys()));
         ClickAt(".mud-ex-hierarchy-select-open", 0); // 0101
-        Assert.Equal(["All", "01", "0101"], _provider.FindAll(".mud-ex-hierarchy-select-crumb").Select(c => c.TextContent.Trim()));
+        _provider.WaitForAssertion(() => Assert.Equal(["All", "01", "0101"], _provider.FindAll(".mud-ex-hierarchy-select-crumb").Select(c => c.TextContent.Trim())));
 
         ClickAt(".mud-ex-hierarchy-select-crumb", 1); // back to 01
-        Assert.Equal(["0101", "0102"], RowKeys());
+        _provider.WaitForAssertion(() => Assert.Equal(["0101", "0102"], RowKeys()));
         ClickAt(".mud-ex-hierarchy-select-open", 0);
+        _provider.WaitForAssertion(() => Assert.Equal(["010121", "010129"], RowKeys()));
         ClickAt(".mud-ex-hierarchy-select-row:not(.mud-ex-whole)", 0); // 010121
 
         Assert.Equal("010121", _value?.Code);
@@ -118,6 +124,7 @@ public class HierarchySelectTests : IAsyncLifetime
         var cut = Render(p => p.Add(c => c.ShowPathInField, false));
         Open(cut);
         ClickAt(".mud-ex-hierarchy-select-open", 0);
+        _provider.WaitForAssertion(() => Assert.Equal(["0101", "0102"], RowKeys()));
         ClickAt(".mud-ex-whole");
 
         Assert.Equal("01", _value?.Code);
@@ -132,9 +139,9 @@ public class HierarchySelectTests : IAsyncLifetime
         var cut = Render();
         Open(cut);
 
-        Assert.Equal(["0101", "0102"], RowKeys());
-        Assert.Equal("0102", _provider.Find(".mud-ex-chosen").GetAttribute("data-key"));
-        Assert.Equal("0102", _provider.Find(".mud-ex-active").GetAttribute("data-key"));
+        _provider.WaitForAssertion(() => Assert.Equal(["0101", "0102"], RowKeys()));
+        _provider.WaitForAssertion(() => Assert.Equal("0102", _provider.Find(".mud-ex-chosen").GetAttribute("data-key")));
+        _provider.WaitForAssertion(() => Assert.Equal("0102", _provider.Find(".mud-ex-active").GetAttribute("data-key")));
     }
 
     [Fact]
@@ -144,24 +151,24 @@ public class HierarchySelectTests : IAsyncLifetime
         Open(cut);
 
         Search.Input("horses");
-        Assert.Equal(["0101", "010121", "010129"], RowKeys());
-        Assert.Equal(["01 Live animals", "01 Live animals › 0101 Live horses, asses, mules", "01 Live animals › 0101 Live horses, asses, mules"], Paths());
-        Assert.Empty(_provider.FindAll(".mud-ex-hierarchy-select-crumbs"));
+        _provider.WaitForAssertion(() => Assert.Equal(["0101", "010121", "010129"], RowKeys()));
+        _provider.WaitForAssertion(() => Assert.Equal(["01 Live animals", "01 Live animals › 0101 Live horses, asses, mules", "01 Live animals › 0101 Live horses, asses, mules"], Paths()));
+        _provider.WaitForAssertion(() => Assert.Empty(_provider.FindAll(".mud-ex-hierarchy-select-crumbs")));
 
         Search.Input("bovine");
-        Assert.Equal(["0102", "0201"], RowKeys());
+        _provider.WaitForAssertion(() => Assert.Equal(["0102", "0201"], RowKeys()));
 
         Search.Input("02");
-        Assert.Equal("02", RowKeys()[0]); // the code that starts with it before 0102, 0201
+        _provider.WaitForAssertion(() => Assert.Equal("02", RowKeys()[0])); // the code that starts with it before 0102, 0201
 
         Search.Input("other horses");
-        Assert.Equal(["010129"], RowKeys());
+        _provider.WaitForAssertion(() => Assert.Equal(["010129"], RowKeys()));
 
         Search.Input("zebra");
-        Assert.NotNull(_provider.Find(".mud-ex-hierarchy-select-empty"));
+        _provider.WaitForAssertion(() => Assert.NotNull(_provider.Find(".mud-ex-hierarchy-select-empty")));
 
         Search.Input("");
-        Assert.Equal(["01", "02", "03"], RowKeys());
+        _provider.WaitForAssertion(() => Assert.Equal(["01", "02", "03"], RowKeys()));
     }
 
     [Fact]
@@ -175,10 +182,10 @@ public class HierarchySelectTests : IAsyncLifetime
         Open(cut);
         ClickAt(".mud-ex-hierarchy-select-open", 0); // 01
         // 0101 is left out, its offered child 010121 moves up to 01; 010129 is left out too
-        Assert.Equal(["010121", "0102"], RowKeys());
+        _provider.WaitForAssertion(() => Assert.Equal(["010121", "0102"], RowKeys()));
         Search.Input("horses");
-        Assert.Equal(["010121"], RowKeys());
-        Assert.Equal(["01 Live animals"], Paths());
+        _provider.WaitForAssertion(() => Assert.Equal(["010121"], RowKeys()));
+        _provider.WaitForAssertion(() => Assert.Equal(["01 Live animals"], Paths()));
     }
 
     [Fact]
@@ -188,12 +195,12 @@ public class HierarchySelectTests : IAsyncLifetime
         Open(cut);
 
         Key("ArrowRight"); // into 01
-        Assert.Equal(["0101", "0102"], RowKeys());
+        _provider.WaitForAssertion(() => Assert.Equal(["0101", "0102"], RowKeys()));
         Key("ArrowDown"); // the whole row is first
         Key("ArrowRight"); // into 0101
-        Assert.Equal(["010121", "010129"], RowKeys());
+        _provider.WaitForAssertion(() => Assert.Equal(["010121", "010129"], RowKeys()));
         Key("ArrowLeft"); // back to 01 with 0101 active
-        Assert.Equal("0101", _provider.Find(".mud-ex-active").GetAttribute("data-key"));
+        _provider.WaitForAssertion(() => Assert.Equal("0101", _provider.Find(".mud-ex-active").GetAttribute("data-key")));
         Key("ArrowDown");
         Key("ArrowUp");
         Key("ArrowDown");
@@ -215,9 +222,9 @@ public class HierarchySelectTests : IAsyncLifetime
 
         ClickAt(".mud-ex-hierarchy-select-row", 0); // 01 opens
         Assert.Null(_value);
-        Assert.Empty(_provider.FindAll(".mud-ex-whole"));
+        _provider.WaitForAssertion(() => Assert.Empty(_provider.FindAll(".mud-ex-whole")));
         Key("Enter"); // 0101 has children: opens
-        Assert.Equal(["010121", "010129"], RowKeys());
+        _provider.WaitForAssertion(() => Assert.Equal(["010121", "010129"], RowKeys()));
         Key("Enter");
         Assert.Equal("010121", _value?.Code);
     }
@@ -235,10 +242,10 @@ public class HierarchySelectTests : IAsyncLifetime
             .Add(c => c.ValueChanged, v => _value = v));
         Open(cut);
 
-        Assert.Equal(2, _provider.FindAll(".mud-ex-hierarchy-select-row").Count);
-        Assert.Empty(_provider.FindAll(".mud-ex-hierarchy-select-code"));
+        _provider.WaitForAssertion(() => Assert.Equal(2, _provider.FindAll(".mud-ex-hierarchy-select-row").Count));
+        _provider.WaitForAssertion(() => Assert.Empty(_provider.FindAll(".mud-ex-hierarchy-select-code")));
         Search.Input("other");
-        Assert.Equal(["Live animals › Horses"], Paths());
+        _provider.WaitForAssertion(() => Assert.Equal(["Live animals › Horses"], Paths()));
         ClickAt(".mud-ex-hierarchy-select-row");
         Assert.Equal("010129", _value?.Code);
     }
@@ -252,16 +259,16 @@ public class HierarchySelectTests : IAsyncLifetime
         var cut = Render(p => p.Add(c => c.MaxItems, 50), items);
         Open(cut);
 
-        Assert.Equal(50, RowKeys().Length);
-        Assert.Contains("50 more", _provider.Find(".mud-ex-hierarchy-select-more").TextContent);
+        _provider.WaitForAssertion(() => Assert.Equal(50, RowKeys().Length));
+        _provider.WaitForAssertion(() => Assert.Contains("50 more", _provider.Find(".mud-ex-hierarchy-select-more").TextContent));
 
         Search.Input("Heading");
-        Assert.Equal(50, RowKeys().Length);
-        Assert.Contains($"{100 * 40 - 50} more", _provider.Find(".mud-ex-hierarchy-select-more").TextContent);
+        _provider.WaitForAssertion(() => Assert.Equal(50, RowKeys().Length));
+        _provider.WaitForAssertion(() => Assert.Contains($"{100 * 40 - 50} more", _provider.Find(".mud-ex-hierarchy-select-more").TextContent));
 
         Search.Input("00107");
-        Assert.Equal(["00107"], RowKeys());
-        Assert.Equal(["001 Chapter 1"], Paths());
+        _provider.WaitForAssertion(() => Assert.Equal(["00107"], RowKeys()));
+        _provider.WaitForAssertion(() => Assert.Equal(["001 Chapter 1"], Paths()));
     }
 
     [Fact]
@@ -284,6 +291,7 @@ public class HierarchySelectTests : IAsyncLifetime
         Assert.Contains("Commodity *", form.Markup);
 
         form.Find("input").Click();
+        _provider.WaitForAssertion(() => Assert.Equal(3, _provider.FindAll(".mud-ex-hierarchy-select-row").Count));
         ClickAt(".mud-ex-hierarchy-select-row", 2); // 03
         await form.InvokeAsync(() => form.Instance.Validate());
         Assert.True(form.Instance.IsValid);
@@ -312,7 +320,7 @@ public class HierarchySelectTests : IAsyncLifetime
     {
         var cut = Render(p => p.Add(c => c.ItemTemplate, n => $"<b class='own'>{n.Name.ToUpperInvariant()}</b>"));
         Open(cut);
-        Assert.Equal("LIVE ANIMALS", _provider.Find(".own").TextContent);
+        _provider.WaitForAssertion(() => Assert.Equal("LIVE ANIMALS", _provider.Find(".own").TextContent));
     }
 
     [Fact]
@@ -335,11 +343,12 @@ public class HierarchySelectTests : IAsyncLifetime
         Open(cut);
 
         Search.Input("horses");
+        _provider.WaitForAssertion(() => Assert.Equal("0101", RowKeys()[0]));
         ClickAt(".mud-ex-hierarchy-select-row"); // 0101
         Assert.Null(_value);
         Assert.True(cut.Instance.IsOpen);
-        Assert.Equal(["010121", "010129"], RowKeys());
-        Assert.Equal(["All", "01", "0101"], _provider.FindAll(".mud-ex-hierarchy-select-crumb").Select(c => c.TextContent.Trim()));
+        _provider.WaitForAssertion(() => Assert.Equal(["010121", "010129"], RowKeys()));
+        _provider.WaitForAssertion(() => Assert.Equal(["All", "01", "0101"], _provider.FindAll(".mud-ex-hierarchy-select-crumb").Select(c => c.TextContent.Trim())));
     }
 
     [Fact]
@@ -347,20 +356,20 @@ public class HierarchySelectTests : IAsyncLifetime
     {
         var cut = Render();
         Open(cut);
-        Assert.Empty(_provider.FindAll(".mud-ex-level-forward, .mud-ex-level-back")); // opening does not slide
+        _provider.WaitForAssertion(() => Assert.Empty(_provider.FindAll(".mud-ex-level-forward, .mud-ex-level-back"))); // opening does not slide
 
         ClickAt(".mud-ex-hierarchy-select-open"); // into 01
-        Assert.Contains("slideInRight", _provider.Find(".mud-ex-level-forward").GetAttribute("style"));
+        _provider.WaitForAssertion(() => Assert.Contains("slideInRight", _provider.Find(".mud-ex-level-forward").GetAttribute("style")));
 
         ClickAt(".mud-ex-hierarchy-select-crumb"); // back to all
-        Assert.Contains("slideInLeft", _provider.Find(".mud-ex-level-back").GetAttribute("style"));
+        _provider.WaitForAssertion(() => Assert.Contains("slideInLeft", _provider.Find(".mud-ex-level-back").GetAttribute("style")));
 
         Key("ArrowRight");
         Key("ArrowLeft");
-        Assert.NotNull(_provider.Find(".mud-ex-level-back"));
+        _provider.WaitForAssertion(() => Assert.NotNull(_provider.Find(".mud-ex-level-back")));
 
         Search.Input("horses");
-        Assert.Empty(_provider.FindAll(".mud-ex-level-forward, .mud-ex-level-back")); // search hits do not slide
+        _provider.WaitForAssertion(() => Assert.Empty(_provider.FindAll(".mud-ex-level-forward, .mud-ex-level-back"))); // search hits do not slide
     }
 
     [Fact]
@@ -369,7 +378,7 @@ public class HierarchySelectTests : IAsyncLifetime
         var cut = Render(p => p.Add(c => c.LevelAnimation, null));
         Open(cut);
         ClickAt(".mud-ex-hierarchy-select-open");
-        Assert.DoesNotContain("animation", _provider.Find(".mud-ex-hierarchy-select-level").GetAttribute("style") ?? "");
+        _provider.WaitForAssertion(() => Assert.DoesNotContain("animation", _provider.Find(".mud-ex-hierarchy-select-level").GetAttribute("style") ?? ""));
 
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "MudBlazor.Extensions", "wwwroot", "mudBlazorExtensions.css")))
