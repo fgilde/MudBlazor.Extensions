@@ -1824,6 +1824,118 @@
         <member name="F:MudBlazor.Extensions.Components.MudExDocumentView.Web">
             <summary>One continuous sheet.</summary>
         </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExHierarchySelect`1">
+            <summary>
+            Chooses one item of a tree: a level at a time with a breadcrumb back up, any level can be chosen as a whole or narrowed down,
+            and a search over every level that shows each hit with its path. The field shows the chosen item with its path
+            ("01 Live animals › 0101 Horses"). The tree comes either as a flat list with <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.KeyFunc"/> and <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ParentKeyFunc"/>
+            or as roots with a <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ChildrenSelector"/>. Renders one level or at most <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.MaxItems"/> rows, so lists of thousands stay fast.
+            Keyboard: arrows move, Enter chooses, Right opens the children, Left goes up, Escape closes.
+            </summary>
+            <typeparam name="TItem">Type of the items.</typeparam>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Items">
+            <summary>
+            The items: every item of the tree in the order to show them when <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ParentKeyFunc"/> is set (or a flat list without it),
+            the top-level items when <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ChildrenSelector"/> is set.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ChildrenSelector">
+            <summary>The children of an item (null or empty for a leaf); <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Items"/> are then the roots.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.KeyFunc">
+            <summary>The key of an item; defaults to the item itself.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ParentKeyFunc">
+            <summary>
+            The key of an item's parent in a flat <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Items"/> list; null, or a key that is not among the items, makes it a top-level item.
+            For codes whose parent is their longest prefix (01 › 0101 › 010121) use <see cref="M:MudBlazor.Extensions.Helper.MudExHierarchy.PrefixParentFunc``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.String})"/>.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.TextFunc">
+            <summary>The text of an item; defaults to <see cref="M:System.Object.ToString"/>.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.CodeFunc">
+            <summary>An optional short code shown as a chip before the text, in the path and the breadcrumb, and searched with the text.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ItemFilter">
+            <summary>
+            Only items this returns true for are offered (e.g. only visible ones). The children of a left out item move up to its nearest offered ancestor.
+            A chosen item that is left out still shows in the field.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ItemTemplate">
+            <summary>Own content for an item's text in the list; the code chip, path, check mark and children button stay.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.AllowSelectionOfNonEmptyNodes">
+            <summary>
+            Set to true to allow selection of items with children, as in MudExTreeView: the level of a parent then starts with a row that chooses
+            the parent as a whole. Off (default), only leaves can be chosen; choosing a parent, in a level or among the search hits, opens its children.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.LevelAnimation">
+            <summary>
+            The animation of a level change: forward (into the children) it enters from the right, back (breadcrumb, Left key) from the left.
+            Null turns it off; it is left out anyway when the user prefers reduced motion.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.LevelAnimationDuration">
+            <summary>Duration of the <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.LevelAnimation"/>.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Clearable">
+            <summary>Shows a button that clears the chosen item.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Dense">
+            <summary>Compact field and rows.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.MaxItems">
+            <summary>The most rows rendered at once (search hits or a level); a note tells how many more there are.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.SearchDebounceInterval">
+            <summary>Milliseconds the search waits after the last key stroke.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.SearchPlaceholder">
+            <summary>Placeholder of the search box.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.PathSeparator">
+            <summary>Separator between the levels of a path.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ShowPathInField">
+            <summary>Whether the field shows the chosen item with its parents (default) or the item alone.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ShowKeyboardHints">
+            <summary>Shows the keyboard hints below the list (hidden on narrow screens anyway).</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ListMaxHeight">
+            <summary>Maximum height of the list in pixels.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.PopoverClass">
+            <summary>Additional classes for the dropdown panel.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.IsOpen">
+            <summary>Whether the dropdown is open.</summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Shown">
+            <summary>The chosen item with its path, e.g. "01 Live animals › 0101 Horses".</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExHierarchySelect`1.GetDefaultConverter">
+            <inheritdoc />
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExHierarchySelect`1.OnParametersSet">
+            <inheritdoc />
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Refresh">
+            <summary>Builds the tree again, e.g. after <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Items"/> changed in place.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExHierarchySelect`1.OpenAsync">
+            <summary>Opens the dropdown at the level of the chosen item.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Close">
+            <summary>Closes the dropdown.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExHierarchySelect`1.Ancestors(`0)">
+            <summary>The offered parents of an item from the top down.</summary>
+        </member>
         <member name="T:MudBlazor.Extensions.Components.IMudExFileEditor">
             <summary>
             A file display that can edit and save the file it shows.
@@ -31264,6 +31376,21 @@
         <member name="M:MudBlazor.Extensions.Helper.MudExFonts.ImportUriText(System.String,System.String)">
             <summary>
             Creates the css import statement for a font
+            </summary>
+        </member>
+        <member name="T:MudBlazor.Extensions.Helper.MudExHierarchy">
+            <summary>
+            Builds parent links for trees that exist only in codes, like customs tariff numbers ("01" › "0101" › "010121"):
+            the parent of a code is the longest other code that starts it.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Helper.MudExHierarchy.PrefixParents(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>The parent code of every code (null at the top). Codes are trimmed and compared without case; the result holds the codes as given.</summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Helper.MudExHierarchy.PrefixParentFunc``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.String})">
+            <summary>
+            A parent key function for <see cref="P:MudBlazor.Extensions.Components.MudExHierarchySelect`1.ParentKeyFunc"/> from the items' codes (see <see cref="M:MudBlazor.Extensions.Helper.MudExHierarchy.PrefixParents(System.Collections.Generic.IEnumerable{System.String})"/>).
+            Use it with a key function that returns the trimmed code: <c>KeyFunc="i =&gt; i.Code.Trim()"</c>.
             </summary>
         </member>
         <member name="T:MudBlazor.Extensions.Helper.MudExJsonHelper">
