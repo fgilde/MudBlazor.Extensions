@@ -1,0 +1,159 @@
+.mud-ex-hierarchy-select-field input {
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
+.mud-ex-hierarchy-select-search {
+    padding: 8px 8px 4px;
+}
+
+.mud-ex-hierarchy-select-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 0 12px 6px;
+    font-size: .8125rem;
+}
+
+.mud-ex-hierarchy-select-crumb {
+    border: 0;
+    background: none;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--mud-palette-primary);
+    cursor: pointer;
+    font: inherit;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mud-ex-hierarchy-select-crumb:hover:not(:disabled) {
+    background: var(--mud-palette-action-default-hover);
+}
+
+.mud-ex-hierarchy-select-crumb:disabled {
+    color: var(--mud-palette-text-primary);
+    font-weight: 600;
+    cursor: default;
+}
+
+.mud-ex-hierarchy-select-sep {
+    color: var(--mud-palette-text-secondary);
+}
+
+.mud-ex-hierarchy-select-list {
+    overflow-y: auto;
+    border-top: 1px solid var(--mud-palette-lines-default);
+}
+
+.mud-ex-hierarchy-select-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 4px 8px 4px 12px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    color: var(--mud-palette-text-primary);
+}
+
+.mud-ex-dense .mud-ex-hierarchy-select-row {
+    min-height: 32px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.mud-ex-hierarchy-select-row.mud-ex-active {
+    background: var(--mud-palette-action-default-hover);
+}
+
+.mud-ex-hierarchy-select-row.mud-ex-chosen {
+    border-left-color: var(--mud-palette-primary);
+}
+
+.mud-ex-hierarchy-select-row.mud-ex-whole {
+    color: var(--mud-palette-primary);
+    border-bottom: 1px dashed var(--mud-palette-lines-default);
+}
+
+.mud-ex-hierarchy-select-code {
+    flex: 0 0 auto;
+    min-width: 3.5rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--mud-palette-background-gray);
+    color: var(--mud-palette-text-primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .8125rem;
+    text-align: center;
+}
+
+.mud-ex-hierarchy-select-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mud-ex-hierarchy-select-text {
+    font-size: .875rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.mud-ex-hierarchy-select-path {
+    font-size: .75rem;
+    color: var(--mud-palette-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mud-ex-hierarchy-select-icon {
+    flex: 0 0 auto;
+}
+
+.mud-ex-hierarchy-select-open {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    border: 1px solid var(--mud-palette-lines-default);
+    background: none;
+    border-radius: 12px;
+    padding: 1px 4px 1px 8px;
+    color: var(--mud-palette-text-secondary);
+    font-size: .75rem;
+    cursor: pointer;
+}
+
+.mud-ex-hierarchy-select-open:hover,
+.mud-ex-hierarchy-select-open:focus-visible {
+    color: var(--mud-palette-primary);
+    border-color: var(--mud-palette-primary);
+}
+
+.mud-ex-hierarchy-select-note {
+    padding: 10px 12px;
+    font-size: .8125rem;
+    color: var(--mud-palette-text-secondary);
+}
+
+.mud-ex-hierarchy-select-keys {
+    padding: 4px 12px 6px;
+    font-size: .6875rem;
+    color: var(--mud-palette-text-secondary);
+    border-top: 1px solid var(--mud-palette-lines-default);
+}
+
+/* touch widths: no keyboard hints, roomier rows */
+@media (max-width: 600px) {
+    .mud-ex-hierarchy-select-keys {
+        display: none;
+    }
+
+    .mud-ex-hierarchy-select-row {
+        min-height: 48px;
+    }
+}
