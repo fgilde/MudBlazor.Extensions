@@ -44,9 +44,7 @@ jobs:
 
     # trusted publishing needs npm 11.5.1 or newer
     - name: Update npm
-      run: |
-        npm install -g npm@latest
-        npm --version
+      run: npm install -g npm@latest
 
     # version.generated.props only exists after the library was built, so a fresh clone would
     # publish 0.0.0. Read the version straight from the library project instead.
@@ -75,9 +73,7 @@ jobs:
     - name: Publish to npm
       if: ${{ inputs.dry_run != true }}
       working-directory: Samples/MudEx.WebComponents/bin/Release/net10.0/publish/wwwroot
-      run: |
-        npm --version
-        npm publish --access public --loglevel verbose
+      run: npm publish --access public
 
     - name: Dry run only
       if: ${{ inputs.dry_run == true }}
