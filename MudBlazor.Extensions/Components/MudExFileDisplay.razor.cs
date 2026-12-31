@@ -807,8 +807,7 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
         if (contentType != null)
         {
             // the tag follows the main type as written, also for "image" or "image/*"; it is only compared, never handed on
-            var idx = contentType.IndexOf('/');
-            mediaType = idx >= 0 ? contentType[..idx].ToLowerInvariant() : contentType.ToLowerInvariant();
+            mediaType = contentType.Split('/')[0].Trim().ToLowerInvariant();
         }
         contentType = SafeContentType.TryNormalize(contentType);
         if (viewDependsOnContentType && !string.IsNullOrEmpty(mediaType))

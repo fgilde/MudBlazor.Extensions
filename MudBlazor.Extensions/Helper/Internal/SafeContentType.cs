@@ -41,8 +41,8 @@ internal static class SafeContentType
                 : IsToken(key) && (quoted ? inner.IndexOfAny(['"', '\\', ',']) < 0 : IsToken(value));
             if (!valid)
                 return null;
-            if (charset == null && key.Equals("charset", StringComparison.OrdinalIgnoreCase) && IsPlain(value))
-                charset = value;
+            if (charset == null && key.Equals("charset", StringComparison.OrdinalIgnoreCase) && IsPlain(inner))
+                charset = inner;
         }
 
         var type = $"{names[0]}/{names[1]}".ToLowerInvariant();
