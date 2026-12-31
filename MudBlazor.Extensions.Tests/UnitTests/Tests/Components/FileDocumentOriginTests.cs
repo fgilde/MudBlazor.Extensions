@@ -301,6 +301,7 @@ public class FileDocumentOriginTests : IAsyncLifetime
     [Theory]
     [InlineData("Text/Plain ; Charset=UTF-8", "text/plain;charset=UTF-8")]
     [InlineData("text/plain;charset=u'x", "text/plain")]
+    [InlineData("text/plain; charset=\"utf-8\"", "text/plain;charset=utf-8")]
     [InlineData("text/plain;x=\"'}\"", "text/plain")]
     [InlineData("video/webm; codecs=vp9", "video/webm")]
     [InlineData("video/webm;codecs=vp8,opus", "video/webm")]
@@ -451,12 +452,18 @@ public class FileDocumentOriginTests : IAsyncLifetime
         Assert.All(BlobTypes(context), type => Assert.Equal("text/plain", type));
     }
 
+    [Theory]
+    [InlineData(255, "image/")]
+    [InlineData(256, "application/octet-stream")]
+    public void ContentType_HasALengthLimit(int length, string expected)
+        => Assert.StartsWith(expected, MudExFileDisplay.UrlTypeFor("image/" + new string('a', length - "image/".Length), "a", true).ContentType);
+
     public static TheoryData<string> Crafted => new()
     {
         "text/plain" + string.Concat(Enumerable.Repeat(";  ", 20)) + ",", // 71 characters
         "text/plain" + string.Concat(Enumerable.Repeat(";  ", 33333)) + ",", // 100010
         "text/plain;a=" + new string('a', 100_000),
-        "text/" + new string('a', 100_000)
+        "image/" + new string('a', 100_000)
     };
 
     [Theory]
@@ -494,6 +501,8 @@ public class FileDocumentOriginTests : IAsyncLifetime
     [InlineData("image/*", "img")]
     [InlineData("video", "video")]
     [InlineData("audio/*", "audio")]
+    [InlineData(" image/*", "img")]
+    [InlineData(" video", "video")]
     public void RenderInfos_ChooseTheTagByTheMainType_AndCarryNoRawType(string contentType, string tag)
     {
         var infos = MudExFileDisplay.GetFileRenderInfos("1", "https://example.org/a", null, contentType);
