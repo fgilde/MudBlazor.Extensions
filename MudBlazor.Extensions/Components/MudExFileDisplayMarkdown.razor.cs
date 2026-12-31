@@ -32,7 +32,7 @@ public partial class MudExFileDisplayMarkdown: IMudExFileDisplay
     {
         // MudMarkdown's fallback pipeline; a MarkdownPipeline parameter set by the developer still wins
         Pipeline = AllowHtml ? null : UntrustedPipeline;
-        CheckLinks = !AllowHtml;
+        UntrustedContent = !AllowHtml;
         base.OnParametersSet();
     }
 

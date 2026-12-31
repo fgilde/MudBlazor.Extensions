@@ -38,6 +38,7 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
     private BrowserInfo _info;
     private bool _internalOverwrite;
     private string _blockedUrl;
+    private string _createdUrl;
     // Viewers get this component as FileDisplayInfos, so they can't tell a new file by reference; the key gives them a fresh instance per file
     private int _fileVersion;
     private (string Url, Stream Stream, bool FallBackInIframe, bool SandBoxIframes, string Message)? _redirectedFrom;
@@ -436,7 +437,15 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
             _internalCall = true;
             _internalOverwrite = true;
             _redirectedFrom ??= (Url, ContentStream, FallBackInIframe, SandBoxIframes, CustomContentErrorMessage);
+            var wasFramed = FallBackInIframe;
             UpdateChangedFields(result);
+            // the url made of a refused file has no type, a frame would stay empty with it
+            if (!wasFramed && FallBackInIframe && ContentStream != null && Url != null && Url == _createdUrl)
+            {
+                Url = null;
+                await EnsureUrlAsync(true);
+                renderInfos = GetRenderInfos();
+            }
             StateHasChanged();
         }
 
@@ -774,14 +783,27 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
 
     /// <summary>
     /// Returns the tag and attributes for the file. A file that could run script in this application is returned as a
-    /// sandboxed iframe, unless <paramref name="allowActiveContent"/> is set.
+    /// sandboxed iframe.
     /// </summary>
     public static (string tag, Dictionary<string, object> attributes) GetFileRenderInfos(
         string id,
         string url, 
         string fileName, string contentType, bool viewDependsOnContentType = true, 
-        bool imageAsBackgroundImage = false, bool fallBackInIframe = false, bool sandBoxIframes = true, string onErrorMethod = "", bool allowActiveContent = false)
+        bool imageAsBackgroundImage = false, bool fallBackInIframe = false, bool sandBoxIframes = true, string onErrorMethod = "")
+        => GetFileRenderInfos(id, url, fileName, contentType, viewDependsOnContentType, imageAsBackgroundImage,
+            fallBackInIframe, sandBoxIframes, onErrorMethod, allowActiveContent: false);
+
+    /// <summary>
+    /// Returns the tag and attributes for the file. A file that could run script in this application is returned as a
+    /// sandboxed iframe, unless <paramref name="allowActiveContent"/> is set.
+    /// </summary>
+    public static (string tag, Dictionary<string, object> attributes) GetFileRenderInfos(
+        string id,
+        string url,
+        string fileName, string contentType, bool viewDependsOnContentType,
+        bool imageAsBackgroundImage, bool fallBackInIframe, bool sandBoxIframes, string onErrorMethod, bool allowActiveContent)
     {
+        contentType = SafeContentType.TryNormalize(contentType);
         string mediaType = null;
         if (contentType != null)
         {
@@ -917,7 +939,7 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
         {
             Url,
             FileName = $"{FileName}",
-            MimeType = ContentType
+            MimeType = SafeContentType.Normalize(ContentType)
         });
     }
 
@@ -933,7 +955,7 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
         {
             Url,
             FileName = $"{FileName}",
-            MimeType = ContentType
+            MimeType = SafeContentType.Normalize(ContentType)
         });
     }
 
@@ -942,7 +964,7 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
         if ((_componentForFile?.ControlType == null || force) && string.IsNullOrWhiteSpace(Url) && ContentStream != null)
         {
             var (type, useBlob) = UrlTypeFor(ContentType, FileName, StreamUrlHandling == StreamUrlHandling.BlobUrl, AllowActiveContent, ForceNativeRender || FallBackInIframe);
-            Url = await FileService.ReadDataUrlForStreamAsync(ContentStream, type, useBlob, _componentCts?.Token ?? CancellationToken.None);
+            Url = _createdUrl = await FileService.ReadDataUrlForStreamAsync(ContentStream, type, useBlob, _componentCts?.Token ?? CancellationToken.None);
         }
     }
 

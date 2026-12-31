@@ -272,7 +272,7 @@ public partial class MudExFileDisplayDocument : IMudExFileDisplay
         var html = message.HtmlBody ?? (message.TextBody != null ? $"<pre>{System.Net.WebUtility.HtmlEncode(message.TextBody)}</pre>" : "<p>No message body available.</p>");
         html = message.ResolveCidImages(html);
         html = message.PrependHeaders(html);
-        _attachments = message.Attachments.Select(a => new MailAttachment(a.Name, a.MimeType, a.Data)).ToList();
+        _attachments = message.Attachments.Select(a => new MailAttachment(a.Name, SafeContentType.Normalize(a.MimeType), a.Data)).ToList();
 
         if (JsReference != null)
         {
@@ -330,7 +330,7 @@ public partial class MudExFileDisplayDocument : IMudExFileDisplay
             {
                 var inline = !string.IsNullOrEmpty(file.ContentId) && html?.Contains($"cid:{file.ContentId}", StringComparison.OrdinalIgnoreCase) == true;
                 if (file.Data != null && !file.Hidden && !inline)
-                    result.Add(new MailAttachment(file.FileName, file.MimeType ?? MimeType.GetMimeType(file.FileName), file.Data));
+                    result.Add(new MailAttachment(file.FileName, SafeContentType.Normalize(file.MimeType ?? MimeType.GetMimeType(file.FileName)), file.Data));
             }
             else if (attachment is MsgReader.Outlook.Storage.Message mail)
             {
@@ -433,7 +433,7 @@ public partial class MudExFileDisplayDocument : IMudExFileDisplay
             if (string.IsNullOrEmpty(att.ContentId) || att.Data == null)
                 continue;
 
-            var mimeType = att.MimeType ?? "application/octet-stream";
+            var mimeType = SafeContentType.Normalize(att.MimeType);
             var dataUri = $"data:{mimeType};base64,{Convert.ToBase64String(att.Data)}";
             html = html.Replace($"cid:{att.ContentId}", dataUri, StringComparison.OrdinalIgnoreCase);
         }

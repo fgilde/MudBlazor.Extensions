@@ -1,4 +1,5 @@
-﻿using Markdig.Syntax.Inlines;
+﻿using Markdig.Helpers;
+using Markdig.Syntax.Inlines;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using MudBlazor.Extensions.Helper;
@@ -21,11 +22,11 @@ public partial class MudExMarkdown
 
 
     /// <summary>
-    /// For markdown written by others: a link or image address that could run script is not rendered,
-    /// whatever <see cref="MudMarkdown.MarkdownPipeline"/> parsed it.
+    /// For markdown written by others: raw HTML is shown as text and a link or image address that could run script is
+    /// not rendered, whatever <see cref="MudMarkdown.MarkdownPipeline"/> parsed it.
     /// </summary>
     [Parameter]
-    public bool CheckLinks { get; set; }
+    public bool UntrustedContent { get; set; }
 
     /// <summary>
     /// The theme of the code block
@@ -48,12 +49,29 @@ public partial class MudExMarkdown
     protected override void RenderInlines(RenderTreeBuilder builder1, ref int elementIndex1, ContainerInline inlines)
     {
         // every link is rendered through here, nested ones by recursion
-        if (CheckLinks)
+        if (UntrustedContent)
         {
+            foreach (var html in inlines.OfType<HtmlInline>().ToList())
+                html.ReplaceWith(new LiteralInline(html.Tag));
             foreach (var link in inlines.OfType<LinkInline>().Where(l => !IsSafeAddress(l.Url, l.IsImage)))
                 link.Url = link.IsImage ? string.Empty : "#";
         }
         base.RenderInlines(builder1, ref elementIndex1, inlines);
+    }
+
+    /// <inheritdoc />
+    protected override void RenderHtml(in RenderTreeBuilder builder1, ref int elementIndex1, in StringLineGroup lines)
+    {
+        if (!UntrustedContent)
+        {
+            base.RenderHtml(builder1, ref elementIndex1, lines);
+            return;
+        }
+
+        builder1.OpenElement(elementIndex1++, "p");
+        builder1.AddAttribute(elementIndex1++, "style", "white-space: pre-wrap");
+        builder1.AddContent(elementIndex1++, lines.ToString());
+        builder1.CloseElement();
     }
 
     private static bool IsSafeAddress(string url, bool isImage)

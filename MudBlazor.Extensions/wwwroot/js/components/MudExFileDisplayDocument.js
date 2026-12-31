@@ -29,7 +29,7 @@ function cleanSymbols(parsedDocument) {
         if (!node || typeof node !== 'object' || seen.has(node) || ArrayBuffer.isView(node)) continue;
         seen.add(node);
         if (node.type === 'symbol' && !/^[0-9a-f]{1,6}$/i.test(node.char)) node.char = '20';
-        pending.push(...Object.values(node));
+        for (const value of Object.values(node)) pending.push(value); // push(...values) overflows on huge arrays
     }
 }
 
@@ -70,16 +70,24 @@ class MudExFileDisplayDocument {
             iframe.style.height = '100%';
             iframe.style.border = 'none';
             iframe.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+            // about:blank may still be replaced (Firefox), so the body is taken just before the document goes in
+            var loaded = new Promise(function (resolve) { iframe.addEventListener('load', resolve, { once: true }); });
+            var body;
             container.appendChild(iframe);
-            var body = iframe.contentDocument.body;
-            body.style.margin = '0';
 
             window.docx.parseAsync(arrayBuffer, options)
                 .then(function (parsed) {
                     cleanSymbols(parsed);
-                    return window.docx.renderDocument(parsed, body, null, options);
+                    var ready = iframe.contentDocument && iframe.contentDocument.body ? Promise.resolve() : loaded;
+                    return ready.then(function () {
+                        body = iframe.contentDocument.body;
+                        body.style.margin = '0';
+                        return window.docx.renderDocument(parsed, body, null, options);
+                    });
                 })
                 .then(function () {
+                    // links can only be checked now: renderDocument inserts them, then waits for fonts and images before
+                    // it returns. Until then the frame's sandbox (no allow-scripts) keeps a javascript: link dead.
                     secureLinks(body);
                     self.dotnet.invokeMethodAsync('OnDocumentRendered');
                 })

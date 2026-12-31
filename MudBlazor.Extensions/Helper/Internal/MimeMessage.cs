@@ -169,7 +169,7 @@ internal class MimeMessage
     {
         foreach (var (contentId, contentLocation, mimeType, data) in InlineParts)
         {
-            var dataUri = $"data:{mimeType};base64,{Convert.ToBase64String(data)}";
+            var dataUri = $"data:{SafeContentType.Normalize(mimeType)};base64,{Convert.ToBase64String(data)}";
             if (!string.IsNullOrWhiteSpace(contentId))
                 html = html.Replace($"cid:{contentId}", dataUri, StringComparison.OrdinalIgnoreCase);
             if (!string.IsNullOrWhiteSpace(contentLocation))

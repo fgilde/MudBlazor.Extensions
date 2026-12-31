@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Components;
 using MudBlazor.Extensions.Attribute;
 using Nextended.Core;
 
+using MudBlazor.Extensions.Helper.Internal;
+
 namespace MudBlazor.Extensions.Components;
 
 public partial class MudExFileDisplay
@@ -22,14 +24,19 @@ public partial class MudExFileDisplay
 
     /// <summary>
     /// The one rule for showing a file as a document of this application's origin: only types that cannot run script there.
-    /// Content type and name both have to say so; a name without an extension says nothing.
+    /// The content type has to say so, and a file name the MIME map knows must not say something else.
     /// </summary>
     internal static bool CanShowAsDocument(string contentType, string fileName)
     {
+        if (!IsInert(SafeContentType.TryNormalize(contentType)))
+            return false;
         var name = fileName?.TrimEnd('.', ' ') ?? string.Empty;
-        return IsInert(contentType) && (!Path.HasExtension(name) || IsInert(MimeType.GetMimeType(name)));
+        if (!Path.HasExtension(name))
+            return true;
+        var byName = MimeType.GetMimeType(name);
+        return string.IsNullOrEmpty(byName) || byName is SafeContentType.Unknown or "application/unknown" || IsInert(byName);
 
-        static bool IsInert(string type) => InertType.IsMatch(type?.Split(';')[0].Trim().ToLowerInvariant() ?? string.Empty);
+        static bool IsInert(string type) => type != null && InertType.IsMatch(type.Split(';')[0].ToLowerInvariant());
     }
 
     /// <summary>
@@ -37,12 +44,13 @@ public partial class MudExFileDisplay
     /// </summary>
     internal static (string ContentType, bool UseBlob) UrlTypeFor(string contentType, string fileName, bool useBlob, bool allowActiveContent = false, bool framed = false)
     {
+        var type = SafeContentType.Normalize(contentType);
         if (allowActiveContent || CanShowAsDocument(contentType, fileName))
-            return (contentType, useBlob);
+            return (type, useBlob);
         // svg images and sandboxed frames need the real type: a data url is a document of no origin
         var needsType = framed
-                        || contentType?.Contains("svg", StringComparison.OrdinalIgnoreCase) == true
+                        || type.Contains("svg", StringComparison.Ordinal)
                         || fileName?.TrimEnd('.', ' ').EndsWith(".svg", StringComparison.OrdinalIgnoreCase) == true;
-        return needsType ? (contentType, false) : ("application/octet-stream", useBlob);
+        return needsType ? (type, false) : (SafeContentType.Unknown, useBlob);
     }
 }
