@@ -65,7 +65,9 @@ The `MudExFileDisplay` component is designed to display file contents with autom
 - **Text**: TXT, CSV, JSON, XML
 - **Code**: JS, CS, HTML, CSS (with syntax highlighting)
 - **Archives**: ZIP (with file browser)
-- **Markdown**: MD (rendered as HTML)
+- **Markdown**: MD (rendered without raw HTML and script links, as files may come from others; for files you trust set `ParametersForSubControls["AllowHtml"] = true`)
+
+Files that could run script (HTML, SVG, XML, unknown types) are not opened in a new tab or rendered natively as documents of your application; `AllowActiveContent="true"` changes that for files you trust. A file given as a URL of your application's own server is governed by that server's response headers: for files of other people it must send `X-Content-Type-Options: nosniff` and either `Content-Disposition: attachment` or `Content-Security-Policy: sandbox`.
 
 `MudExImageViewer` uses the browser's native AVIF support and loads pinned browser decoders for PSD/PSB and
 HEIC/HEIF only when one of those formats is opened. Photoshop files expose a layer panel whose entries can be
@@ -292,6 +294,6 @@ Experience the component: [File Display Demo](https://www.mudex.org/file-display
 
 ## See Also
 
-- [Upload Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/17a0d9625f94c6ee9eddc909565e3c974880610b/docs/components/upload-edit.md) - File upload component
-- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/17a0d9625f94c6ee9eddc909565e3c974880610b/docs/components/object-edit.md) - Form generation
-- [Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/17a0d9625f94c6ee9eddc909565e3c974880610b/docs/extensions/dialog-extensions.md) - Enhanced dialogs
+- [Upload Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/14b5340f13eac9aeb60f2a741fbe10e069818061/docs/components/upload-edit.md) - File upload component
+- [Object Edit](https://github.com/fgilde/MudBlazor.Extensions/blob/14b5340f13eac9aeb60f2a741fbe10e069818061/docs/components/object-edit.md) - Form generation
+- [Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/14b5340f13eac9aeb60f2a741fbe10e069818061/docs/extensions/dialog-extensions.md) - Enhanced dialogs
