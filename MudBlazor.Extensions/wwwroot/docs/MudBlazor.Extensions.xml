@@ -9409,6 +9409,9 @@
         <member name="M:MudBlazor.Extensions.Components.MudExMarkdown.RenderHtml(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder@,System.Int32@,Markdig.Helpers.StringLineGroup@)">
             <inheritdoc />
         </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExMarkdown.RenderDetailsHtml(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder@,System.Int32@,System.String@,System.String@)">
+            <inheritdoc />
+        </member>
         <member name="M:MudBlazor.Extensions.Components.MudExMarkdown.OnAfterRenderAsync(System.Boolean)">
             <inheritdoc />
         </member>
