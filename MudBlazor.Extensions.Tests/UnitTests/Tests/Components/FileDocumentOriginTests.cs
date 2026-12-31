@@ -373,12 +373,12 @@ public class FileDocumentOriginTests : IAsyncLifetime
 
         var cut = context.Render<MudExFileDisplayFont>(p => p.TryAdd("FileDisplayInfos", new FileInfos(fileName, contentType, Utf8("x"))));
 
-        var style = cut.FindAll("style").FirstOrDefault(s => s.TextContent.Contains("@font-face"))?.TextContent;
+        string Style() => cut.FindAll("style").FirstOrDefault(s => s.TextContent.Contains("@font-face"))?.TextContent;
         if (expected == null)
-            Assert.Null(style);
+            Assert.Null(Style());
         else
-            cut.WaitForAssertion(() => Assert.Contains($"url('{expected}", style), Wait);
-        Assert.DoesNotContain("display:none", style ?? "");
+            cut.WaitForAssertion(() => Assert.Contains($"url('{expected}", Style()), Wait);
+        Assert.DoesNotContain("display:none", Style() ?? "");
     }
 
     [Fact]

@@ -68,10 +68,27 @@ public partial class MudExMarkdown
             return;
         }
 
-        builder1.OpenElement(elementIndex1++, "p");
-        builder1.AddAttribute(elementIndex1++, "style", "white-space: pre-wrap");
-        builder1.AddContent(elementIndex1++, lines.ToString());
-        builder1.CloseElement();
+        RenderAsText(builder1, ref elementIndex1, lines.ToString());
+    }
+
+    /// <inheritdoc />
+    protected override void RenderDetailsHtml(in RenderTreeBuilder builder1, ref int elementIndex1, in string header, in string content)
+    {
+        if (!UntrustedContent)
+        {
+            base.RenderDetailsHtml(builder1, ref elementIndex1, header, content);
+            return;
+        }
+
+        RenderAsText(builder1, ref elementIndex1, $"<details><summary>{header}</summary>{content}</details>");
+    }
+
+    private static void RenderAsText(RenderTreeBuilder builder, ref int elementIndex, string text)
+    {
+        builder.OpenElement(elementIndex++, "p");
+        builder.AddAttribute(elementIndex++, "style", "white-space: pre-wrap");
+        builder.AddContent(elementIndex++, text);
+        builder.CloseElement();
     }
 
     private static bool IsSafeAddress(string url, bool isImage)

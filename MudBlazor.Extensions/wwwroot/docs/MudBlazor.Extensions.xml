@@ -4183,7 +4183,7 @@
         <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.CanShowAsDocument(System.String,System.String)">
             <summary>
             The one rule for showing a file as a document of this application's origin: only types that cannot run script there.
-            Content type and name both have to say so; a name without an extension says nothing.
+            The content type has to say so, and a file name the MIME map knows must not say something else.
             </summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.UrlTypeFor(System.String,System.String,System.Boolean,System.Boolean,System.Boolean)">
@@ -4504,6 +4504,12 @@
             </summary>
             <param name="saveAs">If true the user is asked for a new target</param>
             <returns>True if the content was saved. False if it was not saved or the active renderer is not an editor.</returns>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileRenderInfos(System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.String)">
+            <summary>
+            Returns the tag and attributes for the file. A file that could run script in this application is returned as a
+            sandboxed iframe.
+            </summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileRenderInfos(System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.String,System.Boolean)">
             <summary>
@@ -9386,10 +9392,10 @@
             Simple component to display markdown
             </summary>
         </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExMarkdown.CheckLinks">
+        <member name="P:MudBlazor.Extensions.Components.MudExMarkdown.UntrustedContent">
             <summary>
-            For markdown written by others: a link or image address that could run script is not rendered,
-            whatever <see cref="P:MudBlazor.MudMarkdown.MarkdownPipeline"/> parsed it.
+            For markdown written by others: raw HTML is shown as text and a link or image address that could run script is
+            not rendered, whatever <see cref="P:MudBlazor.MudMarkdown.MarkdownPipeline"/> parsed it.
             </summary>
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExMarkdown.CodeBlockTheme">
@@ -9398,6 +9404,9 @@
             </summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExMarkdown.RenderInlines(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder,System.Int32@,Markdig.Syntax.Inlines.ContainerInline)">
+            <inheritdoc />
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExMarkdown.RenderHtml(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder@,System.Int32@,Markdig.Helpers.StringLineGroup@)">
             <inheritdoc />
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExMarkdown.OnAfterRenderAsync(System.Boolean)">
@@ -30689,6 +30698,28 @@
             <summary>
             Writes 8-bit grayscale or RGB pixels as PNG, so viewers that decode pixels themselves (DICOM, EPSI previews)
             can hand them to the browser. Everything else is decoded and encoded by the browser.
+            </summary>
+        </member>
+        <member name="T:MudBlazor.Extensions.Helper.Internal.SafeContentType">
+            <summary>
+            The content type of a file is written by somebody else: it goes into a blob, a data url, a type attribute or a style only
+            in the form this class returns, never as the raw string.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Helper.Internal.SafeContentType.TryNormalize(System.String)">
+            <summary>
+            "type/subtype" in lower case, followed by the charset if it is a plain one; null if <paramref name="contentType"/>
+            is not exactly one type with well formed parameters.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Helper.Internal.SafeContentType.Normalize(System.String)">
+            <summary>
+            <see cref="M:MudBlazor.Extensions.Helper.Internal.SafeContentType.TryNormalize(System.String)"/>, with application/octet-stream for everything that is not a content type
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Helper.Internal.SafeContentType.TryReadDataUrl(System.String,System.Byte[]@,System.String@)">
+            <summary>
+            Reads a base64 data url, also with a type like image/svg+xml or with parameters
             </summary>
         </member>
         <member name="M:MudBlazor.Extensions.Helper.Internal.SizeParser.ParseMudExSize``1(System.String)">
