@@ -558,6 +558,21 @@ public class FileDocumentOriginTests : IAsyncLifetime
         cut.WaitForAssertion(() => Assert.Equal("", cut.Find("iframe.mud-ex-notebook-html-output").GetAttribute("sandbox")), Wait);
     }
 
+    [Theory]
+    [InlineData("text/plain;,text/html")]
+    [InlineData("video")]
+    [InlineData(" image/png")]
+    [InlineData("a b/c")]
+    public void Icon_OfAMalformedContentType_DoesNotThrow(string contentType)
+        => Assert.NotEmpty(MudBlazor.Extensions.Helper.BrowserFileExt.IconForFile(contentType));
+
+    // a frame of its own cannot show octet-stream either way; a media element plays it from a blob, not from a data url
+    [Theory]
+    [InlineData("video", "v.webm")]
+    [InlineData("audio/*", "a.mp3")]
+    public void UnknownType_StaysABlob_AlsoWhenForcedNative(string contentType, string fileName)
+        => Assert.Equal(("application/octet-stream", true), MudExFileDisplay.UrlTypeFor(contentType, fileName, true, framed: true));
+
     private sealed record UrlInfos(string Url) : IMudExFileDisplayInfos
     {
         public string FileName => "a.ttf";
