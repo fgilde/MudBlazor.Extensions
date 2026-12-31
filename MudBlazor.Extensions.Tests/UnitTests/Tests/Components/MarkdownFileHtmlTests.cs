@@ -54,6 +54,9 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
                                        **done**
                                        """;
 
+    // the markdown control renders only after its scripts "loaded", which takes about two seconds without a browser
+    private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
+
     private readonly List<BunitContext> _contexts = [];
 
     public Task InitializeAsync() => Task.CompletedTask;
@@ -111,7 +114,7 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
     {
         var cut = Viewer<MudExFileDisplayMarkdown>("readme.md", "text/markdown", RawHtml + "\n\n**done**");
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("strong")));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("strong")), Wait);
         AssertNoForeignMarkup(cut);
         var text = cut.Find(".mud-markdown-body").TextContent;
         foreach (var shown in new[] { "<iframe srcdoc=", "<img src=x onerror=", "<script>alert(3)", "<b onclick=", "<a href=" })
@@ -123,7 +126,7 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
     {
         var cut = Viewer<MudExFileDisplayMarkdown>("readme.md", "text/markdown", ScriptLinks);
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("strong")));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("strong")), Wait);
         Assert.DoesNotContain(cut.FindAll("[href], [src]"), e => Scheme(e) is "javascript" or "vbscript" or "data");
     }
 
@@ -132,7 +135,7 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
     {
         var cut = Viewer<MudExFileDisplayMarkdown>("readme.md", "text/markdown", Normal);
 
-        cut.WaitForAssertion(() => Assert.Equal("bold", cut.Find("strong").TextContent));
+        cut.WaitForAssertion(() => Assert.Equal("bold", cut.Find("strong").TextContent), Wait);
         Assert.Contains("Title", cut.Find("h1").TextContent);
         Assert.NotEmpty(cut.FindAll("ul li"));
         Assert.NotEmpty(cut.FindAll("table td"));
@@ -147,7 +150,7 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
     {
         var cut = Display(RawHtml + "\n\n**done**");
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("strong")));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("strong")), Wait);
         Assert.NotEmpty(cut.FindComponents<MudExFileDisplayMarkdown>());
         Assert.Empty(cut.FindAll(".mud-markdown-body iframe, .mud-markdown-body script, .mud-markdown-body img[onerror], .mud-markdown-body b[onclick]"));
     }
@@ -157,7 +160,7 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
     {
         var cut = Display("Inline <b class=\"own\">tag</b> **done**", allowHtml: true);
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("b.own")));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("b.own")), Wait);
     }
 
     [Theory]
@@ -168,7 +171,7 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
     {
         var cut = Viewer<MudExFileDisplayCode>("notes.txt", "text/plain", $"before\n{fence}\n\n{RawHtml}\n\n[x](javascript:alert(8))\n");
 
-        cut.WaitForAssertion(() => Assert.Contains("before", cut.Find("pre code").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("before", cut.Find("pre code").TextContent), Wait);
         AssertNoForeignMarkup(cut);
         Assert.Empty(cut.FindAll("a[href^='javascript']"));
         Assert.Contains("<script>alert(3)", cut.Find("pre code").TextContent);
@@ -185,7 +188,7 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
         });
         var cut = Viewer<MudExFileDisplayNotebook>("book.ipynb", "application/x-ipynb+json", notebook);
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("strong")));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("strong")), Wait);
         AssertNoForeignMarkup(cut);
         Assert.DoesNotContain(cut.FindAll("[href], [src]"), e => Scheme(e) is "javascript" or "vbscript" or "data");
     }
