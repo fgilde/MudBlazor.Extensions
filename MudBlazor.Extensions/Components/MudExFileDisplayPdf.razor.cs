@@ -226,8 +226,15 @@ public partial class MudExFileDisplayPdf : IMudExFileDisplay
     /// <inheritdoc />
     public override async ValueTask DisposeAsync()
     {
-        if (_moduleLoader != null)
-            await _moduleLoader.DisposeAsync();
+        try
+        {
+            if (_moduleLoader != null)
+                await _moduleLoader.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // the browser is gone and the module with it
+        }
         await base.DisposeAsync();
     }
 }

@@ -391,7 +391,7 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
     {
         get
         {
-            var ct = ContentType;
+            var ct = ContentType?.Trim();
             if (ct == null) return null;
             var idx = ct.IndexOf('/');
             return idx >= 0 ? ct[..idx].ToLowerInvariant() : ct.ToLowerInvariant();

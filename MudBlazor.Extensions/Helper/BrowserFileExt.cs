@@ -109,7 +109,8 @@ namespace MudBlazor.Extensions.Helper
             {
                 return IconForFile(new ContentType(contentType));
             }
-            catch (FormatException)
+            // ArgumentException: a parameter given twice
+            catch (Exception e) when (e is FormatException or ArgumentException)
             {
                 // written by somebody else; an icon must not take the page down
                 return Icons.Custom.FileFormats.FileDocument;

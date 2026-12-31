@@ -279,8 +279,15 @@ public class MudExFileService : IMudExFileService
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        foreach (var uri in _blobUris)
-            await RevokeBlobUrlAsync(uri);
+        try
+        {
+            foreach (var uri in _blobUris)
+                await RevokeBlobUrlAsync(uri);
+        }
+        catch (JSDisconnectedException)
+        {
+            // the browser is gone and its blob urls with it; the streams are still ours
+        }
         foreach (var stream in _streams)
             await stream.DisposeAsync();
         _streams.Clear();

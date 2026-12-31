@@ -251,8 +251,8 @@ does not. For HTML, XHTML, SVG, XML and every other type, for a malformed conten
 
 Content types of files are never handed on as written: blobs, `data:` URLs and `type` attributes get `type/subtype`
 (plus a plain `charset`), everything that is not a content type becomes `application/octet-stream`. Other parameters such as
-`codecs` are dropped. A content type with a `;` inside a quoted parameter value, or longer than 255 characters, is treated as a download. The font viewer only embeds known font types, and the file manager downloads as
-`application/octet-stream`.
+`codecs` are dropped. A content type with a `;` inside a quoted parameter value, or longer than 255 characters, is treated
+as a download. The font viewer only embeds known font types, and the file manager downloads as `application/octet-stream`.
 
 A file given as a URL of your application's own server is governed by that server's response headers, not by these rules:
 for files of other people it must send `X-Content-Type-Options: nosniff` and either `Content-Disposition: attachment` or
