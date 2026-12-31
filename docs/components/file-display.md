@@ -67,6 +67,8 @@ The `MudExFileDisplay` component is designed to display file contents with autom
 - **Archives**: ZIP (with file browser)
 - **Markdown**: MD (rendered without raw HTML and script links, as files may come from others; for files you trust set `ParametersForSubControls["AllowHtml"] = true`)
 
+Files that could run script (HTML, SVG, XML, unknown types) are not opened in a new tab or rendered natively as documents of your application; `AllowActiveContent="true"` changes that for files you trust.
+
 `MudExImageViewer` uses the browser's native AVIF support and loads pinned browser decoders for PSD/PSB and
 HEIC/HEIF only when one of those formats is opened. Photoshop files expose a layer panel whose entries can be
 shown and hidden. Common groups, opacity values and blend modes are recomposited in the browser; complex clipping,

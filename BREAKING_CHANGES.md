@@ -221,8 +221,9 @@ document.
 
 `MudExFileDisplay` shows files that may come from other people. Raw HTML in a Markdown file, or in a Markdown cell of a
 Jupyter notebook, is no longer rendered: it is shown as text (HTML comments and `<details>` blocks included). Links with
-an address other than a relative one, `http`, `https`, `mailto`, `tel` or `ftp` point to `#`; images additionally allow
-`data:image/`. `MudExMarkdown`, which renders your own text, is unchanged.
+an address other than a relative one, `http`, `https`, `mailto` or `tel` point to `#`; images additionally allow
+`data:image/`. This also holds with a `MarkdownPipeline` of your own, unless `AllowHtml` is set. `MudExMarkdown`, which renders
+your own text, is unchanged (`CheckLinks` turns the link check on).
 
 If you trust the files, the `AllowHtml` parameter of `MudExFileDisplayMarkdown` and `MudExFileDisplayNotebook` brings the
 old rendering back; their content can then run script in your application:
@@ -230,6 +231,26 @@ old rendering back; their content can then run script in your application:
 ```razor
 <MudExFileDisplay Url="@url" ParametersForSubControls="@(new Dictionary<string, object> { ["AllowHtml"] = true })" />
 ```
+
+---
+
+## Files Are No Longer Shown as Documents of Your Application
+
+A file shown by `MudExFileDisplay` may come from another person. Only types that cannot run script are still opened in a new
+tab or rendered natively (`<object>`, iframe without sandbox): images except SVG, audio, video, PDF, plain text, CSV and JSON.
+Content type **and** file name have to say so. For HTML, XHTML, SVG, XML and every unknown type, or a file without a content type:
+
+- "Open in new browser tab" is not offered and `OpenFileInNewTabAsync` does nothing.
+- Nothing is rendered natively (`HandleContentErrorFunc` is still asked). With `ForceNativeRender` or `FallBackInIframe` the
+  file is shown in an `<iframe sandbox>` without scripts and without your origin.
+- URLs created from a stream or archive entry are `data:` URLs or `application/octet-stream` blobs.
+- `GetFileRenderInfos` returns that sandboxed iframe.
+
+Word documents rendered by the document viewer go into a sandboxed frame, and their links keep only the addresses listed above.
+The zip and mail viewers pass `AllowOpenInNewTab` and `AllowActiveContent` on to the files inside.
+
+If you trust the files, `AllowActiveContent="true"` brings the old behaviour back; their content can then run script as your
+application. Set a `ContentType` (and `FileName`) for files shown by URL, otherwise they count as unknown.
 
 ---
 

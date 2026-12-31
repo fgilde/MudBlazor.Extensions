@@ -4169,6 +4169,418 @@
             Protected method to show the picker
             </summary>
         </member>
+        <member name="T:MudBlazor.Extensions.Components.MudExFileDisplay">
+            <summary>
+            Component to display a file in a iframe or object tag or in a registered viewer that implements IMudExFileDisplay
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowActiveContent">
+            <summary>
+            Shows every file as a document of your application (new tab, native object or frame without sandbox); only set this
+            for files you trust, because their content can then run script as your application.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.CanShowAsDocument(System.String,System.String)">
+            <summary>
+            The one rule for showing a file as a document of this application's origin: only types that cannot run script there.
+            Content type and name both have to say so; a name without an extension says nothing.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.UrlTypeFor(System.String,System.String,System.Boolean,System.Boolean,System.Boolean)">
+            <summary>
+            The type and kind of url to create for the content of a file, so that the url cannot run as this application
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileService">
+            <summary>
+            Reference to the FileService
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.StatusText">
+            <summary>
+            Status text to display in center of file display
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.IgnoredRenderControls">
+            <summary>
+            Specify types of IMudExFileDisplay that should be ignored
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowRenderer">
+            <summary>
+            When true the name of current render control is displayed on the top right
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowFileName">
+            <summary>
+            When true the Filename is displayed on the top right
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.StreamUrlHandling">
+            <summary>
+            How to handle the stream url
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileInfo">
+            <summary>
+            You can set this object with any simple data object that then is used to display file infos
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Dense">
+            <summary>
+            If true, compact vertical padding will be applied to items.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Url">
+            <summary>
+            Url to access file can also be a data Url
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ContentType">
+            <summary>
+            ContentType of loaded file
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.CanClose">
+            <summary>
+            Can close file
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.OnCloseClick">
+            <summary>
+            Event for on close click
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FallBackInIframe">
+            Should be true if file is not a binary one
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ViewDependsOnContentType">
+            <summary>
+            Set this to false to show everything in iframe/object tag otherwise zip, images audio and video will displayed in correct tags
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ForceNativeRender">
+            <summary>
+            Set this to true to initially render native and ignore registered IMudExFileDisplay
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ImageAsBackgroundImage">
+            <summary>
+            Set to true to use image as background-url instead of img tag
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowContentError">
+            <summary>
+            Set to true to display content error is content can't displayed
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.SandBoxIframes">
+            <summary>
+            Set to true to use sandbox mode on iframe to disallow some danger js invocation
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowDownload">
+            <summary>
+            Set to true to allow user to download the loaded file
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowSaveAs">
+            <summary>
+            Set to true to allow user to download the loaded file and specify directly a folder to save file in
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowEdit">
+            <summary>
+            Set to true to allow the user to switch to edit mode if an editor is available for the file
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.EditMode">
+            <summary>
+            True if the file is shown in an editor that accepts changes
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.EditModeChanged">
+            <summary>
+            Raised when the edit mode changes
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowLocalSave">
+            <summary>
+            If true editors may save to a local file when the host does not handle SaveRequested
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.SaveRequested">
+            <summary>
+            Raised before an editor saves, so the host can take over saving
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Saved">
+            <summary>
+            Raised after an editor saved the file
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.IsDirtyChanged">
+            <summary>
+            Raised when the editor gets unsaved changes or loses them
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.IsDirty">
+            <summary>
+            True if the active editor has unsaved changes
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.CanEdit">
+            <summary>
+            True if an editor is available that can edit the current file
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowCopyUrl">
+            <summary>
+            Set to true to allow user to copy the file url to clipboard
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowOpenInNewTab">
+            <summary>
+            Set to true to allow user to open url in new tab
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileActions">
+            <summary>
+            Extra menu entries for this display. Actions registered in DI as <see cref="T:MudBlazor.Extensions.Components.MudExFileAction"/> are shown in every display in addition.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileName">
+            <summary>
+            Filename
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ContentStream">
+            <summary>
+            Content stream of the file.
+            Note: This stream should not be closed or disposed.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ColorizeIcons">
+            <summary>
+            If true icons are colored
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.IconColor">
+            <summary>
+            If true icons are colored
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Border">
+            <summary>
+            The frame drawn around the rendered file. 
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowFileMeta">
+            <summary>
+            Set to true to render a <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> with the file metadata inline, at the
+            position given by <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileMetaPlacement"/>. Fed from the same data the info dialog uses.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileMetaPlacement">
+            <summary>
+            Where the inline <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> is rendered relative to the viewer content when
+            <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowFileMeta"/> is true.
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileMetaInformationChanged">
+            <summary>
+            Raised whenever the metadata of the displayed file changes: the same set the info dialog shows, which
+            is the file's own properties plus whatever the active <see cref="T:MudBlazor.Extensions.Components.IMudExFileDisplay"/> contributes.
+            </summary>
+            <remarks>
+            A viewer can only report what it has parsed, and parsing happens after the first render - a csv reports
+            its column and row counts, a pdf its page count, an mp3 its bitrate. So this fires again when the
+            viewer's contribution actually arrives, not just once. Consumers that render their own
+            <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> somewhere else - a separate panel, a sidebar - bind to this instead of
+            collecting anything themselves.
+            </remarks>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.HandleContentErrorFunc">
+            <summary>
+            A function to handle content error.
+            Return true if you have handled the error and false if you want to show the error message
+            For example you can reset Url here to create a proxy fallback or display own not supported image or what ever.
+            If you reset Url or Data here you need also to reset ContentType
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.CustomContentErrorMessage">
+            <summary>
+            Custom content error message to show if a native content from object or iframe raises an error
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ErrorMessage">
+            <summary>
+            Gets or sets a general error message
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ParametersForSubControls">
+            <summary>
+            Specify parameters for viewer controls. If a possible IMudExFileDisplay is found for current content type this parameters will be forwarded
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.MediaType">
+            <summary>
+            Media Type for current file
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.PossiblePlugin">
+            <summary>
+            Returns a plugin that is useful to show the content if the content cant displayed 
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Info">
+            <summary>
+            Current browser informations
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.HandleContentError">
+            <summary>
+            Called if the js side has a content render error.
+            This function returns true if it's handled and false if not.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetJsArguments">
+            <inheritdoc/>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SetStatusTextAsync(System.String)">
+            <summary>
+            Set the status text to display in center of file display
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.OpenFileInNewTabAsync">
+            <summary>
+            Opens the file in a new tab. Does nothing for a file that could run script there, unless <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowActiveContent"/> is set.
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.RemoveStatusTextAsync">
+            <summary>
+            Remove the status text
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView)">
+            <inheritdoc />
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.OnParametersSetAsync">
+            <inheritdoc/>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.OnDirtyStateChangedAsync(System.Boolean)">
+            <summary>
+            Called after <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.IsDirty"/> changed.
+            </summary>
+            <param name="dirty">The new dirty state</param>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ConfirmDiscardChanges">
+            <summary>
+            If true, closing the file or switching the renderer while <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.IsDirty"/> asks the user to save, discard or cancel.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.ConfirmDiscardChangesAsync">
+            <summary>
+            Asks the user what to do with unsaved changes. Returns immediately with true if there is nothing to protect.
+            </summary>
+            <returns>True if the caller may continue (nothing to protect, saved or discarded). False if the user cancelled or saving failed.</returns>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SaveFromShortcut">
+            <summary>
+            Called by the browser when the save shortcut is pressed.
+            </summary>
+            <returns>A task that completes when saving finished.</returns>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SetEditModeAsync(System.Boolean)">
+            <summary>
+            Switches between viewing and editing. Switching to edit mode picks an editor if the active renderer is none.
+            </summary>
+            <param name="editMode">True to edit, false to view</param>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SaveAsync(System.Boolean)">
+            <summary>
+            Saves the file through the active editor
+            </summary>
+            <param name="saveAs">If true the user is asked for a new target</param>
+            <returns>True if the content was saved. False if it was not saved or the active renderer is not an editor.</returns>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileRenderInfos(System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.String,System.Boolean)">
+            <summary>
+            Returns the tag and attributes for the file. A file that could run script in this application is returned as a
+            sandboxed iframe, unless <paramref name="allowActiveContent"/> is set.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.DownloadFileAsync">
+            <summary>
+            Downloads the file using the browser download functionality.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SaveFileAsAsync">
+            <summary>
+            Opens a save file dialog using the File System Access API (showSaveFilePicker) and saves the file to the selected location.
+            Falls back to a regular download if the API is not supported by the browser.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileFinfosAsync(System.Boolean)">
+            <summary>
+            Returns the file infos as dictionary with keys like File, ContentType, Url, Size and more
+            </summary>
+            <param name="withEmptyValues"></param>
+            <returns></returns>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetActiveDisplayMetaInformationAsync">
+            <summary>
+            Gathers the extra meta information the currently active <see cref="T:MudBlazor.Extensions.Components.IMudExFileDisplay"/> contributes,
+            via <see cref="M:MudBlazor.Extensions.Components.IMudExFileDisplay.FileMetaInformationAsync(MudBlazor.Extensions.Components.IMudExFileDisplayInfos)"/>. Shared by <see cref="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileFinfosAsync(System.Boolean)"/>
+            (used by the info dialog) and by the inline <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> rendering.
+            </summary>
+            <remarks>
+            Public because a consumer that renders its own <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> beside this component -
+            <see cref="T:MudBlazor.Extensions.Components.MudExFileManager"/> does - needs the viewer's contribution without the intrinsic file
+            properties <see cref="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileFinfosAsync(System.Boolean)"/> adds, which it already has.
+            </remarks>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.RefreshFileMetaViewDataAsync">
+            <summary>
+            Gathers the data for the inline <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> shown when <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowFileMeta"/>
+            is true: the raw file size plus the same extra meta information the info dialog shows.
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.OnAfterRenderAsync(System.Boolean)">
+            <inheritdoc />
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.RefreshMetaInformationAsync">
+            <summary>
+            Re-reads the active viewer's metadata and publishes it when it changed.
+            </summary>
+            <remarks>
+            A viewer calls this - through <c>FileDisplayInfos.NotifyMetaChangedAsync()</c> - once it has parsed the
+            file, because that is the only moment it knows its row count, bitrate or page count. Without it the
+            value would only surface when something else happens to trigger a render here.
+            </remarks>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.ShowInfoFileInfoAsync">
+            <summary>
+            Shows the info dialog with file information
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.ShowInfoFileInfoAsync(System.Boolean)">
+            <summary>
+            Shows the info dialog with file information
+            </summary>
+            <param name="showEmptyValues"></param>
+            <returns></returns>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.DisposeAsync">
+            <inheritdoc />
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.ShowError(System.String,System.String)">
+            <summary>
+            Shows an error message
+            </summary>
+        </member>
         <member name="T:MudBlazor.Extensions.Components.BrowserContentTypePlugin">
             <summary>
             Plugin information for a content type plugin
@@ -4438,400 +4850,6 @@
         <member name="F:MudBlazor.Extensions.Components.StreamUrlHandling.BlobUrl">
             <summary>
             Automatically use blob url for the stream. The blob url will be revoked after the file is closed
-            </summary>
-        </member>
-        <member name="T:MudBlazor.Extensions.Components.MudExFileDisplay">
-            <summary>
-            Component to display a file in a iframe or object tag or in a registered viewer that implements IMudExFileDisplay
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileService">
-            <summary>
-            Reference to the FileService
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.StatusText">
-            <summary>
-            Status text to display in center of file display
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.IgnoredRenderControls">
-            <summary>
-            Specify types of IMudExFileDisplay that should be ignored
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowRenderer">
-            <summary>
-            When true the name of current render control is displayed on the top right
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowFileName">
-            <summary>
-            When true the Filename is displayed on the top right
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.StreamUrlHandling">
-            <summary>
-            How to handle the stream url
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileInfo">
-            <summary>
-            You can set this object with any simple data object that then is used to display file infos
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Dense">
-            <summary>
-            If true, compact vertical padding will be applied to items.
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Url">
-            <summary>
-            Url to access file can also be a data Url
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ContentType">
-            <summary>
-            ContentType of loaded file
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.CanClose">
-            <summary>
-            Can close file
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.OnCloseClick">
-            <summary>
-            Event for on close click
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FallBackInIframe">
-            Should be true if file is not a binary one
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ViewDependsOnContentType">
-            <summary>
-            Set this to false to show everything in iframe/object tag otherwise zip, images audio and video will displayed in correct tags
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ForceNativeRender">
-            <summary>
-            Set this to true to initially render native and ignore registered IMudExFileDisplay
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ImageAsBackgroundImage">
-            <summary>
-            Set to true to use image as background-url instead of img tag
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowContentError">
-            <summary>
-            Set to true to display content error is content can't displayed
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.SandBoxIframes">
-            <summary>
-            Set to true to use sandbox mode on iframe to disallow some danger js invocation
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowDownload">
-            <summary>
-            Set to true to allow user to download the loaded file
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowSaveAs">
-            <summary>
-            Set to true to allow user to download the loaded file and specify directly a folder to save file in
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowEdit">
-            <summary>
-            Set to true to allow the user to switch to edit mode if an editor is available for the file
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.EditMode">
-            <summary>
-            True if the file is shown in an editor that accepts changes
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.EditModeChanged">
-            <summary>
-            Raised when the edit mode changes
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowLocalSave">
-            <summary>
-            If true editors may save to a local file when the host does not handle SaveRequested
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.SaveRequested">
-            <summary>
-            Raised before an editor saves, so the host can take over saving
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Saved">
-            <summary>
-            Raised after an editor saved the file
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.IsDirtyChanged">
-            <summary>
-            Raised when the editor gets unsaved changes or loses them
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.IsDirty">
-            <summary>
-            True if the active editor has unsaved changes
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.CanEdit">
-            <summary>
-            True if an editor is available that can edit the current file
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowCopyUrl">
-            <summary>
-            Set to true to allow user to copy the file url to clipboard
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowOpenInNewTab">
-            <summary>
-            Set to true to allow user to open url in new tab
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileActions">
-            <summary>
-            Extra menu entries for this display. Actions registered in DI as <see cref="T:MudBlazor.Extensions.Components.MudExFileAction"/> are shown in every display in addition.
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileName">
-            <summary>
-            Filename
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ContentStream">
-            <summary>
-            Content stream of the file.
-            Note: This stream should not be closed or disposed.
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ColorizeIcons">
-            <summary>
-            If true icons are colored
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.IconColor">
-            <summary>
-            If true icons are colored
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Border">
-            <summary>
-            The frame drawn around the rendered file. 
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowFileMeta">
-            <summary>
-            Set to true to render a <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> with the file metadata inline, at the
-            position given by <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileMetaPlacement"/>. Fed from the same data the info dialog uses.
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileMetaPlacement">
-            <summary>
-            Where the inline <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> is rendered relative to the viewer content when
-            <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowFileMeta"/> is true.
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.FileMetaInformationChanged">
-            <summary>
-            Raised whenever the metadata of the displayed file changes: the same set the info dialog shows, which
-            is the file's own properties plus whatever the active <see cref="T:MudBlazor.Extensions.Components.IMudExFileDisplay"/> contributes.
-            </summary>
-            <remarks>
-            A viewer can only report what it has parsed, and parsing happens after the first render - a csv reports
-            its column and row counts, a pdf its page count, an mp3 its bitrate. So this fires again when the
-            viewer's contribution actually arrives, not just once. Consumers that render their own
-            <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> somewhere else - a separate panel, a sidebar - bind to this instead of
-            collecting anything themselves.
-            </remarks>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.HandleContentErrorFunc">
-            <summary>
-            A function to handle content error.
-            Return true if you have handled the error and false if you want to show the error message
-            For example you can reset Url here to create a proxy fallback or display own not supported image or what ever.
-            If you reset Url or Data here you need also to reset ContentType
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.CustomContentErrorMessage">
-            <summary>
-            Custom content error message to show if a native content from object or iframe raises an error
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ErrorMessage">
-            <summary>
-            Gets or sets a general error message
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ParametersForSubControls">
-            <summary>
-            Specify parameters for viewer controls. If a possible IMudExFileDisplay is found for current content type this parameters will be forwarded
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.MediaType">
-            <summary>
-            Media Type for current file
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.PossiblePlugin">
-            <summary>
-            Returns a plugin that is useful to show the content if the content cant displayed 
-            </summary>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.Info">
-            <summary>
-            Current browser informations
-            </summary>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.HandleContentError">
-            <summary>
-            Called if the js side has a content render error.
-            This function returns true if it's handled and false if not.
-            </summary>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetJsArguments">
-            <inheritdoc/>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SetStatusTextAsync(System.String)">
-            <summary>
-            Set the status text to display in center of file display
-            </summary>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.OpenFileInNewTabAsync">
-            <summary>
-            Opens the file in a new tab
-            </summary>
-            <returns></returns>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.RemoveStatusTextAsync">
-            <summary>
-            Remove the status text
-            </summary>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SetParametersAsync(Microsoft.AspNetCore.Components.ParameterView)">
-            <inheritdoc />
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.OnParametersSetAsync">
-            <inheritdoc/>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.OnDirtyStateChangedAsync(System.Boolean)">
-            <summary>
-            Called after <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.IsDirty"/> changed.
-            </summary>
-            <param name="dirty">The new dirty state</param>
-        </member>
-        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplay.ConfirmDiscardChanges">
-            <summary>
-            If true, closing the file or switching the renderer while <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.IsDirty"/> asks the user to save, discard or cancel.
-            </summary>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.ConfirmDiscardChangesAsync">
-            <summary>
-            Asks the user what to do with unsaved changes. Returns immediately with true if there is nothing to protect.
-            </summary>
-            <returns>True if the caller may continue (nothing to protect, saved or discarded). False if the user cancelled or saving failed.</returns>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SaveFromShortcut">
-            <summary>
-            Called by the browser when the save shortcut is pressed.
-            </summary>
-            <returns>A task that completes when saving finished.</returns>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SetEditModeAsync(System.Boolean)">
-            <summary>
-            Switches between viewing and editing. Switching to edit mode picks an editor if the active renderer is none.
-            </summary>
-            <param name="editMode">True to edit, false to view</param>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SaveAsync(System.Boolean)">
-            <summary>
-            Saves the file through the active editor
-            </summary>
-            <param name="saveAs">If true the user is asked for a new target</param>
-            <returns>True if the content was saved. False if it was not saved or the active renderer is not an editor.</returns>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileRenderInfos(System.String,System.String,System.String,System.String,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.String)">
-            <summary>
-            Returns the tag and attributes for the file
-            </summary>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.DownloadFileAsync">
-            <summary>
-            Downloads the file using the browser download functionality.
-            </summary>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.SaveFileAsAsync">
-            <summary>
-            Opens a save file dialog using the File System Access API (showSaveFilePicker) and saves the file to the selected location.
-            Falls back to a regular download if the API is not supported by the browser.
-            </summary>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileFinfosAsync(System.Boolean)">
-            <summary>
-            Returns the file infos as dictionary with keys like File, ContentType, Url, Size and more
-            </summary>
-            <param name="withEmptyValues"></param>
-            <returns></returns>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetActiveDisplayMetaInformationAsync">
-            <summary>
-            Gathers the extra meta information the currently active <see cref="T:MudBlazor.Extensions.Components.IMudExFileDisplay"/> contributes,
-            via <see cref="M:MudBlazor.Extensions.Components.IMudExFileDisplay.FileMetaInformationAsync(MudBlazor.Extensions.Components.IMudExFileDisplayInfos)"/>. Shared by <see cref="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileFinfosAsync(System.Boolean)"/>
-            (used by the info dialog) and by the inline <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> rendering.
-            </summary>
-            <remarks>
-            Public because a consumer that renders its own <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> beside this component -
-            <see cref="T:MudBlazor.Extensions.Components.MudExFileManager"/> does - needs the viewer's contribution without the intrinsic file
-            properties <see cref="M:MudBlazor.Extensions.Components.MudExFileDisplay.GetFileFinfosAsync(System.Boolean)"/> adds, which it already has.
-            </remarks>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.RefreshFileMetaViewDataAsync">
-            <summary>
-            Gathers the data for the inline <see cref="T:MudBlazor.Extensions.Components.MudExFileMetaView"/> shown when <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.ShowFileMeta"/>
-            is true: the raw file size plus the same extra meta information the info dialog shows.
-            </summary>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.OnAfterRenderAsync(System.Boolean)">
-            <inheritdoc />
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.RefreshMetaInformationAsync">
-            <summary>
-            Re-reads the active viewer's metadata and publishes it when it changed.
-            </summary>
-            <remarks>
-            A viewer calls this - through <c>FileDisplayInfos.NotifyMetaChangedAsync()</c> - once it has parsed the
-            file, because that is the only moment it knows its row count, bitrate or page count. Without it the
-            value would only surface when something else happens to trigger a render here.
-            </remarks>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.ShowInfoFileInfoAsync">
-            <summary>
-            Shows the info dialog with file information
-            </summary>
-            <returns></returns>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.ShowInfoFileInfoAsync(System.Boolean)">
-            <summary>
-            Shows the info dialog with file information
-            </summary>
-            <param name="showEmptyValues"></param>
-            <returns></returns>
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.DisposeAsync">
-            <inheritdoc />
-        </member>
-        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplay.ShowError(System.String,System.String)">
-            <summary>
-            Shows an error message
             </summary>
         </member>
         <member name="T:MudBlazor.Extensions.Components.MudExFileDisplayAdobe">
@@ -5665,7 +5683,7 @@
         </member>
         <member name="F:MudBlazor.Extensions.Components.MudExFileDisplayMarkdown.UntrustedPipeline">
             <summary>
-            The pipeline for markdown written by others: no raw HTML, and no link that could run script
+            The pipeline for markdown written by others: the extensions MudMarkdown uses by default, without raw HTML
             </summary>
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExFileDisplayMarkdown.OnParametersSet">
@@ -6174,6 +6192,17 @@
         <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayZip.AllowDownload">
             <summary>
             If true user can download all or specific files from zip
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayZip.AllowOpenInNewTab">
+            <summary>
+            Passed on to the viewer of a previewed file, see <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowOpenInNewTab"/>
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayZip.AllowActiveContent">
+            <summary>
+            Shows every entry as a document of your application, see <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.AllowActiveContent"/>; only set
+            this for archives you trust, because their content can then run script as your application.
             </summary>
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayZip.AllowPreview">
@@ -9357,10 +9386,19 @@
             Simple component to display markdown
             </summary>
         </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExMarkdown.CheckLinks">
+            <summary>
+            For markdown written by others: a link or image address that could run script is not rendered,
+            whatever <see cref="P:MudBlazor.MudMarkdown.MarkdownPipeline"/> parsed it.
+            </summary>
+        </member>
         <member name="P:MudBlazor.Extensions.Components.MudExMarkdown.CodeBlockTheme">
             <summary>
             The theme of the code block
             </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExMarkdown.RenderInlines(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder,System.Int32@,Markdig.Syntax.Inlines.ContainerInline)">
+            <inheritdoc />
         </member>
         <member name="M:MudBlazor.Extensions.Components.MudExMarkdown.OnAfterRenderAsync(System.Boolean)">
             <inheritdoc />
