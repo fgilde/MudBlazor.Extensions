@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using Markdig.Helpers;
+using Markdig.Syntax.Inlines;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using MudBlazor.Extensions.Helper;
 using MudBlazor.Extensions.Services;
 
@@ -19,6 +22,13 @@ public partial class MudExMarkdown
 
 
     /// <summary>
+    /// For markdown written by others: raw HTML is shown as text and a link or image address that could run script is
+    /// not rendered, whatever <see cref="MudMarkdown.MarkdownPipeline"/> parsed it.
+    /// </summary>
+    [Parameter]
+    public bool UntrustedContent { get; set; }
+
+    /// <summary>
     /// The theme of the code block
     /// </summary>
     [Parameter]
@@ -33,6 +43,63 @@ public partial class MudExMarkdown
                 InvokeAsync(StateHasChanged);
             }
         }
+    }
+
+    /// <inheritdoc />
+    protected override void RenderInlines(RenderTreeBuilder builder1, ref int elementIndex1, ContainerInline inlines)
+    {
+        // every link is rendered through here, nested ones by recursion
+        if (UntrustedContent)
+        {
+            foreach (var html in inlines.OfType<HtmlInline>().ToList())
+                html.ReplaceBy(new LiteralInline(html.Tag));
+            foreach (var link in inlines.OfType<LinkInline>().Where(l => !IsSafeAddress(l.Url, l.IsImage)))
+                link.Url = link.IsImage ? string.Empty : "#";
+        }
+        base.RenderInlines(builder1, ref elementIndex1, inlines);
+    }
+
+    /// <inheritdoc />
+    protected override void RenderHtml(in RenderTreeBuilder builder1, ref int elementIndex1, in StringLineGroup lines)
+    {
+        if (!UntrustedContent)
+        {
+            base.RenderHtml(builder1, ref elementIndex1, lines);
+            return;
+        }
+
+        RenderAsText(builder1, ref elementIndex1, lines.ToString());
+    }
+
+    /// <inheritdoc />
+    protected override void RenderDetailsHtml(in RenderTreeBuilder builder1, ref int elementIndex1, in string header, in string content)
+    {
+        if (!UntrustedContent)
+        {
+            base.RenderDetailsHtml(builder1, ref elementIndex1, header, content);
+            return;
+        }
+
+        RenderAsText(builder1, ref elementIndex1, $"<details><summary>{header}</summary>{content}</details>");
+    }
+
+    private static void RenderAsText(RenderTreeBuilder builder, ref int elementIndex, string text)
+    {
+        builder.OpenElement(elementIndex++, "p");
+        builder.AddAttribute(elementIndex++, "style", "white-space: pre-wrap");
+        builder.AddContent(elementIndex++, text);
+        builder.CloseElement();
+    }
+
+    private static bool IsSafeAddress(string url, bool isImage)
+    {
+        // browsers ignore whitespace and control characters inside a scheme ("java\tscript:")
+        var address = new string((url ?? string.Empty).Where(c => c > ' ').ToArray());
+        var colon = address.IndexOf(':');
+        if (colon < 0 || address.AsSpan(0, colon).IndexOfAny('/', '?', '#') >= 0)
+            return true; // relative
+        return address[..colon].ToLowerInvariant() is "http" or "https" or "mailto" or "tel"
+               || (isImage && address.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <inheritdoc />

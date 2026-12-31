@@ -135,7 +135,7 @@ public partial class MudExFileDisplayEInvoice : IMudExFileDisplay
             {
                 // A url, not the stream: the code view may load it again whenever it re-renders.
                 var url = await FileService.ReadDataUrlForStreamAsync(
-                    new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml)), "text/xml", useBlob: true);
+                    new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml)), "text/plain", useBlob: true); // xml can run script, text cannot
                 _xmlInfos = new FileSource(_invoice.EmbeddedFileName ?? FileDisplayInfos?.FileName ?? "invoice.xml", url, "text/xml");
             }
         }

@@ -27,7 +27,7 @@
   <!--Versioning-->
   <PropertyGroup>
     <MajorVersion>9</MajorVersion>
-    <MinorVersion>16</MinorVersion>
+    <MinorVersion>17</MinorVersion>
     <PatchVersion>0</PatchVersion>
   </PropertyGroup>
 

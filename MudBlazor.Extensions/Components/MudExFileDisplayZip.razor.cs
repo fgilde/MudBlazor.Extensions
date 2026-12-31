@@ -169,6 +169,19 @@ public partial class MudExFileDisplayZip : IMudExFileDisplayInfos, IMudExFileDis
     public bool AllowDownload { get; set; } = true;
 
     /// <summary>
+    /// Passed on to the viewer of a previewed file, see <see cref="MudExFileDisplay.AllowOpenInNewTab"/>
+    /// </summary>
+    [Parameter, SafeCategory("Behavior")]
+    public bool AllowOpenInNewTab { get; set; } = true;
+
+    /// <summary>
+    /// Shows every entry as a document of your application, see <see cref="MudExFileDisplay.AllowActiveContent"/>; only set
+    /// this for archives you trust, because their content can then run script as your application.
+    /// </summary>
+    [Parameter, SafeCategory("Behavior")]
+    public bool AllowActiveContent { get; set; }
+
+    /// <summary>
     /// If true user can preview containing files
     /// </summary>
     [Parameter, SafeCategory("Behavior")]
@@ -322,7 +335,10 @@ public partial class MudExFileDisplayZip : IMudExFileDisplayInfos, IMudExFileDis
         if (MimeType.IsArchive(file.ContentType))
             _innerPreviewStream = new MemoryStream(await file.GetBytesAsync(cancellationToken: ct));
         else
-            _innerPreviewUrl = await FileService.CreateDataUrlAsync(file, StreamUrlHandling == StreamUrlHandling.BlobUrl, ct);
+        {
+            var (type, useBlob) = MudExFileDisplay.UrlTypeFor(file.ContentType, file.Name, StreamUrlHandling == StreamUrlHandling.BlobUrl, AllowActiveContent, ForceNativeRender || FallBackInIframe);
+            _innerPreviewUrl = await FileService.CreateDataUrlAsync(await file.GetBytesAsync(cancellationToken: ct), type, useBlob, ct);
+        }
     }
 
     private void ClosePreview()

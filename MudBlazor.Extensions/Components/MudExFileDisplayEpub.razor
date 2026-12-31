@@ -97,7 +97,7 @@
                 <MudText Typo="Typo.caption">@_selected?.Title</MudText>
             </div>
             @* srcdoc keeps the book's own css from leaking into the app; the html is already self contained *@
-            <iframe class="mud-ex-epub-frame" sandbox="allow-same-origin" srcdoc="@_chapterHtml"></iframe>
+            <iframe class="mud-ex-epub-frame" sandbox="" srcdoc="@_chapterHtml"></iframe>
         </div>
     }
     else if (!string.IsNullOrEmpty(_errorMessage))

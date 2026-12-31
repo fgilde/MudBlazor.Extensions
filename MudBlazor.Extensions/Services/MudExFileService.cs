@@ -59,9 +59,9 @@ public class MudExFileService : IMudExFileService
             ms = new MemoryStream();
             await content.CopyToAsync(ms, ct);
         }
-        else if (Nextended.Core.Types.DataUrl.TryParse(fileDisplayInfos.Url, out var data))
+        else if (SafeContentType.TryReadDataUrl(fileDisplayInfos.Url, out var bytes, out _))
         {
-            ms = new MemoryStream(data.Bytes);
+            ms = new MemoryStream(bytes);
         }
         else if (!string.IsNullOrEmpty(fileDisplayInfos.Url))
         {          
@@ -93,8 +93,8 @@ public class MudExFileService : IMudExFileService
             var copy = await CopyStreamAsync(content, ct);
             return await ReadAsStringFromStream(copy, ct); // If we have already a valid stream we can use it
         }
-        if (Nextended.Core.Types.DataUrl.TryParse(fileDisplayInfos.Url, out var data)) // If not but given url is a data url we can use the bytes from it
-            return await ReadAsStringFromStream(new MemoryStream(data.Bytes), ct);
+        if (SafeContentType.TryReadDataUrl(fileDisplayInfos.Url, out var bytes, out _)) // If not but given url is a data url we can use the bytes from it
+            return await ReadAsStringFromStream(new MemoryStream(bytes), ct);
         if (!string.IsNullOrEmpty(fileDisplayInfos.Url)) // Otherwise we load the file        
         {
             if (MudExResource.IsServerSide && fileDisplayInfos.Url.StartsWith("blob:")) // If server side rendering we need to ensure client is reading the blob
@@ -133,8 +133,8 @@ public class MudExFileService : IMudExFileService
     {
         if(string.IsNullOrEmpty(url) || url.StartsWith("blob:", StringComparison.InvariantCultureIgnoreCase))
             return url;
-        if (Nextended.Core.Types.DataUrl.TryParse(url, out var data))
-            return await CreateBlobUrlAsync(data.Bytes, data.MimeType ?? mimeType, ct);
+        if (SafeContentType.TryReadDataUrl(url, out var content, out var type))
+            return await CreateBlobUrlAsync(content, type ?? mimeType, ct);
         var bytes = await ReadBytesAsync(url, ct);
         return await CreateBlobUrlAsync(bytes, mimeType, ct);
     }
@@ -149,7 +149,7 @@ public class MudExFileService : IMudExFileService
         if(string.IsNullOrEmpty(url) || Nextended.Core.Types.DataUrl.IsDataUrl(url))
             return url;
         var bytes = await ReadBytesAsync(url, ct);                        
-        return await Nextended.Core.Types.DataUrl.GetDataUrlAsync(bytes, mimeType, ct);
+        return await Nextended.Core.Types.DataUrl.GetDataUrlAsync(bytes, SafeContentType.Normalize(mimeType), ct);
     }
 
     /// <summary>
@@ -164,8 +164,8 @@ public class MudExFileService : IMudExFileService
     {
         if (string.IsNullOrWhiteSpace(url))
             return null;
-        if (Nextended.Core.Types.DataUrl.TryParse(url, out var data)) // If not but given url is a data url we can use the bytes from it
-            return data.Bytes;
+        if (SafeContentType.TryReadDataUrl(url, out var bytes, out _)) // If not but given url is a data url we can use the bytes from it
+            return bytes;
         if (MudExResource.IsServerSide && url.StartsWith("blob:", StringComparison.InvariantCultureIgnoreCase)) // If server side rendering we need to ensure client is reading the blob
             return await _jsRuntime.InvokeAsync<byte[]>("MudExUriHelper.readBlobAsByteArray", ct, url);
         
@@ -180,8 +180,8 @@ public class MudExFileService : IMudExFileService
     {
         if (string.IsNullOrWhiteSpace(url))
             return null;
-        if (Nextended.Core.Types.DataUrl.TryParse(url, out var data)) // If not but given url is a data url we can use the bytes from it
-            return new MemoryStream(data.Bytes);
+        if (SafeContentType.TryReadDataUrl(url, out var bytes, out _)) // If not but given url is a data url we can use the bytes from it
+            return new MemoryStream(bytes);
         if (MudExResource.IsServerSide && url.StartsWith("blob:", StringComparison.InvariantCultureIgnoreCase)) // If server side rendering we need to ensure client is reading the blob
         {
             var resultByteArray = await _jsRuntime.InvokeAsync<byte[]>("MudExUriHelper.readBlobAsByteArray", ct, url);
@@ -209,7 +209,7 @@ public class MudExFileService : IMudExFileService
     {
         return useBlob
             ? CreateBlobUrlAsync(bytes, mimeType, ct)
-            : Nextended.Core.Types.DataUrl.GetDataUrlAsync(bytes, mimeType, ct);
+            : Nextended.Core.Types.DataUrl.GetDataUrlAsync(bytes, SafeContentType.Normalize(mimeType), ct);
     }
 
     /// <summary>
@@ -219,12 +219,12 @@ public class MudExFileService : IMudExFileService
     {
         return useBlob
                ? await CreateBlobUrlAsync(await file.GetBytesAsync(cancellationToken: ct), file.ContentType, ct)
-               : await file.GetDataUrlAsync(ct: ct);
+               : await CreateDataUrlAsync(await file.GetBytesAsync(cancellationToken: ct), file.ContentType, false, ct);
     }
 
     private async Task<string> CreateBlobUrlAsync(byte[] bytes, string mimeType, CancellationToken ct = default)
     {
-        var blobUrl = await _jsRuntime.InvokeAsync<string>("MudExUriHelper.createBlobUrlFromByteArray", ct, bytes, mimeType);
+        var blobUrl = await _jsRuntime.InvokeAsync<string>("MudExUriHelper.createBlobUrlFromByteArray", ct, bytes, SafeContentType.Normalize(mimeType));
         _blobUris.Add(blobUrl);
         return blobUrl;
     }
@@ -279,8 +279,15 @@ public class MudExFileService : IMudExFileService
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        foreach (var uri in _blobUris)
-            await RevokeBlobUrlAsync(uri);
+        try
+        {
+            foreach (var uri in _blobUris)
+                await RevokeBlobUrlAsync(uri);
+        }
+        catch (JSDisconnectedException)
+        {
+            // the browser is gone and its blob urls with it; the streams are still ours
+        }
         foreach (var stream in _streams)
             await stream.DisposeAsync();
         _streams.Clear();

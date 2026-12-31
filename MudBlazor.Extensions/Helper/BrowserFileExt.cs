@@ -105,7 +105,16 @@ namespace MudBlazor.Extensions.Helper
         {
             if (string.IsNullOrWhiteSpace(contentType))
                 return Icons.Custom.FileFormats.FileDocument;
-            return IconForFile(new ContentType(contentType));
+            try
+            {
+                return IconForFile(new ContentType(contentType));
+            }
+            // ArgumentException: a parameter given twice
+            catch (Exception e) when (e is FormatException or ArgumentException)
+            {
+                // written by somebody else; an icon must not take the page down
+                return Icons.Custom.FileFormats.FileDocument;
+            }
         }
 
         /// <summary>

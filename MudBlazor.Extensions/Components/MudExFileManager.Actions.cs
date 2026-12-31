@@ -142,7 +142,7 @@ public partial class MudExFileManager
             await using var stream = await Manager.OpenReadAsync(node);
             var fileService = Get<MudExFileService>();
             var url = fileService != null
-                ? await fileService.ReadDataUrlForStreamAsync(stream, node.ContentType, useBlob: true)
+                ? await fileService.ReadDataUrlForStreamAsync(stream, "application/octet-stream", useBlob: true) // only ever downloaded
                 : null;
 
             if (string.IsNullOrEmpty(url))
@@ -155,7 +155,7 @@ public partial class MudExFileManager
             {
                 Url = url,
                 FileName = node.Name,
-                MimeType = node.ContentType
+                MimeType = "application/octet-stream"
             });
         }
         catch (Exception e)

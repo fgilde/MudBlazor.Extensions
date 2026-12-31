@@ -1,4 +1,10 @@
 ﻿## Change Log    
+ - 9.17.0 > Safer handling of files that come from others. Behaviour changes, see BREAKING_CHANGES.md
+ - 9.17.0 > Markdown files no longer render raw HTML; it is shown as text
+ - 9.17.0 > Files of others never become documents of your application (new tab, `<object>`, unsandboxed frame)
+ - 9.17.0 > Files with a crafted or unknown content type are downloads
+ - 9.17.0 > Word, e-book and notebook views are sandboxed, scripts in them do not run
+ - 9.17.0 > A malformed content type no longer breaks the page, and disposing after the browser is gone no longer skips open streams
  - 9.16.0 > New [MudExHierarchySelect](https://www.mudex.org/hierarchy-select): chooses one item of a tree given as a flat list (`KeyFunc` + `ParentKeyFunc`) or as roots with `ChildrenSelector`. The field shows the chosen item with its path, the dropdown walks the tree a level at a time with a breadcrumb and sliding level changes (`LevelAnimation`, left out for `prefers-reduced-motion`), searches every level by text and `CodeFunc` with each hit's path, and renders at most `MaxItems` rows, so thousands of items stay fast. `AllowSelectionOfNonEmptyNodes` as in MudExTreeView (parents chosen as a whole, or only leaves and a parent opens its children), `ItemFilter` (children of left out items move up), `ItemTemplate`, keyboard control and MudBlazor form validation. `MudExHierarchy.PrefixParents` / `PrefixParentFunc` build the parents of code trees (01 › 0101 › 010121)
  - 9.15.2 > Nextended 10.1.78 (YamlDotNet 18.1.2, GHSA-r5w3-c3gf-w53h; its assemblies state their version)
  - 9.15.1 > MudExFileDisplay: new `MudExFileAction` (`Label`, `Icon`, `OnClick`, optional `Condition`, `MudExFileAction.ForContentTypes(...)`) adds own entries to the file menu, e.g. "Open in PDF tools" for PDFs. Pass them to the new `FileActions` parameter for one display, or register them in DI (`services.AddScoped(sp => new MudExFileAction { ... })`) to show them in every file display of the app, also in dialogs, zip previews and the file manager. `OnClick` gets the file with its `Url` set, also for files shown from a stream; an exception is shown as error message

@@ -305,7 +305,12 @@ public partial class MudExCodeView
     /// <summary>
     /// Returns the given code to markup code value
     /// </summary>
-    public static string CodeAsMarkup(string code, string lang = "c#") => $"```{lang}{Environment.NewLine}{code}{Environment.NewLine}```";
+    public static string CodeAsMarkup(string code, string lang = "c#")
+    {
+        // the fence has to be longer than any in the code, otherwise the code ends its own block and is rendered as markdown
+        var fence = new string('`', Regex.Matches(code ?? string.Empty, "`{3,}").Select(m => m.Length).DefaultIfEmpty(2).Max() + 1);
+        return $"{fence}{lang}{Environment.NewLine}{code}{Environment.NewLine}{fence}";
+    }
 
     /// <summary>
     /// Executes the given action and returns the code for the action as string

@@ -482,7 +482,9 @@ public partial class MudExImageViewer : IMudExFileDisplay
 
             try
             {
-                Src = fileDisplayInfos?.Url ?? await FileService.CreateDataUrlAsync(fileDisplayInfos?.ContentStream?.ToByteArray() ?? throw new ArgumentException("No stream and no url available"), fileDisplayInfos.ContentType, MudExFileDisplay == null || MudExFileDisplay.StreamUrlHandling == StreamUrlHandling.BlobUrl, _componentCts?.Token ?? CancellationToken.None);
+                var (type, useBlob) = MudExFileDisplay.UrlTypeFor(fileDisplayInfos?.ContentType, fileDisplayInfos?.FileName,
+                    MudExFileDisplay == null || MudExFileDisplay.StreamUrlHandling == StreamUrlHandling.BlobUrl, MudExFileDisplay?.AllowActiveContent == true);
+                Src = fileDisplayInfos?.Url ?? await FileService.CreateDataUrlAsync(fileDisplayInfos?.ContentStream?.ToByteArray() ?? throw new ArgumentException("No stream and no url available"), type, useBlob, _componentCts?.Token ?? CancellationToken.None);
                 _layers.Clear();
                 _imageWidth = _imageHeight = 0;
             }
@@ -653,7 +655,8 @@ public partial class MudExImageViewer : IMudExFileDisplay
             await using var gzip = new GZipStream(source, CompressionMode.Decompress);
             using var svg = new MemoryStream();
             await gzip.CopyToAsync(svg, _componentCts?.Token ?? CancellationToken.None);
-            return await FileService.CreateDataUrlAsync(svg.ToArray(), "image/svg+xml", true, _componentCts?.Token ?? CancellationToken.None);
+            return await FileService.CreateDataUrlAsync(svg.ToArray(), "image/svg+xml", false, // a data url: svg must not run as this application
+                 _componentCts?.Token ?? CancellationToken.None);
         }
 
         return url;

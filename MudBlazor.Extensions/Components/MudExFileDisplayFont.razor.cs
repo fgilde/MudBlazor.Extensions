@@ -4,6 +4,8 @@ using MudBlazor.Extensions.Services;
 using Nextended.Core;
 using Nextended.Core.Extensions;
 
+using MudBlazor.Extensions.Helper.Internal;
+
 namespace MudBlazor.Extensions.Components;
 
 /// <summary>
@@ -15,6 +17,13 @@ public partial class MudExFileDisplayFont: IMudExFileDisplay
     private readonly int _maxFontSize = 28;
     private readonly string[] _classes = { "bold", "italic", "underline" };
     private List<string> _combinations;
+
+    // the data url lands in a <style> of the page, so its type is one of these and never text of the file
+    private static readonly Dictionary<string, string> FontTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [".ttf"] = "font/ttf", [".otf"] = "font/otf", [".woff"] = "font/woff", [".woff2"] = "font/woff2",
+        [".ttc"] = "font/collection", [".eot"] = "application/vnd.ms-fontobject"
+    };
 
     [Inject] private MudExFileService FileService { get; set; }
 
@@ -74,10 +83,10 @@ public partial class MudExFileDisplayFont: IMudExFileDisplay
         {
             try
             {
-                Url = fileDisplayInfos?.Url;
-                if (fileDisplayInfos != null && string.IsNullOrEmpty(Url) && fileDisplayInfos.ContentStream != null)
+                Url = CssSafe(fileDisplayInfos?.Url);
+                if (fileDisplayInfos != null && string.IsNullOrEmpty(Url) && fileDisplayInfos.ContentStream != null && FontType(fileDisplayInfos) is { } type)
                 {
-                    Url = await FileService.CreateDataUrlAsync(fileDisplayInfos.ContentStream.ToByteArray(), fileDisplayInfos.ContentType, false);
+                    Url = await FileService.CreateDataUrlAsync(fileDisplayInfos.ContentStream.ToByteArray(), type, false);
                 }
             }
             catch (Exception e)
@@ -88,6 +97,16 @@ public partial class MudExFileDisplayFont: IMudExFileDisplay
             StateHasChanged();
         }
     }
+
+    private static string FontType(IMudExFileDisplayInfos infos)
+        => FontTypes.GetValueOrDefault(Path.GetExtension(infos.FileName ?? string.Empty))
+           ?? FontTypes.Values.FirstOrDefault(type => type == SafeContentType.TryNormalize(infos.ContentType));
+
+    // the url stands between quotes inside url(...): nothing in it may end or escape that string or the style element.
+    // Line breaks (form feed included) and other control characters are dropped, as a browser does in a url.
+    private static string CssSafe(string url)
+        => url == null ? null : new string(url.Where(c => !char.IsControl(c)).ToArray())
+            .Replace("\\", "%5C").Replace("'", "%27").Replace("\"", "%22").Replace("<", "%3C");
 
     public Task<IDictionary<string, object>> FileMetaInformationAsync(IMudExFileDisplayInfos fileDisplayInfos) => Task.FromResult<IDictionary<string, object>>(null);
 }

@@ -187,7 +187,9 @@ public partial class MudExAudioPlayer : IMudExFileDisplay, IMudExComponent
             {
                 Meta = null;
                 _dataBytes = fileDisplayInfos?.ContentStream?.ToByteArray();
-                Src = fileDisplayInfos?.Url ?? await FileService.CreateDataUrlAsync(_dataBytes ?? throw new ArgumentException("No stream and no url available"), fileDisplayInfos.ContentType, MudExFileDisplay == null || MudExFileDisplay.StreamUrlHandling == StreamUrlHandling.BlobUrl);
+                var (type, useBlob) = MudExFileDisplay.UrlTypeFor(fileDisplayInfos?.ContentType, fileDisplayInfos?.FileName,
+                    MudExFileDisplay == null || MudExFileDisplay.StreamUrlHandling == StreamUrlHandling.BlobUrl, MudExFileDisplay?.AllowActiveContent == true);
+                Src = fileDisplayInfos?.Url ?? await FileService.CreateDataUrlAsync(_dataBytes ?? throw new ArgumentException("No stream and no url available"), type, useBlob);
                 ContentType = fileDisplayInfos.ContentType;
                 if (MudExFileDisplay != null)
                     ShowMessage(fileDisplayInfos.FileName);

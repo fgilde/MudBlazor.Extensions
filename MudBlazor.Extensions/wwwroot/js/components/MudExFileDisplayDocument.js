@@ -1,3 +1,38 @@
+// The addresses a link of a shown file may keep: relative, http, https, mailto and tel (same list as the Markdown viewer).
+// Browsers ignore whitespace and control characters inside a scheme. No automated test: the repository has none for js.
+function isSafeLink(href) {
+    const scheme = /^([^/?#:]*):/.exec(href.replace(/[\u0000-\u0020]/g, ''));
+    return !scheme || ['http', 'https', 'mailto', 'tel'].includes(scheme[1].toLowerCase());
+}
+
+function secureLinks(root) {
+    root.querySelectorAll('a[href]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (!isSafeLink(href)) {
+            link.removeAttribute('href');
+        } else if (href.startsWith('#')) {
+            // inside the frame a bare anchor would resolve against the page around it
+            link.setAttribute('href', 'about:blank' + href);
+        } else {
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+        }
+    });
+}
+
+// docx-preview puts a symbol's character code from the file into innerHTML, in the main page even when the
+// result goes into a frame: everything that is not a hex number is replaced before rendering.
+function cleanSymbols(parsedDocument) {
+    const pending = [parsedDocument.parts], seen = new Set();
+    while (pending.length) {
+        const node = pending.pop();
+        if (!node || typeof node !== 'object' || seen.has(node) || ArrayBuffer.isView(node)) continue;
+        seen.add(node);
+        if (node.type === 'symbol' && !/^[0-9a-f]{1,6}$/i.test(node.char)) node.char = '20';
+        for (const value of Object.values(node)) pending.push(value); // push(...values) overflows on huge arrays
+    }
+}
+
 class MudExFileDisplayDocument {
     constructor(elementRef, dotNet, containerId) {
         this.elementRef = elementRef;
@@ -28,8 +63,31 @@ class MudExFileDisplayDocument {
                 renderEndnotes: true
             };
 
-            window.docx.renderAsync(arrayBuffer, container, null, options)
+            // the document goes into a frame without scripts, so its styles and links stay away from the app.
+            // It is not document.open()ed: it has to stay about:blank for the anchors.
+            var iframe = document.createElement('iframe');
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+            iframe.style.border = 'none';
+            iframe.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+            // about:blank may still be replaced (Firefox), so the body is taken after the frame's load
+            var loaded = new Promise(function (resolve) { iframe.addEventListener('load', resolve, { once: true }); });
+            var body;
+            container.appendChild(iframe);
+
+            window.docx.parseAsync(arrayBuffer, options)
+                .then(function (parsed) {
+                    cleanSymbols(parsed);
+                    return loaded.then(function () {
+                        body = iframe.contentDocument.body;
+                        body.style.margin = '0';
+                        return window.docx.renderDocument(parsed, body, null, options);
+                    });
+                })
                 .then(function () {
+                    // links can only be checked now: renderDocument inserts them, then waits for fonts and images before
+                    // it returns. Until then the frame's sandbox (no allow-scripts) keeps a javascript: link dead.
+                    secureLinks(body);
                     self.dotnet.invokeMethodAsync('OnDocumentRendered');
                 })
                 .catch(function (error) {

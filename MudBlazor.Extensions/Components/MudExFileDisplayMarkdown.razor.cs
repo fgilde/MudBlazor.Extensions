@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using Markdig;
+using Microsoft.AspNetCore.Components;
 using MudBlazor.Extensions.Core;
 using MudBlazor.Extensions.Services;
 
@@ -13,6 +14,28 @@ public partial class MudExFileDisplayMarkdown: IMudExFileDisplay
     
     [Inject] private MudExFileService FileService { get; set; }
     
+    /// <summary>
+    /// Renders raw HTML and every link address of the file as written. Only set this for files you trust, because their
+    /// content can then run script in the page of whoever opens them.
+    /// Inside a MudExFileDisplay set it with <see cref="MudExFileDisplay.ParametersForSubControls"/>.
+    /// </summary>
+    [Parameter]
+    public bool AllowHtml { get; set; }
+
+    /// <summary>
+    /// The pipeline for markdown written by others: the extensions MudMarkdown uses by default, without raw HTML
+    /// </summary>
+    internal static readonly MarkdownPipeline UntrustedPipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().DisableHtml().Build();
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        // MudMarkdown's fallback pipeline; a MarkdownPipeline parameter set by the developer still wins
+        Pipeline = AllowHtml ? null : UntrustedPipeline;
+        UntrustedContent = !AllowHtml;
+        base.OnParametersSet();
+    }
+
     /// <summary>
     /// The name of the component
     /// </summary>
