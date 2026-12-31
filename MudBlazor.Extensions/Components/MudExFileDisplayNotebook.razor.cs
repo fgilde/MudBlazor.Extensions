@@ -50,6 +50,13 @@ public partial class MudExFileDisplayNotebook : IMudExFileDisplay
     [Parameter]
     public CodeBlockTheme Theme { get; set; }
 
+    /// <summary>
+    /// Renders raw HTML and every link address of the markdown cells as written. Only set this for files you trust,
+    /// because their content can then run script in the page of whoever opens them.
+    /// </summary>
+    [Parameter]
+    public bool AllowHtml { get; set; }
+
     /// <inheritdoc />
     [Parameter]
     public IMudExFileDisplayInfos FileDisplayInfos { get; set; }
