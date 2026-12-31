@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using MudBlazor.Extensions.Components;
 using MudBlazor.Extensions.Core;
+using MudBlazor.Extensions.Core.FileManager;
+using MudBlazor.Extensions.Core.Enums;
 using MudBlazor.Extensions.Services;
 
 namespace MudBlazor.Extensions.Tests.UnitTests.Tests.Components;
@@ -447,6 +449,108 @@ public class FileDocumentOriginTests : IAsyncLifetime
 
         cut.WaitForAssertion(() => Assert.NotEmpty(BlobTypes(context)), Wait);
         Assert.All(BlobTypes(context), type => Assert.Equal("text/plain", type));
+    }
+
+    public static TheoryData<string> Crafted => new()
+    {
+        "text/plain" + string.Concat(Enumerable.Repeat(";  ", 20)) + ",", // 71 characters
+        "text/plain" + string.Concat(Enumerable.Repeat(";  ", 33333)) + ",", // 100010
+        "text/plain;a=" + new string('a', 100_000),
+        "text/" + new string('a', 100_000)
+    };
+
+    [Theory]
+    [MemberData(nameof(Crafted))]
+    public async Task CraftedContentType_IsRefusedAtOnce(string contentType)
+    {
+        // on another thread, so that a matcher that hangs fails the test instead of the run
+        var answer = Task.Run(() => MudExFileDisplay.UrlTypeFor(contentType, "a", true));
+
+        Assert.Same(answer, await Task.WhenAny(answer, Task.Delay(TimeSpan.FromSeconds(1))));
+        Assert.Equal("application/octet-stream", (await answer).ContentType);
+    }
+
+    [Theory]
+    [InlineData("\f", "")]
+    [InlineData("\r", "")]
+    [InlineData("\n", "")]
+    [InlineData("\0", "")]
+    [InlineData("\\", "%5C")]
+    [InlineData("'", "%27")]
+    [InlineData("\"", "%22")]
+    [InlineData("<", "%3C")]
+    public void FontViewer_UrlCannotLeaveItsCssString(string character, string written)
+    {
+        var context = CreateContext();
+        context.Render<MudPopoverProvider>();
+
+        var cut = context.Render<MudExFileDisplayFont>(p => p.TryAdd("FileDisplayInfos", new UrlInfos($"https://example.org/a{character}b.ttf")));
+
+        cut.WaitForAssertion(() => Assert.Contains($"url('https://example.org/a{written}b.ttf')", cut.Find("style").TextContent), Wait);
+    }
+
+    [Theory]
+    [InlineData("image", "img")]
+    [InlineData("image/*", "img")]
+    [InlineData("video", "video")]
+    [InlineData("audio/*", "audio")]
+    public void RenderInfos_ChooseTheTagByTheMainType_AndCarryNoRawType(string contentType, string tag)
+    {
+        var infos = MudExFileDisplay.GetFileRenderInfos("1", "https://example.org/a", null, contentType);
+
+        Assert.Equal(tag, infos.tag);
+        Assert.Null(infos.attributes.GetValueOrDefault("type"));
+        Assert.Null(infos.attributes.GetValueOrDefault("data-mimetype"));
+    }
+
+    [Fact]
+    public async Task FileManager_DownloadsEveryFileAsOctetStream()
+    {
+        var context = CreateContext();
+        context.Render<MudPopoverProvider>();
+        var manager = new MudExInMemoryFileStructureManager { Capabilities = MudExFileManagerCapabilities.Read | MudExFileManagerCapabilities.Download };
+        manager.AddFile("page.html", 4);
+        manager.SetContent("page.html", "<p/>"u8.ToArray());
+        var cut = context.Render<MudExFileManager>(p => p.Add(c => c.Manager, manager).Add(c => c.Panels, MudExFileManagerPanels.Files));
+        var view = (MudExTreeViewBase<MudExFileStructureNode>)cut.FindComponent<MudExTreeView<MudExFileStructureNode>>().Instance;
+        await cut.InvokeAsync(() => view.NodeClick(cut.Instance.RootItems.Single()));
+
+        await cut.InvokeAsync(() => cut.Instance.DownloadSelectedAsync());
+
+        Assert.Single(context.JSInterop.Invocations["MudBlazorExtensions.downloadFile"]);
+        Assert.All(BlobTypes(context), type => Assert.Equal("application/octet-stream", type));
+        Assert.NotEmpty(BlobTypes(context));
+    }
+
+    [Fact]
+    public void EpubChapterFrame_HasAFullSandbox()
+    {
+        var context = CreateContext();
+        context.Render<MudPopoverProvider>();
+        var book = new MemoryStream(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "Samples", "sample.epub")));
+
+        var cut = context.Render<MudExFileDisplayEpub>(p => p.TryAdd("FileDisplayInfos", new FileInfos("sample.epub", "application/epub+zip", book)));
+
+        cut.WaitForAssertion(() => Assert.Equal("", cut.Find("iframe.mud-ex-epub-frame").GetAttribute("sandbox")), Wait);
+    }
+
+    [Fact]
+    public void NotebookHtmlOutputFrame_HasAFullSandbox()
+    {
+        const string notebook = """{"nbformat":4,"metadata":{},"cells":[{"cell_type":"code","source":"x","outputs":[{"output_type":"display_data","data":{"text/html":"<p>x</p>"}}]}]}""";
+        var context = CreateContext();
+        context.Render<MudPopoverProvider>();
+
+        var cut = context.Render<MudExFileDisplayNotebook>(p => p.TryAdd("FileDisplayInfos", new FileInfos("a.ipynb", "application/x-ipynb+json", Utf8(notebook))));
+
+        cut.WaitForAssertion(() => Assert.Equal("", cut.Find("iframe.mud-ex-notebook-html-output").GetAttribute("sandbox")), Wait);
+    }
+
+    private sealed record UrlInfos(string Url) : IMudExFileDisplayInfos
+    {
+        public string FileName => "a.ttf";
+        public string ContentType => "font/ttf";
+        public Stream ContentStream => null;
     }
 
     private sealed record FileInfos(string FileName, string ContentType, Stream ContentStream) : IMudExFileDisplayInfos
