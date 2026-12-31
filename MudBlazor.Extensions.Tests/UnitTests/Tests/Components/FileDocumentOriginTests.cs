@@ -527,7 +527,10 @@ public class FileDocumentOriginTests : IAsyncLifetime
     {
         var context = CreateContext();
         context.Render<MudPopoverProvider>();
-        var book = new MemoryStream(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "TestData", "Samples", "sample.epub")));
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!Directory.Exists(Path.Combine(root.FullName, "Samples")))
+            root = root.Parent!;
+        var book = new MemoryStream(File.ReadAllBytes(Path.Combine(root.FullName, "Samples", "MainSample.WebAssembly", "wwwroot", "sample-data", "sample.epub")));
 
         var cut = context.Render<MudExFileDisplayEpub>(p => p.TryAdd("FileDisplayInfos", new FileInfos("sample.epub", "application/epub+zip", book)));
 
