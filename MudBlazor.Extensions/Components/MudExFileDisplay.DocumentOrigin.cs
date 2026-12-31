@@ -48,9 +48,11 @@ public partial class MudExFileDisplay
         if (allowActiveContent || CanShowAsDocument(contentType, fileName))
             return (type, useBlob);
         // svg images and sandboxed frames need the real type: a data url is a document of no origin
-        var needsType = framed
-                        || type.Contains("svg", StringComparison.Ordinal)
-                        || fileName?.TrimEnd('.', ' ').EndsWith(".svg", StringComparison.OrdinalIgnoreCase) == true;
+        // without a type there is nothing to keep, and a media element does not play octet-stream from a data url
+        var needsType = type != SafeContentType.Unknown
+                        && (framed
+                            || type.Contains("svg", StringComparison.Ordinal)
+                            || fileName?.TrimEnd('.', ' ').EndsWith(".svg", StringComparison.OrdinalIgnoreCase) == true);
         return needsType ? (type, false) : (SafeContentType.Unknown, useBlob);
     }
 }
