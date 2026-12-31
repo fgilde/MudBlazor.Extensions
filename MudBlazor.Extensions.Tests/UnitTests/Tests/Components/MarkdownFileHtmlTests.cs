@@ -54,7 +54,7 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
                                        **done**
                                        """;
 
-    // the markdown control renders only after its scripts "loaded", which takes about two seconds without a browser
+    // the markdown control renders only after its scripts are loaded, which it does asynchronously
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
 
     private readonly List<BunitContext> _contexts = [];
@@ -81,12 +81,13 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
         context.Services.AddMudServicesWithExtensions();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         context.JSInterop.Setup<CssVariable[]>("MudExCssHelper.getCssVariables", _ => true).SetResult([]);
+        context.JSInterop.Setup<bool>("eval", _ => true).SetResult(true); // "the markdown script is loaded"
         context.Render<MudPopoverProvider>();
         return context;
     }
 
     private IRenderedComponent<T> Viewer<T>(string fileName, string contentType, string content) where T : IComponent
-        => CreateContext().Render<T>(p => p.AddUnmatched("FileDisplayInfos", new FileInfos(fileName, contentType, Utf8(content))));
+        => CreateContext().Render<T>(p => p.TryAdd("FileDisplayInfos", new FileInfos(fileName, contentType, Utf8(content))));
 
     private IRenderedComponent<MudExFileDisplay> Display(string content, bool? allowHtml = null)
         => CreateContext().Render<MudExFileDisplay>(p =>
