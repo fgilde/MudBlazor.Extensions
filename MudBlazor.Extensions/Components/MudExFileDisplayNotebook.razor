@@ -58,7 +58,7 @@
             <MudPaper Class="pa-3 mb-3" Elevation="1">
                 @if (cell.CellType == "markdown")
                 {
-                    <MudExMarkdown Value="@cell.Source" CodeBlockTheme="Theme" MarkdownPipeline="@(AllowHtml ? null : MudExFileDisplayMarkdown.UntrustedPipeline)" />
+                    <MudExMarkdown Value="@cell.Source" CodeBlockTheme="Theme" MarkdownPipeline="@(AllowHtml ? null : MudExFileDisplayMarkdown.UntrustedPipeline)" CheckLinks="@(!AllowHtml)" />
                 }
                 else if (cell.CellType == "code")
                 {

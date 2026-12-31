@@ -37,6 +37,7 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
     private (string tag, Dictionary<string, object> attributes)? renderInfos;
     private BrowserInfo _info;
     private bool _internalOverwrite;
+    private string _blockedUrl;
     // Viewers get this component as FileDisplayInfos, so they can't tell a new file by reference; the key gives them a fresh instance per file
     private int _fileVersion;
     private (string Url, Stream Stream, bool FallBackInIframe, bool SandBoxIframes, string Message)? _redirectedFrom;
@@ -457,10 +458,14 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
     }
 
     /// <summary>
-    /// Opens the file in a new tab
+    /// Opens the file in a new tab. Does nothing for a file that could run script there, unless <see cref="AllowActiveContent"/> is set.
     /// </summary>
     /// <returns></returns>
-    public async Task OpenFileInNewTabAsync() => await JsRuntime.InvokeVoidAsync("window.open", await GetUrlAsync(), "_blank", "noreferrer");
+    public async Task OpenFileInNewTabAsync()
+    {
+        if (MayShowAsDocument)
+            await JsRuntime.InvokeVoidAsync("window.open", await GetUrlAsync(), "_blank", "noreferrer");
+    }
 
     /// <summary>
     /// Remove the status text
@@ -768,13 +773,14 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
     }
 
     /// <summary>
-    /// Returns the tag and attributes for the file
+    /// Returns the tag and attributes for the file. A file that could run script in this application is returned as a
+    /// sandboxed iframe, unless <paramref name="allowActiveContent"/> is set.
     /// </summary>
     public static (string tag, Dictionary<string, object> attributes) GetFileRenderInfos(
         string id,
         string url, 
         string fileName, string contentType, bool viewDependsOnContentType = true, 
-        bool imageAsBackgroundImage = false, bool fallBackInIframe = false, bool sandBoxIframes = true, string onErrorMethod = "")
+        bool imageAsBackgroundImage = false, bool fallBackInIframe = false, bool sandBoxIframes = true, string onErrorMethod = "", bool allowActiveContent = false)
     {
         string mediaType = null;
         if (contentType != null)
@@ -829,6 +835,17 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
             }
         }
 
+        if (!allowActiveContent && !CanShowAsDocument(contentType, fileName))
+        {
+            return ("iframe", WithOnError(new()
+            {
+                {"data-id", id},
+                {"src", url},
+                {"loading", "lazy"},
+                {"sandbox", string.Empty} // no script, and an origin of its own
+            }, onErrorMethod));
+        }
+
         if (!fallBackInIframe) // if binary
         {
             return ("object", WithOnError(new()
@@ -851,8 +868,12 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
 
     private (string tag, Dictionary<string, object> attributes) GetRenderInfos()
     {
-        return GetFileRenderInfos(_id, Url, FileName, ContentType, ViewDependsOnContentType, ImageAsBackgroundImage, FallBackInIframe, SandBoxIframes);
+        return GetFileRenderInfos(_id, Url, FileName, ContentType, ViewDependsOnContentType, ImageAsBackgroundImage, FallBackInIframe, SandBoxIframes, allowActiveContent: AllowActiveContent);
     }
+
+    // the native element would show a file that could run script, and the developer did not ask for it
+    private bool NativeBlocked => _componentForFile?.ControlType == null && !_resolvingViewer && !ForceNativeRender && !FallBackInIframe
+                                  && !MayShowAsDocument && !string.IsNullOrEmpty(Url) && renderInfos?.tag is "object" or "iframe";
 
     private static Dictionary<string, object> WithOnError(Dictionary<string, object> attributes, string onErrorMethod)
     {
@@ -919,7 +940,10 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
     private async Task EnsureUrlAsync(bool force = false)
     {
         if ((_componentForFile?.ControlType == null || force) && string.IsNullOrWhiteSpace(Url) && ContentStream != null)
-            Url = await FileService.ReadDataUrlForStreamAsync(ContentStream, ContentType, StreamUrlHandling == StreamUrlHandling.BlobUrl, _componentCts?.Token ?? CancellationToken.None);
+        {
+            var (type, useBlob) = UrlTypeFor(ContentType, FileName, StreamUrlHandling == StreamUrlHandling.BlobUrl, AllowActiveContent, ForceNativeRender || FallBackInIframe);
+            Url = await FileService.ReadDataUrlForStreamAsync(ContentStream, type, useBlob, _componentCts?.Token ?? CancellationToken.None);
+        }
     }
 
     private async Task<string> GetUrlAsync()
@@ -1079,6 +1103,14 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
+
+        // without a native element the browser raises no content error, so ask HandleContentErrorFunc here
+        if (NativeBlocked && HandleContentErrorFunc != null && _blockedUrl != Url)
+        {
+            _blockedUrl = Url;
+            await HandleContentError();
+        }
+
         if (!ShowFileMeta && !FileMetaInformationChanged.HasDelegate)
             return;
 

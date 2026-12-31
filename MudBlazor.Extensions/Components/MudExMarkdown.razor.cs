@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using Markdig.Syntax.Inlines;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
 using MudBlazor.Extensions.Helper;
 using MudBlazor.Extensions.Services;
 
@@ -19,6 +21,13 @@ public partial class MudExMarkdown
 
 
     /// <summary>
+    /// For markdown written by others: a link or image address that could run script is not rendered,
+    /// whatever <see cref="MudMarkdown.MarkdownPipeline"/> parsed it.
+    /// </summary>
+    [Parameter]
+    public bool CheckLinks { get; set; }
+
+    /// <summary>
     /// The theme of the code block
     /// </summary>
     [Parameter]
@@ -33,6 +42,29 @@ public partial class MudExMarkdown
                 InvokeAsync(StateHasChanged);
             }
         }
+    }
+
+    /// <inheritdoc />
+    protected override void RenderInlines(RenderTreeBuilder builder1, ref int elementIndex1, ContainerInline inlines)
+    {
+        // every link is rendered through here, nested ones by recursion
+        if (CheckLinks)
+        {
+            foreach (var link in inlines.OfType<LinkInline>().Where(l => !IsSafeAddress(l.Url, l.IsImage)))
+                link.Url = link.IsImage ? string.Empty : "#";
+        }
+        base.RenderInlines(builder1, ref elementIndex1, inlines);
+    }
+
+    private static bool IsSafeAddress(string url, bool isImage)
+    {
+        // browsers ignore whitespace and control characters inside a scheme ("java\tscript:")
+        var address = new string((url ?? string.Empty).Where(c => c > ' ').ToArray());
+        var colon = address.IndexOf(':');
+        if (colon < 0 || address.AsSpan(0, colon).IndexOfAny('/', '?', '#') >= 0)
+            return true; // relative
+        return address[..colon].ToLowerInvariant() is "http" or "https" or "mailto" or "tel"
+               || (isImage && address.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <inheritdoc />

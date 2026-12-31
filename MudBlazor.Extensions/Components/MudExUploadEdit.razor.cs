@@ -1367,7 +1367,10 @@ public partial class MudExUploadEdit<T> where T : IUploadableFile, new()
     {
         if (ResolvePreviewDataUrlFunc != null)
             return await ResolvePreviewDataUrlFunc(request);
-        return (request.Url ?? await FileService.CreateDataUrlAsync(request.Data, request.ContentType, StreamUrlHandling == StreamUrlHandling.BlobUrl));
+        if (request.Url != null)
+            return request.Url;
+        var (type, useBlob) = MudExFileDisplay.UrlTypeFor(request.ContentType, request.FileName, StreamUrlHandling == StreamUrlHandling.BlobUrl);
+        return await FileService.CreateDataUrlAsync(request.Data, type, useBlob);
     }
 
     private bool IsValidUrl(string s) => DataUrl.IsDataUrl(s) || Uri.TryCreate(s, UriKind.Absolute, out var uriResult) && (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps);

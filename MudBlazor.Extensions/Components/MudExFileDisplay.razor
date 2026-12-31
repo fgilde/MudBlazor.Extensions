@@ -106,7 +106,13 @@
         {
             _isNativeRendered = true;
             <div class="mud-ex-file-display" style="@ViewerContentStyleStr()">
-                @if (renderInfos != null)
+                @if (NativeBlocked)
+                {
+                    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" ContentAlignment="HorizontalAlignment.Center">
+                        @TryLocalize("The content type {0} cannot be displayed without a suitable plugin", ContentType)
+                    </MudAlert>
+                }
+                else if (renderInfos != null)
                 {
                     <MudElement @key="_fileVersion" UserAttributes="@renderInfos.Value.attributes" HtmlTag="@renderInfos.Value.tag" />
                 }
@@ -170,7 +176,7 @@
                 {
                     <MudMenuItem Class="mud-ex-file-display-menu-item-action" OnClick="@(() => RenderWithGuardedAsync(c))" Icon="@Icons.Material.Filled.Extension">@($"{TryLocalize("Render with {0}", c.Name ?? c.GetType().Name)}")</MudMenuItem>
                 }
-                @if (!_isNativeRendered)
+                @if (!_isNativeRendered && (MayShowAsDocument || MediaType is "image" or "video" or "audio"))
                 {
                     <MudMenuItem Class="mud-ex-file-display-menu-item-action" OnClick="@(() => RenderWithGuardedAsync(null))" Icon="@Icons.Material.Filled.ExtensionOff">@($"{TryLocalize("Render with native control")}")</MudMenuItem>
                 }
@@ -178,7 +184,7 @@
                 {
                     <MudMenuItem Class="mud-ex-file-display-menu-item-action" OnClick="@(CopyUrl)" Icon="@Icons.Material.Filled.ContentCopy">@($"{TryLocalize("Copy url")}")</MudMenuItem>
                 }
-                @if (AllowOpenInNewTab)
+                @if (AllowOpenInNewTab && MayShowAsDocument)
                 {
                     <MudMenuItem Class="mud-ex-file-display-menu-item-action" OnClick="@(OpenInNewTab)" Icon="@Icons.Material.Filled.OpenInNew">@($"{TryLocalize("Open in new browser tab")}")</MudMenuItem>
                 }

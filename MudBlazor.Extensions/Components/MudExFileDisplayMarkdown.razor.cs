@@ -1,6 +1,4 @@
 ﻿using Markdig;
-using Markdig.Syntax;
-using Markdig.Syntax.Inlines;
 using Microsoft.AspNetCore.Components;
 using MudBlazor.Extensions.Core;
 using MudBlazor.Extensions.Services;
@@ -25,38 +23,16 @@ public partial class MudExFileDisplayMarkdown: IMudExFileDisplay
     public bool AllowHtml { get; set; }
 
     /// <summary>
-    /// The pipeline for markdown written by others: no raw HTML, and no link that could run script
+    /// The pipeline for markdown written by others: the extensions MudMarkdown uses by default, without raw HTML
     /// </summary>
-    internal static readonly MarkdownPipeline UntrustedPipeline = CreateUntrustedPipeline();
-
-    private static MarkdownPipeline CreateUntrustedPipeline()
-    {
-        // the extensions MudMarkdown uses by default; DisableHtml has to come after them
-        var builder = new MarkdownPipelineBuilder().UseAdvancedExtensions().DisableHtml();
-        builder.DocumentProcessed += document =>
-        {
-            foreach (var link in document.Descendants<LinkInline>().Where(l => !IsSafeAddress(l.Url, l.IsImage)))
-                link.Url = link.IsImage ? string.Empty : "#";
-        };
-        return builder.Build();
-    }
-
-    private static bool IsSafeAddress(string url, bool isImage)
-    {
-        // browsers ignore whitespace and control characters inside a scheme ("java\tscript:")
-        var address = new string((url ?? string.Empty).Where(c => c > ' ').ToArray());
-        var colon = address.IndexOf(':');
-        if (colon < 0 || address.AsSpan(0, colon).IndexOfAny('/', '?', '#') >= 0)
-            return true; // relative
-        return address[..colon].ToLowerInvariant() is "http" or "https" or "mailto" or "tel" or "ftp"
-               || (isImage && address.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase));
-    }
+    internal static readonly MarkdownPipeline UntrustedPipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().DisableHtml().Build();
 
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
         // MudMarkdown's fallback pipeline; a MarkdownPipeline parameter set by the developer still wins
         Pipeline = AllowHtml ? null : UntrustedPipeline;
+        CheckLinks = !AllowHtml;
         base.OnParametersSet();
     }
 

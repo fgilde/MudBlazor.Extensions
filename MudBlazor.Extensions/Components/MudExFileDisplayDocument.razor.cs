@@ -376,6 +376,8 @@ public partial class MudExFileDisplayDocument : IMudExFileDisplay
         parameters[nameof(parent.IgnoredRenderControls)] = parent.IgnoredRenderControls;
         parameters[nameof(parent.ParametersForSubControls)] = parent.ParametersForSubControls;
         parameters[nameof(parent.AllowDownload)] = parent.AllowDownload;
+        parameters[nameof(parent.AllowOpenInNewTab)] = parent.AllowOpenInNewTab;
+        parameters[nameof(parent.AllowActiveContent)] = parent.AllowActiveContent;
         parameters[nameof(parent.ShowFileMeta)] = parent.ShowFileMeta;
         parameters[nameof(parent.FileMetaPlacement)] = parent.FileMetaPlacement;
         return parameters;
