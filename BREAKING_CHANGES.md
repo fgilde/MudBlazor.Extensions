@@ -222,8 +222,9 @@ document.
 `MudExFileDisplay` shows files that may come from other people. Raw HTML in a Markdown file, or in a Markdown cell of a
 Jupyter notebook, is no longer rendered: it is shown as text (HTML comments and `<details>` blocks included). Links with
 an address other than a relative one, `http`, `https`, `mailto` or `tel` point to `#`; images additionally allow
-`data:image/`. This also holds with a `MarkdownPipeline` of your own, unless `AllowHtml` is set. `MudExMarkdown`, which renders
-your own text, is unchanged (`CheckLinks` turns the link check on).
+`data:image/`. A `MarkdownPipeline` of your own chooses the extensions only: raw HTML and these addresses are treated the
+same with it, unless `AllowHtml` is set. `MudExMarkdown`, which renders your own text, is unchanged (`UntrustedContent`
+turns both checks on).
 
 If you trust the files, the `AllowHtml` parameter of `MudExFileDisplayMarkdown` and `MudExFileDisplayNotebook` brings the
 old rendering back; their content can then run script in your application:
@@ -238,13 +239,24 @@ old rendering back; their content can then run script in your application:
 
 A file shown by `MudExFileDisplay` may come from another person. Only types that cannot run script are still opened in a new
 tab or rendered natively (`<object>`, iframe without sandbox): images except SVG, audio, video, PDF, plain text, CSV and JSON.
-Content type **and** file name have to say so. For HTML, XHTML, SVG, XML and every unknown type, or a file without a content type:
+The content type has to say so, as exactly one `type/subtype` with well formed parameters, and a file name whose extension
+the MIME map knows as something else (`x.html` sent as `text/plain`) vetoes it; a missing name or an unknown extension
+does not. For HTML, XHTML, SVG, XML and every other type, for a malformed content type and for a file without one:
 
 - "Open in new browser tab" is not offered and `OpenFileInNewTabAsync` does nothing.
 - Nothing is rendered natively (`HandleContentErrorFunc` is still asked). With `ForceNativeRender` or `FallBackInIframe` the
   file is shown in an `<iframe sandbox>` without scripts and without your origin.
 - URLs created from a stream or archive entry are `data:` URLs or `application/octet-stream` blobs.
 - `GetFileRenderInfos` returns that sandboxed iframe.
+
+Content types of files are never handed on as written: blobs, `data:` URLs and `type` attributes get `type/subtype`
+(plus a plain `charset`), everything that is not a content type becomes `application/octet-stream`. Other parameters such as
+`codecs` are dropped. The font viewer only embeds known font types, and the file manager downloads as
+`application/octet-stream`.
+
+A file given as a URL of your application's own server is governed by that server's response headers, not by these rules:
+for files of other people it must send `X-Content-Type-Options: nosniff` and either `Content-Disposition: attachment` or
+`Content-Security-Policy: sandbox`.
 
 Word documents rendered by the document viewer go into a sandboxed frame, and their links keep only the addresses listed above.
 The zip and mail viewers pass `AllowOpenInNewTab` and `AllowActiveContent` on to the files inside.

@@ -52,7 +52,7 @@ public partial class MudExMarkdown
         if (UntrustedContent)
         {
             foreach (var html in inlines.OfType<HtmlInline>().ToList())
-                html.ReplaceWith(new LiteralInline(html.Tag));
+                html.ReplaceBy(new LiteralInline(html.Tag));
             foreach (var link in inlines.OfType<LinkInline>().Where(l => !IsSafeAddress(l.Url, l.IsImage)))
                 link.Url = link.IsImage ? string.Empty : "#";
         }

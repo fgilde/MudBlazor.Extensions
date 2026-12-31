@@ -890,7 +890,7 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
 
     private (string tag, Dictionary<string, object> attributes) GetRenderInfos()
     {
-        return GetFileRenderInfos(_id, Url, FileName, ContentType, ViewDependsOnContentType, ImageAsBackgroundImage, FallBackInIframe, SandBoxIframes, allowActiveContent: AllowActiveContent);
+        return GetFileRenderInfos(_id, Url, FileName, ContentType, ViewDependsOnContentType, ImageAsBackgroundImage, FallBackInIframe, SandBoxIframes, string.Empty, AllowActiveContent);
     }
 
     // the native element would show a file that could run script, and the developer did not ask for it
