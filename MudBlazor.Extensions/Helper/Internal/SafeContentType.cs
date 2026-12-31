@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 namespace MudBlazor.Extensions.Helper.Internal;
 
 /// <summary>
@@ -10,16 +8,8 @@ internal static class SafeContentType
 {
     internal const string Unknown = "application/octet-stream";
 
-    private const string Token = @"[A-Za-z0-9!#$%&'*+.^_`|~-]+";
-    private const string Name = @"[A-Za-z0-9][A-Za-z0-9.+_-]*";
-    // recorders report lists, also unquoted: "video/webm;codecs=vp8,opus"
-    private const string Codecs = @"[A-Za-z0-9._-]+(?:, ?[A-Za-z0-9._-]+)*";
-
-    private static readonly Regex Valid = new(
-        $@"^ *(?<type>{Name}/{Name}) *(?:; *(?:(?i:codecs)=(?:{Codecs}|""{Codecs}"")|(?!(?i:codecs)=)(?<key>{Token})=(?<value>{Token}|""[^""\\,\x00-\x1f\x7f]*""))? *)*\z",
-        RegexOptions.Compiled);
-
-    private static readonly Regex Charset = new(@"^[A-Za-z0-9._-]+\z", RegexOptions.Compiled);
+    // a type is at most 127 characters on each side of the slash; nothing real comes near this with its parameters
+    private const int MaxLength = 255;
 
     /// <summary>
     /// "type/subtype" in lower case, followed by the charset if it is a plain one; null if <paramref name="contentType"/>
@@ -27,19 +17,43 @@ internal static class SafeContentType
     /// </summary>
     internal static string TryNormalize(string contentType)
     {
-        var match = Valid.Match(contentType ?? string.Empty);
-        if (!match.Success)
+        // plain splitting, no regex: the string is written by somebody else and must not be able to take long
+        if (contentType == null || contentType.Length > MaxLength || contentType.Any(char.IsControl))
             return null;
-        var type = match.Groups["type"].Value.ToLowerInvariant();
-        var keys = match.Groups["key"].Captures;
-        for (var i = 0; i < keys.Count; i++)
+        var parts = contentType.Split(';');
+        var names = parts[0].Trim(' ').Split('/');
+        if (names.Length != 2 || !names.All(IsName))
+            return null;
+
+        string charset = null;
+        foreach (var parameter in parts.Skip(1).Select(part => part.Trim(' ')).Where(part => part.Length > 0))
         {
-            var value = match.Groups["value"].Captures[i].Value;
-            if (keys[i].Value.Equals("charset", StringComparison.OrdinalIgnoreCase) && Charset.IsMatch(value))
-                return $"{type};charset={value}";
+            var equals = parameter.IndexOf('=');
+            if (equals < 0)
+                return null;
+            var key = parameter[..equals];
+            var value = parameter[(equals + 1)..];
+            var quoted = value.Length > 1 && value[0] == '"' && value[^1] == '"';
+            var inner = quoted ? value[1..^1] : value;
+            // recorders report lists, also unquoted: "video/webm;codecs=vp8,opus"
+            var valid = key.Equals("codecs", StringComparison.OrdinalIgnoreCase)
+                ? inner.Split(',').All(codec => IsPlain(codec.StartsWith(' ') ? codec[1..] : codec))
+                : IsToken(key) && (quoted ? inner.IndexOfAny(['"', '\\', ',']) < 0 : IsToken(value));
+            if (!valid)
+                return null;
+            if (charset == null && key.Equals("charset", StringComparison.OrdinalIgnoreCase) && IsPlain(value))
+                charset = value;
         }
-        return type;
+
+        var type = $"{names[0]}/{names[1]}".ToLowerInvariant();
+        return charset == null ? type : $"{type};charset={charset}";
     }
+
+    private static bool IsName(string name) => name.Length > 0 && char.IsAsciiLetterOrDigit(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || ".+_-".Contains(c));
+
+    private static bool IsPlain(string value) => value.Length > 0 && value.All(c => char.IsAsciiLetterOrDigit(c) || "._-".Contains(c));
+
+    private static bool IsToken(string value) => value.Length > 0 && value.All(c => char.IsAsciiLetterOrDigit(c) || "!#$%&'*+.^_`|~-".Contains(c));
 
     /// <summary>
     /// <see cref="TryNormalize"/>, with application/octet-stream for everything that is not a content type

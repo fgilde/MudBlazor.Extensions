@@ -803,13 +803,14 @@ public partial class MudExFileDisplay : IMudExFileDisplayInfos
         string fileName, string contentType, bool viewDependsOnContentType,
         bool imageAsBackgroundImage, bool fallBackInIframe, bool sandBoxIframes, string onErrorMethod, bool allowActiveContent)
     {
-        contentType = SafeContentType.TryNormalize(contentType);
         string mediaType = null;
         if (contentType != null)
         {
+            // the tag follows the main type as written, also for "image" or "image/*"; it is only compared, never handed on
             var idx = contentType.IndexOf('/');
             mediaType = idx >= 0 ? contentType[..idx].ToLowerInvariant() : contentType.ToLowerInvariant();
         }
+        contentType = SafeContentType.TryNormalize(contentType);
         if (viewDependsOnContentType && !string.IsNullOrEmpty(mediaType))
         {
             switch (mediaType)

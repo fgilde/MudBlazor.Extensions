@@ -102,9 +102,11 @@ public partial class MudExFileDisplayFont: IMudExFileDisplay
         => FontTypes.GetValueOrDefault(Path.GetExtension(infos.FileName ?? string.Empty))
            ?? FontTypes.Values.FirstOrDefault(type => type == SafeContentType.TryNormalize(infos.ContentType));
 
-    // the url stands between quotes inside url(...)
+    // the url stands between quotes inside url(...): nothing in it may end or escape that string or the style element.
+    // Line breaks (form feed included) and other control characters are dropped, as a browser does in a url.
     private static string CssSafe(string url)
-        => url?.Replace("\\", "%5C").Replace("'", "%27").Replace("<", "%3C").Replace("\r", "").Replace("\n", "");
+        => url == null ? null : new string(url.Where(c => !char.IsControl(c)).ToArray())
+            .Replace("\\", "%5C").Replace("'", "%27").Replace("\"", "%22").Replace("<", "%3C");
 
     public Task<IDictionary<string, object>> FileMetaInformationAsync(IMudExFileDisplayInfos fileDisplayInfos) => Task.FromResult<IDictionary<string, object>>(null);
 }

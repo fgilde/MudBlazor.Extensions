@@ -70,7 +70,7 @@ class MudExFileDisplayDocument {
             iframe.style.height = '100%';
             iframe.style.border = 'none';
             iframe.setAttribute('sandbox', 'allow-same-origin allow-popups allow-popups-to-escape-sandbox');
-            // about:blank may still be replaced (Firefox), so the body is taken just before the document goes in
+            // about:blank may still be replaced (Firefox), so the body is taken after the frame's load
             var loaded = new Promise(function (resolve) { iframe.addEventListener('load', resolve, { once: true }); });
             var body;
             container.appendChild(iframe);
@@ -78,8 +78,7 @@ class MudExFileDisplayDocument {
             window.docx.parseAsync(arrayBuffer, options)
                 .then(function (parsed) {
                     cleanSymbols(parsed);
-                    var ready = iframe.contentDocument && iframe.contentDocument.body ? Promise.resolve() : loaded;
-                    return ready.then(function () {
+                    return loaded.then(function () {
                         body = iframe.contentDocument.body;
                         body.style.margin = '0';
                         return window.docx.renderDocument(parsed, body, null, options);
