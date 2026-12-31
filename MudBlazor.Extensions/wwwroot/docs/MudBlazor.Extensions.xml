@@ -5656,6 +5656,21 @@
             Simple component to display markdown files with MudExFileDisplay
             </summary>
         </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayMarkdown.AllowHtml">
+            <summary>
+            Renders raw HTML and every link address of the file as written. Only set this for files you trust, because their
+            content can then run script in the page of whoever opens them.
+            Inside a MudExFileDisplay set it with <see cref="P:MudBlazor.Extensions.Components.MudExFileDisplay.ParametersForSubControls"/>.
+            </summary>
+        </member>
+        <member name="F:MudBlazor.Extensions.Components.MudExFileDisplayMarkdown.UntrustedPipeline">
+            <summary>
+            The pipeline for markdown written by others: no raw HTML, and no link that could run script
+            </summary>
+        </member>
+        <member name="M:MudBlazor.Extensions.Components.MudExFileDisplayMarkdown.OnParametersSet">
+            <inheritdoc />
+        </member>
         <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayMarkdown.Name">
             <summary>
             The name of the component
@@ -5745,6 +5760,12 @@
         <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayNotebook.Theme">
             <summary>
             The theme used to render code cells
+            </summary>
+        </member>
+        <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayNotebook.AllowHtml">
+            <summary>
+            Renders raw HTML and every link address of the markdown cells as written. Only set this for files you trust,
+            because their content can then run script in the page of whoever opens them.
             </summary>
         </member>
         <member name="P:MudBlazor.Extensions.Components.MudExFileDisplayNotebook.FileDisplayInfos">

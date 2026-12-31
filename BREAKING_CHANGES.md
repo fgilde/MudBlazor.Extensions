@@ -217,6 +217,22 @@ document.
 
 ---
 
+## Markdown Files Are Shown Without Raw HTML
+
+`MudExFileDisplay` shows files that may come from other people. Raw HTML in a Markdown file, or in a Markdown cell of a
+Jupyter notebook, is no longer rendered: it is shown as text (HTML comments and `<details>` blocks included). Links with
+an address other than a relative one, `http`, `https`, `mailto`, `tel` or `ftp` point to `#`; images additionally allow
+`data:image/`. `MudExMarkdown`, which renders your own text, is unchanged.
+
+If you trust the files, the `AllowHtml` parameter of `MudExFileDisplayMarkdown` and `MudExFileDisplayNotebook` brings the
+old rendering back; their content can then run script in your application:
+
+```razor
+<MudExFileDisplay Url="@url" ParametersForSubControls="@(new Dictionary<string, object> { ["AllowHtml"] = true })" />
+```
+
+---
+
 ## Previously Deprecated Methods (Reminder)
 
 The following methods were already deprecated in earlier versions and continue to point to their async replacements:

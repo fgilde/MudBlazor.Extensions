@@ -65,7 +65,7 @@ The `MudExFileDisplay` component is designed to display file contents with autom
 - **Text**: TXT, CSV, JSON, XML
 - **Code**: JS, CS, HTML, CSS (with syntax highlighting)
 - **Archives**: ZIP (with file browser)
-- **Markdown**: MD (rendered as HTML)
+- **Markdown**: MD (rendered without raw HTML and script links, as files may come from others; for files you trust set `ParametersForSubControls["AllowHtml"] = true`)
 
 `MudExImageViewer` uses the browser's native AVIF support and loads pinned browser decoders for PSD/PSB and
 HEIC/HEIF only when one of those formats is opened. Photoshop files expose a layer panel whose entries can be
