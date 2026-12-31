@@ -563,8 +563,46 @@ public class FileDocumentOriginTests : IAsyncLifetime
     [InlineData("video")]
     [InlineData(" image/png")]
     [InlineData("a b/c")]
+    [InlineData("text/plain;charset=utf-8;charset=utf-16")]
+    [InlineData("application/pdf; name=a; Name=b")]
     public void Icon_OfAMalformedContentType_DoesNotThrow(string contentType)
         => Assert.NotEmpty(MudBlazor.Extensions.Helper.BrowserFileExt.IconForFile(contentType));
+
+    [Theory]
+    [InlineData(" image/*", "image")]
+    [InlineData(" Video ", "video")]
+    public void MediaType_IsTrimmed(string contentType, string expected)
+    {
+#pragma warning disable BL0005 // no renderer needed for a derived property
+        Assert.Equal(expected, new MudExFileDisplay { ContentType = contentType }.MediaType);
+#pragma warning restore BL0005
+    }
+
+    [Fact]
+    public async Task FileService_DisposesItsStreams_WhenTheCircuitIsGone()
+    {
+        var service = new MudExFileService(new GoneRuntime(), new ServiceCollection().BuildServiceProvider());
+        await service.ReadDataUrlForStreamAsync(new MemoryStream([1]), "image/png", true);
+        var streams = (List<Stream>)typeof(MudExFileService)
+            .GetField("_streams", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(service)!;
+        var copy = Assert.Single(streams);
+
+        await service.DisposeAsync();
+
+        Assert.False(copy.CanRead);
+        Assert.Empty(streams);
+    }
+
+    // hands out a blob url, then the browser is gone
+    private sealed class GoneRuntime : Microsoft.JSInterop.IJSRuntime
+    {
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object[] args) => InvokeAsync<TValue>(identifier, default, args);
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object[] args)
+            => identifier == BlobCall
+                ? ValueTask.FromResult((TValue)(object)"blob:gone")
+                : throw new Microsoft.JSInterop.JSDisconnectedException("gone");
+    }
 
     // a frame of its own cannot show octet-stream either way; a media element plays it from a blob, not from a data url
     [Theory]
