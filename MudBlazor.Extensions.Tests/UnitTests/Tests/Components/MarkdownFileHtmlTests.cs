@@ -170,7 +170,8 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
     [InlineData("  ```  ")]
     public void CodeFile_CannotCloseItsCodeBlock(string fence)
     {
-        var cut = Viewer<MudExFileDisplayCode>("notes.txt", "text/plain", $"before\n{fence}\n\n{RawHtml}\n\n[x](javascript:alert(8))\n");
+        var file = new FileInfos("notes.txt", "text/plain", Utf8($"before\n{fence}\n\n{RawHtml}\n\n[x](javascript:alert(8))\n"));
+        var cut = CreateContext().Render<MudExFileDisplayCode>(p => p.Add(c => c.FileDisplayInfos, file).Add(c => c.ReadOnly, true));
 
         cut.WaitForAssertion(() => Assert.Contains("before", cut.Find("pre code").TextContent), Wait);
         AssertNoForeignMarkup(cut);
