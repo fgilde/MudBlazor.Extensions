@@ -3,8 +3,10 @@ using System.Text;
 using Bunit;
 using Markdig;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using MudBlazor.Extensions.Components;
 using MudBlazor.Extensions.Core;
+using MudBlazor.Extensions.Services;
 
 namespace MudBlazor.Extensions.Tests.UnitTests.Tests.Components;
 
@@ -44,8 +46,18 @@ public class FileDocumentOriginTests : IAsyncLifetime
         { "x.xml", "text/xml" },
         { "feed.rss", "application/rss+xml" },
         { "data.bin", "application/octet-stream" },
-        { "x.unknownthing", "text/plain" },
-        { "noextension", null }
+        { "noextension", null },
+        // a content type that is not exactly one type/subtype with parameters is not a type at all
+        { "a.txt", "text/plain;,text/html" },
+        { "a.txt", "text/plain,text/html" },
+        { "a.txt", "text/plain; charset=utf-8, text/html" },
+        { "a.txt", "text/plain;x=a,text/html" },
+        { "a.txt", "text/plain\r\ntext/html" },
+        { "a.txt", "text/plain\n" },
+        { "a.txt", "\ttext/plain" },
+        { "a.txt", "text/plain text/html" },
+        { "a.txt", "text/plain;codecs=a,text/html" },
+        { "a.pdf", "application/pdf;,text/html" }
     };
 
     public static TheoryData<string, string> Inert => new()
@@ -57,7 +69,12 @@ public class FileDocumentOriginTests : IAsyncLifetime
         { "a.mp4", "video/mp4" },
         { "a.mp3", "audio/mpeg" },
         { "a.txt", "text/plain; charset=utf-8" },
-        { "a.json", "application/json" }
+        { "a.json", "application/json" },
+        // names the MIME map knows nothing about say nothing against an inert type
+        { "photo.avif", "image/avif" },
+        { "Report 2.5 final", "application/pdf" },
+        { "a.pdf?sig=1", "application/pdf" },
+        { "x.unknownthing", "text/plain" }
     };
 
     private static MemoryStream Utf8(string content) => new(Encoding.UTF8.GetBytes(content));
@@ -113,7 +130,7 @@ public class FileDocumentOriginTests : IAsyncLifetime
         await cut.InvokeAsync(() => cut.Instance.OpenFileInNewTabAsync());
 
         Assert.Single(Opened(context));
-        Assert.Contains(contentType, BlobTypes(context));
+        Assert.Contains(contentType.ToLowerInvariant().Replace("; ", ";"), BlobTypes(context));
     }
 
     [Theory]
@@ -196,8 +213,10 @@ public class FileDocumentOriginTests : IAsyncLifetime
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("object[data-id]")), Wait);
     }
 
-    [Fact]
-    public void ZipEntry_ViewerKeepsTheHostsSettings()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ZipEntry_ViewerKeepsTheHostsSettings(bool allowActive)
     {
         var zip = new MemoryStream();
         using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, true))
@@ -205,7 +224,7 @@ public class FileDocumentOriginTests : IAsyncLifetime
             entry.Write("<script>alert(1)</script>"u8);
         var context = CreateContext();
         context.Render<MudPopoverProvider>();
-        var cut = Display(context, "a.zip", "application/zip", zip.ToArray(), p => p.Add(c => c.AllowOpenInNewTab, false));
+        var cut = Display(context, "a.zip", "application/zip", zip.ToArray(), p => p.Add(c => c.AllowOpenInNewTab, false).TryAdd("AllowActiveContent", allowActive));
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindComponents<MudIconButton>().Where(b => b.Instance.Icon == Icons.Material.Filled.ZoomIn)), Wait);
 
         cut.FindComponents<MudIconButton>().First(b => b.Instance.Icon == Icons.Material.Filled.ZoomIn).Find("button").Click();
@@ -213,24 +232,29 @@ public class FileDocumentOriginTests : IAsyncLifetime
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindComponents<MudExFileDisplay>().Count + 1), Wait);
         var inner = cut.FindComponents<MudExFileDisplay>().Single().Instance;
         Assert.False(inner.AllowOpenInNewTab);
-        Assert.DoesNotContain("text/html", BlobTypes(context));
+        Assert.Equal(allowActive, inner.AllowActiveContent);
+        if (!allowActive)
+            Assert.DoesNotContain("text/html", BlobTypes(context));
     }
 
-    [Fact]
-    public void MailAttachment_ViewerKeepsTheHostsSettings()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MailAttachment_ViewerKeepsTheHostsSettings(bool allowActive)
     {
         const string mail = "Subject: s\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n" +
                             "--b\r\nContent-Type: text/plain\r\n\r\nbody\r\n" +
                             "--b\r\nContent-Type: text/html\r\nContent-Disposition: attachment; filename=x.html\r\n\r\n<p>x</p>\r\n--b--\r\n";
         var context = CreateContext();
         context.Render<MudPopoverProvider>();
-        var cut = Display(context, "m.eml", "message/rfc822", Encoding.ASCII.GetBytes(mail), p => p.Add(c => c.AllowOpenInNewTab, false));
+        var cut = Display(context, "m.eml", "message/rfc822", Encoding.ASCII.GetBytes(mail), p => p.Add(c => c.AllowOpenInNewTab, false).TryAdd("AllowActiveContent", allowActive));
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".mud-chip")), Wait);
 
         cut.Find(".mud-chip").Click();
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindComponents<MudExFileDisplay>()), Wait);
         Assert.False(cut.FindComponents<MudExFileDisplay>().First().Instance.AllowOpenInNewTab);
+        Assert.Equal(allowActive, cut.FindComponents<MudExFileDisplay>().First().Instance.AllowActiveContent);
     }
 
     [Fact]
@@ -257,6 +281,172 @@ public class FileDocumentOriginTests : IAsyncLifetime
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".mud-markdown-body b")), Wait);
         Assert.DoesNotContain(cut.FindAll("[href], [src]"), e => (e.GetAttribute("href") ?? e.GetAttribute("src")).StartsWith("javascript"));
+    }
+
+    [Theory]
+    [InlineData("text/plain", "a.txt", true)]
+    [InlineData("text/plain;x=\"y\"", "a.txt", true)]
+    [InlineData("image/png", null, true)]
+    [InlineData("image/png", "a.svg", false)]
+    [InlineData("text/plain", "a.html", false)]
+    [InlineData("text/plain;,text/html", null, false)]
+    [InlineData("image/svg+xml", "a.png", false)]
+    [InlineData(null, "a.png", false)]
+    [InlineData("", "a.png", false)]
+    public void CanShowAsDocument_Table(string contentType, string fileName, bool expected)
+        => Assert.Equal(expected, MudExFileDisplay.CanShowAsDocument(contentType, fileName));
+
+    [Theory]
+    [InlineData("Text/Plain ; Charset=UTF-8", "text/plain;charset=UTF-8")]
+    [InlineData("text/plain;charset=u'x", "text/plain")]
+    [InlineData("text/plain;x=\"'}\"", "text/plain")]
+    [InlineData("video/webm; codecs=vp9", "video/webm")]
+    [InlineData("video/webm;codecs=vp8,opus", "video/webm")]
+    [InlineData("video/webm; codecs=\"vp8, opus\"", "video/webm")]
+    [InlineData("text/plain;,text/html", "application/octet-stream")]
+    [InlineData("image/png'); x", "application/octet-stream")]
+    public void UrlType_IsNeverTheRawString_EvenWhenActiveContentIsAllowed(string contentType, string expected)
+        => Assert.Equal(expected, MudExFileDisplay.UrlTypeFor(contentType, "a", true, allowActiveContent: true).ContentType);
+
+    [Theory]
+    [InlineData("text/plain;x=\"y\"", "object", "text/plain")]
+    [InlineData("video/mp4;x=\"y\"", "video", "video/mp4")]
+    [InlineData("audio/mpeg;x=\"y\"", "audio", "audio/mpeg")]
+    public void RenderInfos_CarryTheNormalisedType(string contentType, string tag, string expected)
+    {
+        var infos = MudExFileDisplay.GetFileRenderInfos("1", "https://example.org/a", null, contentType);
+
+        Assert.Equal(tag, infos.tag);
+        Assert.Equal(expected, infos.attributes["type"]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FileService_MakesUrlsWithTheNormalisedType(bool useBlob)
+    {
+        var context = CreateContext();
+        var service = context.Services.GetRequiredService<MudExFileService>();
+
+        var url = await service.CreateDataUrlAsync([1], "text/plain;,text/html", useBlob);
+
+        if (useBlob)
+            Assert.Equal("application/octet-stream", Assert.Single(BlobTypes(context)));
+        else
+            Assert.StartsWith("data:application/octet-stream;base64,", url);
+    }
+
+    [Theory]
+    [InlineData("data:image/svg+xml;base64,PHN2Zy8+")]
+    [InlineData("data:text/plain;charset=utf-8;base64,PHN2Zy8+")]
+    public async Task FileService_ReadsItsOwnDataUrls(string url)
+    {
+        var service = CreateContext().Services.GetRequiredService<MudExFileService>();
+
+        Assert.Equal("<svg/>"u8.ToArray(), await service.ReadBytesAsync(url));
+    }
+
+    [Fact]
+    public void RedirectIntoAFrame_MakesTheUrlAgainWithTheType()
+    {
+        var context = CreateContext();
+        var cut = Display(context, "a.bin", "application/x-unknown", [1], p => p.Add(c => c.HandleContentErrorFunc, _ =>
+        {
+            var result = MudExFileDisplayContentErrorResult.Handled;
+            result.FallBackInIframe = true;
+            return Task.FromResult(result);
+        }));
+
+        cut.WaitForAssertion(() => Assert.StartsWith("data:application/x-unknown;",
+            cut.Find("iframe[data-id]").GetAttribute("src")), Wait);
+    }
+
+    [Theory]
+    [InlineData("a.ttf", "font/ttf');}*{display:none}('", "data:font/ttf;base64,")]
+    [InlineData("a.woff2", "text/html", "data:font/woff2;base64,")]
+    [InlineData("a", "font/otf", "data:font/otf;base64,")]
+    [InlineData("a", "font/x');}*{display:none}('", null)]
+    public void FontViewer_WritesOnlyAKnownTypeIntoItsStyle(string fileName, string contentType, string expected)
+    {
+        var context = CreateContext();
+        context.Render<MudPopoverProvider>();
+
+        var cut = context.Render<MudExFileDisplayFont>(p => p.TryAdd("FileDisplayInfos", new FileInfos(fileName, contentType, Utf8("x"))));
+
+        var style = cut.FindAll("style").FirstOrDefault(s => s.TextContent.Contains("@font-face"))?.TextContent;
+        if (expected == null)
+            Assert.Null(style);
+        else
+            cut.WaitForAssertion(() => Assert.Contains($"url('{expected}", style), Wait);
+        Assert.DoesNotContain("display:none", style ?? "");
+    }
+
+    [Fact]
+    public void CidImage_WithABrokenType_AddsNoMarkup()
+    {
+        const string mail = "MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=b\r\n\r\n" +
+                            "--b\r\nContent-Type: text/html\r\n\r\n<img src=\"cid:a\">\r\n" +
+                            "--b\r\nContent-Type: image/png\" onerror=\"alert(1)\r\nContent-ID: <a>\r\nContent-Transfer-Encoding: base64\r\n\r\nAAAA\r\n--b--\r\n";
+        var message = MudBlazor.Extensions.Helper.Internal.MimeMessage.Parse(mail);
+
+        Assert.DoesNotContain("onerror", message.ResolveCidImages(message.HtmlBody));
+    }
+
+    [Fact]
+    public void Svgz_GetsNoRunnableBlob()
+    {
+        var zipped = new MemoryStream();
+        using (var gzip = new GZipStream(zipped, CompressionMode.Compress, true))
+            gzip.Write("<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>"u8);
+        var context = CreateContext();
+        context.Render<MudPopoverProvider>();
+
+        context.Render<MudExImageViewer>(p => p.TryAdd("FileDisplayInfos", new FileInfos("a.svgz", "image/svg+xml-compressed", new MemoryStream(zipped.ToArray()))));
+
+        Assert.DoesNotContain(BlobTypes(context), type => type.Contains("svg"));
+    }
+
+    [Theory]
+    [InlineData("a.mp3", "text/html")]
+    [InlineData("a.mp3", "audio/mpeg;,text/html")]
+    public void AudioPlayer_MakesNoRunnableBlob(string fileName, string contentType)
+    {
+        var context = CreateContext();
+        context.Render<MudPopoverProvider>();
+
+        context.Render<MudExAudioPlayer>(p => p.TryAdd("FileDisplayInfos", new FileInfos(fileName, contentType, Utf8("<p/>"))));
+
+        Assert.Equal("application/octet-stream", Assert.Single(BlobTypes(context)));
+    }
+
+    private sealed class UploadProbe : MudExUploadEdit<UploadableFile>
+    {
+        public Task<string> Preview(UploadableFile file) => ResolvePreviewUrlAsync(file);
+    }
+
+    [Fact]
+    public async Task UploadPreview_MakesNoRunnableBlob()
+    {
+        var context = CreateContext();
+        context.Render<MudPopoverProvider>();
+        var upload = context.Render<UploadProbe>().Instance;
+
+        await upload.Preview(new UploadableFile { FileName = "a.html", ContentType = "text/html", Data = "<p/>"u8.ToArray() });
+
+        Assert.Equal("application/octet-stream", Assert.Single(BlobTypes(context)));
+    }
+
+    [Fact]
+    public void EInvoice_MakesNoRunnableBlobOfItsXml()
+    {
+        const string invoice = "<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\"><ID>1</ID></Invoice>";
+        var context = CreateContext();
+        context.Render<MudPopoverProvider>();
+
+        var cut = context.Render<MudExFileDisplayEInvoice>(p => p.TryAdd("FileDisplayInfos", new FileInfos("invoice.xml", "application/xml", Utf8(invoice))));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(BlobTypes(context)), Wait);
+        Assert.All(BlobTypes(context), type => Assert.Equal("text/plain", type));
     }
 
     private sealed record FileInfos(string FileName, string ContentType, Stream ContentStream) : IMudExFileDisplayInfos

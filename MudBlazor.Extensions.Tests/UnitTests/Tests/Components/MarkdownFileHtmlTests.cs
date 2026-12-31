@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using AngleSharp.Dom;
 using Bunit;
+using Markdig;
 using Microsoft.AspNetCore.Components;
 using MudBlazor.Extensions.Components;
 using MudBlazor.Extensions.Core;
@@ -144,6 +145,60 @@ public class MarkdownFileHtmlTests : IAsyncLifetime
         foreach (var href in new[] { "https://example.org/page", "mailto:a@example.org", "./other.md" })
             Assert.NotEmpty(cut.FindAll($"a[href='{href}']"));
         Assert.Empty(cut.FindAll("[onclick*=alert]"));
+    }
+
+    private static readonly MarkdownPipeline OwnPipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
+
+    [Fact]
+    public void OwnPipeline_DoesNotTurnRawHtmlOn()
+    {
+        var file = new FileInfos("a.md", "text/markdown", Utf8(RawHtml + "\n\n# <i onclick=\"alert(9)\">h</i>\n\n| <script>alert(10)</script> |\n|---|\n| <img src=z onerror=\"alert(11)\"> |\n\n**done**"));
+        var cut = CreateContext().Render<MudExFileDisplayMarkdown>(p => p.Add(c => c.FileDisplayInfos, file).Add(c => c.MarkdownPipeline, OwnPipeline));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".mud-markdown-body b")), Wait);
+        AssertNoForeignMarkup(cut);
+        Assert.Empty(cut.FindAll("i[onclick]"));
+        var text = cut.Find(".mud-markdown-body").TextContent;
+        foreach (var shown in new[] { "<iframe srcdoc=", "<script>alert(3)", "<b onclick=", "<details>", "<script>alert(10)" })
+            Assert.Contains(shown, text);
+    }
+
+    [Fact]
+    public void OwnPipeline_WithAllowHtml_RendersRawHtml()
+    {
+        var file = new FileInfos("a.md", "text/markdown", Utf8("Inline <b class=\"own\">tag</b>\n\n<div class=\"block\">x</div>"));
+        var cut = CreateContext().Render<MudExFileDisplayMarkdown>(p => p.Add(c => c.FileDisplayInfos, file)
+            .Add(c => c.MarkdownPipeline, OwnPipeline).Add(c => c.AllowHtml, true));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("b.own")), Wait);
+        Assert.NotEmpty(cut.FindAll("div.block"));
+    }
+
+    [Fact]
+    public void LinksInTablesAndHeadings_AreChecked_AndSvgDataImagesStay()
+    {
+        var cut = Viewer<MudExFileDisplayMarkdown>("a.md", "text/markdown",
+            "# [h](javascript:alert(1))\n\n| [c](javascript:alert(2)) |\n|---|\n| [d](javascript:alert(3)) |\n\n![s](data:image/svg+xml;base64,PHN2Zy8+) **done**");
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".mud-markdown-body b")), Wait);
+        Assert.DoesNotContain(cut.FindAll("[href]"), e => Scheme(e) == "javascript");
+        Assert.NotEmpty(cut.FindAll("img[src^='data:image/svg+xml']"));
+    }
+
+    [Fact]
+    public void Notebook_AllowHtml_BringsRawHtmlBack()
+    {
+        var notebook = JsonSerializer.Serialize(new
+        {
+            nbformat = 4,
+            metadata = new { },
+            cells = new[] { new { cell_type = "markdown", source = "Inline <b class=\"own\">tag</b>" } }
+        });
+        var file = new FileInfos("book.ipynb", "application/x-ipynb+json", Utf8(notebook));
+
+        var cut = CreateContext().Render<MudExFileDisplayNotebook>(p => p.Add(c => c.FileDisplayInfos, file).Add(c => c.AllowHtml, true));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("b.own")), Wait);
     }
 
     [Fact]
