@@ -175,6 +175,8 @@ window.MudBlazorExtensions = {
         const isBelow = focusedDialog?.__mudExOrder > own?.[0].__mudExOrder;
         elements.forEach(element => {
             try {
+                // Remembered for the moment a dialog above closes.
+                own?.forEach(o => o.__mudExFocus = element);
                 if (!early) element.removeAttribute('data-auto-focus');
                 if (!isBelow) (window.__originalBlazorFocusMethod || window.Blazor._internal.domWrapper.focus)(element, early);
             } catch (e) {}

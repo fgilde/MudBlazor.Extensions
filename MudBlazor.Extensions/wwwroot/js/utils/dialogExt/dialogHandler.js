@@ -1,6 +1,28 @@
 ﻿class MudExDialogHandler extends MudExDialogHandlerBase {
     static opened = 0;
 
+    // A dialog closed above one that never had the focus leaves it outside: the newest modal dialog still open gets it.
+    static refocusOnClose(container) {
+        const observer = new MutationObserver(() => {
+            if (container.isConnected) return;
+            observer.disconnect();
+            // Later than MudBlazor, which may restore the focus itself.
+            setTimeout(() => {
+                if (document.activeElement?.closest('.mud-dialog, .mud-dialog-container')) return;
+                const top = Array.from(document.querySelectorAll('.mud-dialog-container'))
+                    .filter(c => c.__mudExOrder && c.getAttribute('data-modal') !== 'false')
+                    .sort((a, b) => a.__mudExOrder - b.__mudExOrder)
+                    .pop();
+                const dialog = top?.querySelector('.mud-dialog');
+                if (!dialog) return;
+                const target = top.__mudExFocus?.isConnected ? top.__mudExFocus : dialog;
+                if (target === dialog && !dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
+                target.focus({ preventScroll: true });
+            }, 100);
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+
     handle(dialog) {
         setTimeout(() => {
             super.handle(dialog);
@@ -8,6 +30,7 @@
             const own = [dialog, dialog.closest('.mud-dialog-container')].filter(Boolean);
             const order = dialog.__mudExOrder ?? ++MudExDialogHandler.opened;
             own.forEach(element => element.__mudExOrder = order);
+            if (own.length > 1 && this.options.modal) MudExDialogHandler.refocusOnClose(own[1]);
             setTimeout(() => {
                 dialog.classList.remove('mud-ex-dialog-initial');
                 // The animations exist from here on (the dialog was display none before), combine them before the first frame shows.
