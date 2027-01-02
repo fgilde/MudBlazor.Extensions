@@ -176,7 +176,9 @@ window.MudBlazorExtensions = {
         const isBelow = focusedDialog?.__mudExOrder > own?.[0].__mudExOrder;
         // The focus may already be where it belongs: focusing again would blur the input. The focus trap root
         // around a marked input does not count, it still has to hand the focus on.
-        const keep = own && (own.some(o => o.contains(active)) || active?.closest('.mud-popover'))
+        // A popover counts only for a dialog that had the focus already, it may be anybody's.
+        const keep = own && (own.some(o => o.contains(active))
+                || (active?.closest('.mud-popover') && own.some(o => o.__mudExLastFocus)))
             && !elements.some(e => e !== active && active.contains(e));
         elements.forEach(element => {
             try {
