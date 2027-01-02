@@ -488,6 +488,6 @@ Check out live examples at:
 
 ## See Also
 
-- [Structured Data Editor](https://github.com/fgilde/MudBlazor.Extensions/blob/14b5340f13eac9aeb60f2a741fbe10e069818061/docs/components/structured-data-editor.md) - Edit JSON/XML/YAML
-- [Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/14b5340f13eac9aeb60f2a741fbe10e069818061/docs/extensions/dialog-extensions.md) - Enhanced dialogs
-- [Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/14b5340f13eac9aeb60f2a741fbe10e069818061/docs/utilities/index.md) - Helper utilities
+- [Structured Data Editor](https://github.com/fgilde/MudBlazor.Extensions/blob/c4e4908a1fb5e35bfb5ec095c5802bc01ceb4e8d/docs/components/structured-data-editor.md) - Edit JSON/XML/YAML
+- [Dialog Extensions](https://github.com/fgilde/MudBlazor.Extensions/blob/c4e4908a1fb5e35bfb5ec095c5802bc01ceb4e8d/docs/extensions/dialog-extensions.md) - Enhanced dialogs
+- [Utilities](https://github.com/fgilde/MudBlazor.Extensions/blob/c4e4908a1fb5e35bfb5ec095c5802bc01ceb4e8d/docs/utilities/index.md) - Helper utilities
