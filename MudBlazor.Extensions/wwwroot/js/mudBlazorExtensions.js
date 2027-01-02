@@ -165,14 +165,31 @@ window.MudBlazorExtensions = {
         }
     },
 
-    focusAllAutoFocusElements: function () {
-        const elements = document.querySelectorAll('[data-auto-focus="true"]');
+    // own: the elements of one dialog, without it every marked element is focused.
+    // early: the dialog still animates, keep the marks and do not scroll to the element.
+    focusAllAutoFocusElements: function (own, early) {
+        const elements = Array.from(document.querySelectorAll('[data-auto-focus="true"]'))
+            .filter(element => !own || own.some(o => o.contains(element)));
+        // Never take the focus away from a dialog opened later.
+        const active = document.activeElement;
+        const focusedDialog = active?.closest('.mud-dialog, .mud-dialog-container');
+        const isBelow = focusedDialog?.__mudExOrder > own?.[0].__mudExOrder;
+        // The focus may already be where it belongs: focusing again would blur the input. The focus trap root
+        // around a marked input does not count, it still has to hand the focus on.
+        // A popover counts only for a dialog that had the focus already, it may be anybody's.
+        const keep = own && (own.some(o => o.contains(active))
+                || (active?.closest('.mud-popover') && own.some(o => o.__mudExLastFocus)))
+            && !elements.some(e => e !== active && active.contains(e));
         elements.forEach(element => {
             try {
-                element.removeAttribute('data-auto-focus');
-                (window.__originalBlazorFocusMethod || window.Blazor._internal.domWrapper.focus)(element);
+                // Remembered for the moment a dialog above closes.
+                own?.forEach(o => o.__mudExFocus = element);
+                if (!early) element.removeAttribute('data-auto-focus');
+                if (!isBelow && !keep) (window.__originalBlazorFocusMethod || window.Blazor._internal.domWrapper.focus)(element, early);
             } catch (e) {}
         });
+        // Focused early without scrolling, so an input below the fold is still out of sight.
+        if (!early && keep && elements.includes(active)) active.scrollIntoView({ block: 'nearest' });
     }
 
 
