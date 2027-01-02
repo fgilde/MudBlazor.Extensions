@@ -165,12 +165,18 @@ window.MudBlazorExtensions = {
         }
     },
 
-    focusAllAutoFocusElements: function () {
-        const elements = document.querySelectorAll('[data-auto-focus="true"]');
+    // own: the elements of one dialog, without it every marked element is focused.
+    // early: the dialog still animates, keep the marks and do not scroll to the element.
+    focusAllAutoFocusElements: function (own, early) {
+        const elements = Array.from(document.querySelectorAll('[data-auto-focus="true"]'))
+            .filter(element => !own || own.some(o => o.contains(element)));
+        // Never take the focus away from a dialog opened later.
+        const focusedDialog = document.activeElement?.closest('.mud-dialog, .mud-dialog-container');
+        const isBelow = focusedDialog?.__mudExOrder > own?.[0].__mudExOrder;
         elements.forEach(element => {
             try {
-                element.removeAttribute('data-auto-focus');
-                (window.__originalBlazorFocusMethod || window.Blazor._internal.domWrapper.focus)(element);
+                if (!early) element.removeAttribute('data-auto-focus');
+                if (!isBelow) (window.__originalBlazorFocusMethod || window.Blazor._internal.domWrapper.focus)(element, early);
             } catch (e) {}
         });
     }
