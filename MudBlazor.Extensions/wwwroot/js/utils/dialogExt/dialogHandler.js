@@ -3,6 +3,7 @@
 
     // A dialog closed above one that never had the focus leaves it outside: the newest modal dialog still open gets it.
     static refocusOnClose(container) {
+        container.addEventListener('focusin', e => container.__mudExLastFocus = e.target);
         const observer = new MutationObserver(() => {
             if (container.isConnected) return;
             observer.disconnect();
@@ -15,7 +16,8 @@
                     .pop();
                 const dialog = top?.querySelector('.mud-dialog');
                 if (!dialog) return;
-                const target = top.__mudExFocus?.isConnected ? top.__mudExFocus : dialog;
+                // What the person had last, else the auto focus element.
+                const target = [top.__mudExLastFocus, top.__mudExFocus].find(e => e && top.contains(e)) || dialog;
                 if (target === dialog && !dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
                 target.focus({ preventScroll: true });
             }, 100);

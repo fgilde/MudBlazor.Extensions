@@ -1,5 +1,5 @@
 ﻿## Change Log    
- - 9.17.1 > A dialog opened while another one still animates gets the focus again, so Escape closes it; Escape also works during the opening animation of a modal dialog
+ - 9.17.1 > A dialog opened while another one still animates gets the focus again, so Escape closes it; Escape also works during the opening animation of a modal dialog; closing a dialog gives the focus back to the dialog below
  - 9.17.0 > Safer handling of files that come from others. Behaviour changes, see BREAKING_CHANGES.md
  - 9.17.0 > Markdown files no longer render raw HTML; it is shown as text
  - 9.17.0 > Files of others never become documents of your application (new tab, `<object>`, unsandboxed frame)
