@@ -3789,6 +3789,7 @@ class MudExDialogHandler extends MudExDialogHandlerBase {
 
     // A dialog closed above one that never had the focus leaves it outside: the newest modal dialog still open gets it.
     static refocusOnClose(container) {
+        container.addEventListener('focusin', e => container.__mudExLastFocus = e.target);
         const observer = new MutationObserver(() => {
             if (container.isConnected) return;
             observer.disconnect();
@@ -3801,7 +3802,8 @@ class MudExDialogHandler extends MudExDialogHandlerBase {
                     .pop();
                 const dialog = top?.querySelector('.mud-dialog');
                 if (!dialog) return;
-                const target = top.__mudExFocus?.isConnected ? top.__mudExFocus : dialog;
+                // What the person had last, else the auto focus element.
+                const target = [top.__mudExLastFocus, top.__mudExFocus].find(e => e && top.contains(e)) || dialog;
                 if (target === dialog && !dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
                 target.focus({ preventScroll: true });
             }, 100);
@@ -4373,16 +4375,23 @@ window.MudBlazorExtensions = {
         const elements = Array.from(document.querySelectorAll('[data-auto-focus="true"]'))
             .filter(element => !own || own.some(o => o.contains(element)));
         // Never take the focus away from a dialog opened later.
-        const focusedDialog = document.activeElement?.closest('.mud-dialog, .mud-dialog-container');
+        const active = document.activeElement;
+        const focusedDialog = active?.closest('.mud-dialog, .mud-dialog-container');
         const isBelow = focusedDialog?.__mudExOrder > own?.[0].__mudExOrder;
+        // The focus may already be where it belongs: focusing again would blur the input. The focus trap root
+        // around a marked input does not count, it still has to hand the focus on.
+        const keep = own && (own.some(o => o.contains(active)) || active?.closest('.mud-popover'))
+            && !elements.some(e => e !== active && active.contains(e));
         elements.forEach(element => {
             try {
                 // Remembered for the moment a dialog above closes.
                 own?.forEach(o => o.__mudExFocus = element);
                 if (!early) element.removeAttribute('data-auto-focus');
-                if (!isBelow) (window.__originalBlazorFocusMethod || window.Blazor._internal.domWrapper.focus)(element, early);
+                if (!isBelow && !keep) (window.__originalBlazorFocusMethod || window.Blazor._internal.domWrapper.focus)(element, early);
             } catch (e) {}
         });
+        // Focused early without scrolling, so an input below the fold is still out of sight.
+        if (!early && keep && elements.includes(active)) active.scrollIntoView({ block: 'nearest' });
     }
 
 
